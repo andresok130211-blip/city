@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Процедурная генерация большого города: улицы, кварталы, небоскрёбы, парки, площадь, пропсы.</summary>
-public class CityGenerator
+public partial class CityGenerator
 {
-    public const int N = 10;            // кварталов по стороне
+    public const int N = 16;            // кварталов по стороне (~1.5 км)
     public const float B = 80f;         // размер квартала
     public const float R = 18f;         // ширина улицы
     public const float Pitch = B + R;
@@ -15,6 +15,7 @@ public class CityGenerator
     public Vector3 SpawnPoint { get; private set; }
     public CityMaterials Materials { get; private set; }
 
+    public static bool Mobile;
     CityBatcher b;
     CityProps props;
     Transform colRoot;
@@ -31,6 +32,7 @@ public class CityGenerator
         colRoot = new GameObject("Colliders").transform;
         colRoot.SetParent(root.transform, false);
         props = new CityProps(b, Materials, colRoot);
+        InitLandmarks();
 
         BuildGround();
         BuildRoadMarkings();
@@ -39,7 +41,8 @@ public class CityGenerator
                 BuildBlock(i, j);
 
         // спавн на перекрёстке в центре
-        SpawnPoint = new Vector3(center.x, 1.2f, center.z);
+        var home = PoiRegistry.Find(PoiKind.Home);
+        SpawnPoint = home != null ? home.entrance + new Vector3(0, 1.2f, -1f) : new Vector3(center.x, 1.2f, center.z);
 
         var meshRoot = b.Build("CityMeshes");
         meshRoot.transform.SetParent(root.transform, false);
@@ -104,7 +107,7 @@ public class CityGenerator
     }
 
     // ---------------- кварталы ----------------
-    enum BlockType { Buildings, Park, Plaza }
+    enum BlockType { Buildings, Park, Plaza, Landmark }
 
     void BuildBlock(int i, int j)
     {
@@ -115,6 +118,9 @@ public class CityGenerator
         BlockType type = BlockType.Buildings;
         bool isCenter = (i == N / 2 || i == N / 2 - 1) && (j == N / 2 || j == N / 2 - 1);
         if (i == N / 2 - 1 && j == N / 2 - 1) type = BlockType.Plaza;
+        PoiKind lm;
+        bool isLandmark = landmarkMap.TryGetValue(Key(i, j), out lm);
+        if (isLandmark) type = BlockType.Landmark;
         else if (!isCenter && rng.NextDouble() < 0.12) type = BlockType.Park;
 
         Material top = type == BlockType.Park ? Materials.grass : (type == BlockType.Plaza ? Materials.stone : Materials.pavement);
@@ -125,6 +131,7 @@ public class CityGenerator
         StreetFurniture(x0, z0, x1, z1, type);
 
         if (type == BlockType.Buildings) BuildLots(x0, z0, dist);
+        else if (type == BlockType.Landmark) BuildLandmark(lm, x0, z0);
         else if (type == BlockType.Park) BuildPark(x0, z0, x1, z1);
         else BuildPlaza(c);
     }
@@ -140,7 +147,7 @@ public class CityGenerator
             props.StreetLamp(new Vector3(x0 + inset, Curb, z0 + s + 12f), 270f);
             props.StreetLamp(new Vector3(x1 - inset, Curb, z0 + s), 90f);
         }
-        for (float s = 6f; s <= B - 6f; s += 12f)
+        for (float s = 6f; s <= B - 6f; s += (Mobile ? 24f : 12f))
         {
             if (type == BlockType.Park) break;
             props.Tree(new Vector3(x0 + s, Curb, z0 + 2.4f), rng);
@@ -267,7 +274,7 @@ public class CityGenerator
         AddBoxCollider(new Vector3((px0 + px1) / 2, 0.8f, (pz0 + pz1) / 2), new Vector3(px1 - px0, 1.6f, pz1 - pz0));
         b.AddCurbs(Materials.stone, px0, pz0, px1, pz1, 0.45f, 3f);
         // деревья
-        int trees = 70;
+        int trees = Mobile ? 25 : 70;
         for (int t = 0; t < trees; t++)
         {
             float tx = x0 + 6f + (float)rng.NextDouble() * (B - 12f);

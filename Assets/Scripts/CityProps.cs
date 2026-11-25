@@ -41,7 +41,8 @@ public class CityProps
         float trunkR = 0.14f + 0.03f * h * 0.1f;
         b.AddData(m.trunk, cyl6, Matrix4x4.TRS(pos, Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0), new Vector3(trunkR, h * 0.7f, trunkR)));
         var foliage = m.foliage[rng.NextDouble() < 0.12 ? 3 : rng.Next(3)];
-        for (int i = 0; i < 3; i++)
+        int blobCount = CityGenerator.Mobile ? 1 : 3;
+        for (int i = 0; i < blobCount; i++)
         {
             Vector3 off = i == 0 ? Vector3.zero : new Vector3((float)(rng.NextDouble() - 0.5) * r, (float)rng.NextDouble() * r * 0.5f, (float)(rng.NextDouble() - 0.5) * r);
             float s = r * (i == 0 ? 1f : 0.7f);

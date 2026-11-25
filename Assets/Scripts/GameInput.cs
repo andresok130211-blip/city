@@ -9,10 +9,26 @@ using UnityEngine.InputSystem;
 public static class GameInput
 {
 #if ENABLE_LEGACY_INPUT_MANAGER
-    public static Vector2 Move => new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-    public static Vector2 Look => new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
-    public static bool JumpPressed => Input.GetKeyDown(KeyCode.Space);
-    public static bool Sprint => Input.GetKey(KeyCode.LeftShift);
+    public static Vector2 Move
+    {
+        get
+        {
+            var v = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            if (TouchControls.Active) v += TouchControls.Instance.move;
+            return Vector2.ClampMagnitude(v, 1f);
+        }
+    }
+    public static Vector2 Look
+    {
+        get
+        {
+            var v = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
+            if (TouchControls.Active) v = TouchControls.Instance.look;
+            return v;
+        }
+    }
+    public static bool JumpPressed => Input.GetKeyDown(KeyCode.Space) || (TouchControls.Active && TouchControls.Instance.jump);
+    public static bool Sprint => Input.GetKey(KeyCode.LeftShift) || (TouchControls.Active && TouchControls.Instance.sprint);
     public static float Scroll => Input.mouseScrollDelta.y;
     public static bool EscPressed => Input.GetKeyDown(KeyCode.Escape);
     public static bool ClickPressed => Input.GetMouseButtonDown(0);

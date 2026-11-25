@@ -6,6 +6,7 @@ using UnityEngine;
 /// </summary>
 public static class ProceduralTextures
 {
+    public static int Size = 512;   // на телефоне ставится 256
     public const int Cells = 4; // фасадная текстура = 4x4 оконных ячейки
 
     public struct FacadeStyle
@@ -74,7 +75,7 @@ public static class ProceduralTextures
     // ---------- фасады ----------
     public static Material Facade(FacadeStyle s, int seed)
     {
-        const int size = 512;
+        int size = Size;
         int cell = size / Cells;
         var rng = new System.Random(seed);
 
@@ -156,7 +157,7 @@ public static class ProceduralTextures
     public static Material Surface(Color a, Color b, int period, float smooth, int seed,
                                    int joints = 0, float jointDark = 0.7f, float bump = 1.5f, float speckle = 0f)
     {
-        const int size = 512;
+        int size = Size;
         var alb = new Color32[size * size];
         var hgt = new float[size * size];
         for (int y = 0; y < size; y++)

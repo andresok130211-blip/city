@@ -18,7 +18,7 @@ public class ThirdPersonCamera : MonoBehaviour
     {
         currentDist = distance;
         yaw = target != null ? target.eulerAngles.y : 0f;
-        SetCursor(true);
+        if (Application.isMobilePlatform) cursorLocked = true; else SetCursor(true);
     }
 
     void SetCursor(bool locked)
@@ -30,6 +30,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     void Update()
     {
+        if (Application.isMobilePlatform || TouchControls.Active) return; // на телефоне камера всегда активна
         if (GameInput.EscPressed) SetCursor(!cursorLocked);
         if (!cursorLocked && GameInput.ClickPressed) SetCursor(true);
     }
