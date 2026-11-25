@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Процедурная генерация большого города: улицы, кварталы, небоскрёбы, парки, площадь, пропсы.</summary>
 public partial class CityGenerator
 {
-    public const int N = 16;            // кварталов по стороне (~1.5 км)
+    public const int N = 20;            // кварталов по стороне (~1.9 км)
     public const float B = 80f;         // размер квартала
     public const float R = 18f;         // ширина улицы
     public const float Pitch = B + R;
@@ -36,6 +36,7 @@ public partial class CityGenerator
 
         BuildGround();
         BuildRoadMarkings();
+        IntersectionDetails();
         for (int i = 0; i < N; i++)
             for (int j = 0; j < N; j++)
                 BuildBlock(i, j);
@@ -107,7 +108,7 @@ public partial class CityGenerator
     }
 
     // ---------------- кварталы ----------------
-    enum BlockType { Buildings, Park, Plaza, Landmark }
+    enum BlockType { Buildings, Park, Plaza, Landmark, Houses }
 
     void BuildBlock(int i, int j)
     {
@@ -122,6 +123,7 @@ public partial class CityGenerator
         bool isLandmark = landmarkMap.TryGetValue(Key(i, j), out lm);
         if (isLandmark) type = BlockType.Landmark;
         else if (!isCenter && rng.NextDouble() < 0.12) type = BlockType.Park;
+        else if (dist > 0.72f && rng.NextDouble() < 0.6) type = BlockType.Houses;
 
         Material top = type == BlockType.Park ? Materials.grass : (type == BlockType.Plaza ? Materials.stone : Materials.pavement);
         b.AddGround(top, x0, z0, x1, z1, Curb, type == BlockType.Park ? 8f : 8f);
@@ -129,8 +131,10 @@ public partial class CityGenerator
         AddBoxCollider(new Vector3(c.x, Curb / 2, c.z), new Vector3(B, Curb, B));
 
         StreetFurniture(x0, z0, x1, z1, type);
+        StreetDetails(x0, z0, x1, z1, type);
 
         if (type == BlockType.Buildings) BuildLots(x0, z0, dist);
+        else if (type == BlockType.Houses) BuildHouses(x0, z0);
         else if (type == BlockType.Landmark) BuildLandmark(lm, x0, z0);
         else if (type == BlockType.Park) BuildPark(x0, z0, x1, z1);
         else BuildPlaza(c);
@@ -222,7 +226,7 @@ public partial class CityGenerator
         else
         {
             Tier(mat, lotCenter, fw, fd, floors, baseY, floorH, floors > 8);
-            // первый этаж-витрина для низких зданий не делаем: достаточно фасада
+            FacadeDetails(lotCenter, fw, fd, floors, baseY, style);
         }
     }
 

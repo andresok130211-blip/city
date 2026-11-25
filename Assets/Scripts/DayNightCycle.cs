@@ -7,6 +7,7 @@ public class DayNightCycle : MonoBehaviour
     public float dayLengthMinutes = 12f;    // реальных минут на сутки
     public bool paused;
 
+    float giTimer;
     Light sun, moon;
     Material sky;
     CityMaterials mats;
@@ -116,7 +117,8 @@ public class DayNightCycle : MonoBehaviour
             foreach (var e in mats.emissives)
                 e.material.SetColor("_EmissionColor", e.baseEmission * e.nightStrength * lights);
 
-        DynamicGI.UpdateEnvironment();
+        giTimer -= Time.deltaTime;
+        if (giTimer <= 0f) { giTimer = 1f; DynamicGI.UpdateEnvironment(); }
     }
 
     public string TimeString()

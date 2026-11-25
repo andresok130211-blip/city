@@ -1,7 +1,8 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Особые кварталы: детсад, школа, техникум, больница, завод, магазин, полиция, дом престарелых, дом, бизнес-центр.</summary>
+/// <summary>Особые кварталы: здания с настоящими помещениями внутри.</summary>
 public partial class CityGenerator
 {
     readonly Dictionary<Color, Material> solidCache = new Dictionary<Color, Material>();
@@ -16,16 +17,21 @@ public partial class CityGenerator
         landmarkMap.Clear();
         PoiRegistry.All.Clear();
         int c = N / 2;
-        landmarkMap[Key(c - 4, c - 3)] = PoiKind.Home;
-        landmarkMap[Key(c - 4, c - 1)] = PoiKind.Kindergarten;
-        landmarkMap[Key(c - 3, c + 1)] = PoiKind.School;
+        landmarkMap[Key(c - 5, c - 3)] = PoiKind.Home;
+        landmarkMap[Key(c - 5, c - 1)] = PoiKind.Kindergarten;
+        landmarkMap[Key(c - 4, c + 1)] = PoiKind.School;
         landmarkMap[Key(c + 2, c + 1)] = PoiKind.College;
         landmarkMap[Key(c + 2, c - 3)] = PoiKind.Hospital;
         landmarkMap[Key(c, c + 2)] = PoiKind.Police;
         landmarkMap[Key(c - 2, c - 5)] = PoiKind.Shop;
-        landmarkMap[Key(c + 5, c + 4)] = PoiKind.Factory;
+        landmarkMap[Key(c + 6, c + 5)] = PoiKind.Factory;
         landmarkMap[Key(c - 1, c + 1)] = PoiKind.Office;
-        landmarkMap[Key(c + 4, c - 5)] = PoiKind.Retirement;
+        landmarkMap[Key(c + 5, c - 5)] = PoiKind.Retirement;
+        landmarkMap[Key(c - 1, c - 3)] = PoiKind.Cafe;
+        landmarkMap[Key(c + 1, c - 2)] = PoiKind.Supermarket;
+        landmarkMap[Key(c + 1, c + 1)] = PoiKind.Bank;
+        landmarkMap[Key(c + 3, c + 3)] = PoiKind.FireStation;
+        landmarkMap[Key(c - 3, c - 2)] = PoiKind.PostOffice;
         lmCyl = CityBatcher.Cylinder(16);
         lmDisc = CityBatcher.Disc(16);
         labelFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -39,11 +45,10 @@ public partial class CityGenerator
         return m;
     }
 
-    // ---- маленькие помощники ----
     void SolidBox(Material m, Vector3 center, Vector3 size, bool collide = true, float yaw = 0f)
     {
         b.AddBox(m, center, size, yaw, 2f);
-        if (collide) { AddBoxCollider(center, size); }
+        if (collide) AddBoxCollider(center, size);
     }
 
     void Ground(Material m, float x0, float z0, float x1, float z1, float y, float tile = 6f) { b.AddGround(m, x0, z0, x1, z1, y, tile); }
@@ -51,8 +56,7 @@ public partial class CityGenerator
     void Fence(float x0, float z0, float x1, float z1, float gate)
     {
         var m = Materials.pole;
-        float h = 1.3f, t = 0.12f, y = Curb + h / 2;
-        float cx = (x0 + x1) / 2;
+        float h = 1.3f, t = 0.12f, y = Curb + h / 2, cx = (x0 + x1) / 2;
         SolidBox(m, new Vector3((x0 + cx - gate / 2) / 2, y, z0), new Vector3(cx - gate / 2 - x0, h, t));
         SolidBox(m, new Vector3((x1 + cx + gate / 2) / 2, y, z0), new Vector3(x1 - cx - gate / 2, h, t));
         SolidBox(m, new Vector3(cx, y, z1), new Vector3(x1 - x0, h, t));
@@ -62,6 +66,7 @@ public partial class CityGenerator
 
     void Label(string text, Vector3 pos, float size, Color color)
     {
+        if (labelFont == null) return;
         var go = new GameObject("Label_" + text);
         go.transform.position = pos;
         var tm = go.AddComponent<TextMesh>();
@@ -71,202 +76,280 @@ public partial class CityGenerator
         go.transform.SetParent(colRoot.parent, true);
     }
 
-    /// <summary>Вывеска над входом: цветная плашка + текст + эмиссивная подсветка ночью.</summary>
-    void Sign(string text, Color color, float cx, float y, float zFront, float width)
+    void Sign(string text, Color color, float cx, float y, float zFront)
     {
+        float width = Mathf.Max(5f, text.Length * 0.85f);
         b.AddBox(Col(color, 0.4f), new Vector3(cx, y, zFront - 0.15f), new Vector3(width, 1.8f, 0.3f), 0f, 2f);
         Label(text, new Vector3(cx, y, zFront - 0.4f), 1.1f, Color.white);
     }
 
-    void Door(float cx, float zFront, float w = 3.5f)
+    void Entrance(float cx, float zf, float w)
     {
-        b.AddBox(Col(new Color(0.06f, 0.08f, 0.1f), 0.9f, 0.3f), new Vector3(cx, Curb + 1.6f, zFront - 0.06f), new Vector3(w, 3.2f, 0.14f), 0f, 2f);
-        b.AddBox(Materials.stone, new Vector3(cx, Curb + 0.1f, zFront - 1.5f), new Vector3(w + 2f, 0.12f, 3f), 0f, 3f); // крыльцо
+        b.AddBox(Materials.stone, new Vector3(cx, Curb + 0.09f, zf - 1.2f), new Vector3(w + 2f, 0.18f, 2.4f), 0f, 3f);
+        b.AddBox(Col(new Color(0.25f, 0.27f, 0.3f), 0.4f, 0.6f), new Vector3(cx, Curb + 3.55f, zf - 1.3f), new Vector3(w + 2.4f, 0.18f, 2.8f), 0f, 2f);
+        b.AddBox(Materials.stone, new Vector3(cx - w / 2 - 0.1f, Curb + 1.55f, zf - 0.1f), new Vector3(0.25f, 3.1f, 0.3f), 0f, 2f);
+        b.AddBox(Materials.stone, new Vector3(cx + w / 2 + 0.1f, Curb + 1.55f, zf - 0.1f), new Vector3(0.25f, 3.1f, 0.3f), 0f, 2f);
     }
 
-    void Register(string name, PoiKind kind, float cx, float zEntrance, Color color)
+    Poi Register(string name, PoiKind kind, float cx, float zEntrance, Color color)
     {
-        PoiRegistry.All.Add(new Poi { name = name, kind = kind, entrance = new Vector3(cx, Curb, zEntrance), color = color });
+        var p = new Poi { name = name, kind = kind, entrance = new Vector3(cx, Curb, zEntrance), color = color };
+        PoiRegistry.All.Add(p);
+        return p;
     }
 
     void Parking(float x0, float z0, float x1, float z1, int cars)
     {
         Ground(Materials.asphalt, x0, z0, x1, z1, Curb + 0.02f, 10f);
         for (float x = x0 + 2.5f; x < x1 - 1f; x += 2.8f) b.AddGround(Materials.lineWhite, x, z0 + 0.5f, x + 0.12f, z0 + 5.5f, Curb + 0.04f, 4f);
-        for (int k = 0; k < cars; k++)
-            props.Car(new Vector3(x0 + 3.9f + k * 2.8f * 2f, Curb, z0 + 3f), 0f, rng);
+        for (int k = 0; k < cars; k++) props.Car(new Vector3(x0 + 3.9f + k * 5.6f, Curb, z0 + 3f), 0f, rng);
     }
 
     void Chimney(Vector3 basePos, float r, float h)
     {
         var tm = Matrix4x4.TRS(basePos, Quaternion.identity, new Vector3(r, h, r));
-        b.AddData(Col(new Color(0.55f, 0.28f, 0.2f), 0.1f), lmCyl, tm);
-        b.AddData(Col(new Color(0.55f, 0.28f, 0.2f), 0.1f), lmDisc, tm);
+        var m = Col(new Color(0.55f, 0.28f, 0.2f), 0.1f);
+        b.AddData(m, lmCyl, tm); b.AddData(m, lmDisc, tm);
         AddBoxCollider(basePos + Vector3.up * h / 2, new Vector3(r * 2, h, r * 2));
     }
 
-    // ---- общий вход: строим один особый квартал ----
+    void RoofDeck(Vector3 c, float w, float d, float yTop, bool rooftop)
+    {
+        b.AddGround(Materials.roof, c.x - w / 2, c.z - d / 2, c.x + w / 2, c.z + d / 2, yTop + 0.03f, 8f);
+        float pt = 0.4f, ph = 0.9f, y = yTop + ph / 2;
+        b.AddBox(Materials.stone, new Vector3(c.x, y, c.z - d / 2 + pt / 2), new Vector3(w, ph, pt), 0f, 4f);
+        b.AddBox(Materials.stone, new Vector3(c.x, y, c.z + d / 2 - pt / 2), new Vector3(w, ph, pt), 0f, 4f);
+        b.AddBox(Materials.stone, new Vector3(c.x - w / 2 + pt / 2, y, c.z), new Vector3(pt, ph, d - 2 * pt), 0f, 4f);
+        b.AddBox(Materials.stone, new Vector3(c.x + w / 2 - pt / 2, y, c.z), new Vector3(pt, ph, d - 2 * pt), 0f, 4f);
+        if (rooftop && w > 12f)
+            for (int k = 0; k < 2; k++)
+            {
+                float us = 2f + (float)rng.NextDouble() * 2f;
+                b.AddBox(Materials.metal, new Vector3(c.x + ((float)rng.NextDouble() - 0.5f) * (w - 6f), yTop + us * 0.35f, c.z + ((float)rng.NextDouble() - 0.5f) * (d - 6f)), new Vector3(us, us * 0.7f, us * 0.8f), (float)rng.NextDouble() * 90f, 2f);
+            }
+    }
+
+    // ---------- описание здания ----------
+    class BSpec
+    {
+        public PoiKind kind; public string name, sign, lobbyTitle = "Стойка", floor = "tile";
+        public Color signCol, poiCol, wall = new Color(0.9f, 0.9f, 0.86f);
+        public Material facade;
+        public float w, d, doorW = 4f, lobbyD = 6f;
+        public int floors = 2, intFloors = 1;
+        public bool rooftop;
+        public RoomType[] rooms;
+        public Action<RoomRect> custom;
+    }
+
+    /// <summary>Строит здание на северной стороне квартала и возвращает координаты (cx, z входа).</summary>
+    Vector2 Building(BSpec s, float cx, float z0)
+    {
+        float zN = z0 + B - 5f, cz = zN - s.d / 2, zf = cz - s.d / 2;
+        curPoi = Register(s.name, s.kind, cx, zf - 4f, s.poiCol);
+        Shell(s.facade, new Vector3(cx, 0, cz), s.w, s.d, s.floors, s.intFloors, cx, s.doorW, s.floor, s.wall);
+        RoofDeck(new Vector3(cx, 0, cz), s.w, s.d, Curb + s.floors * FloorH, s.rooftop);
+        Entrance(cx, zf, s.doorW);
+        Sign(s.sign, s.signCol, cx, Curb + 5.4f, zf);
+        var box = new RoomRect(cx - s.w / 2 + 0.4f, zf + 0.4f, cx + s.w / 2 - 0.4f, zN - 0.4f);
+        if (s.rooms != null) RowsLayout(box, cx, s.lobbyD, s.rooms, s.lobbyTitle);
+        if (s.custom != null) s.custom(box);
+        FinishInterior(box.x0, box.z0, box.x1, box.z1);
+        curPoi = null;
+        return new Vector2(cx, zf);
+    }
+
     void BuildLandmark(PoiKind kind, float x0, float z0)
     {
-        float cx = x0 + B / 2, bz = z0 + B - 10f;       // здание в «северной» части квартала
+        float cx = x0 + B / 2;
         float yardZ0 = z0 + Walk, yardZ1 = z0 + B - Walk;
         Ground(Materials.grass, x0 + Walk, yardZ0, x0 + B - Walk, yardZ1, Curb + 0.01f, 8f);
-        int styleBrick = 5, styleStone = 4, styleConc = 3, stylePlast = 7;
-        float floorH = 3.6f;
+        var F2 = Materials.facades;
+        BSpec s = null; Vector2 e;
+        Action<float> yardTrees = zf => { props.Tree(new Vector3(cx - 30f, Curb, zf - 8f), rng); props.Tree(new Vector3(cx + 30f, Curb, zf - 12f), rng); };
 
         switch (kind)
         {
             case PoiKind.Home:
-            {
-                Tier(Materials.facades[stylePlast, 0], new Vector3(cx, 0, bz - 2f), 14f, 10.5f, 2, Curb, floorH, false);
-                float zf = bz - 2f - 5.25f;
-                Door(cx, zf, 2f);
-                SolidBox(Col(new Color(0.35f, 0.08f, 0.06f)), new Vector3(cx, Curb + 7.8f, bz - 2f), new Vector3(15f, 0.5f, 11.5f));
-                Fence(x0 + Walk + 8f, yardZ0 + 6f, x0 + B - Walk - 8f, yardZ1 - 4f, 3f);
-                props.Tree(new Vector3(cx - 11f, Curb, bz - 6f), rng); props.Tree(new Vector3(cx + 11f, Curb, bz - 10f), rng);
-                props.Bench(new Vector3(cx + 7f, Curb, zf - 6f), 180f);
-                Sign("ДОМ", new Color(0.2f, 0.45f, 0.25f), cx, Curb + 5.5f, zf, 4.5f);
-                Register("Дом", kind, cx, zf - 4f, new Color(0.3f, 0.8f, 0.4f));
+                s = new BSpec { kind = kind, name = "Дом", sign = "ДОМ", signCol = new Color(0.2f, 0.45f, 0.25f), poiCol = new Color(0.3f, 0.8f, 0.4f), facade = F2[7, 0], w = 17.5f, d = 14f, floors = 1, doorW = 2f, floor = "wood", wall = new Color(0.95f, 0.9f, 0.8f), lobbyD = 4.5f, lobbyTitle = null,
+                    rooms = new[] { RoomType.Bedroom, RoomType.Kitchen, RoomType.Lounge, RoomType.Bath } };
+                e = Building(s, cx, z0);
+                SolidBox(Col(new Color(0.35f, 0.08f, 0.06f)), new Vector3(cx, Curb + FloorH + 0.9f, z0 + B - 5f - 7f), new Vector3(19f, 0.6f, 16f), false);
+                Fence(x0 + Walk + 8f, yardZ0 + 6f, x0 + B - Walk - 8f, yardZ1 - 2f, 3f);
+                props.Tree(new Vector3(cx - 11f, Curb, e.y + 8f), rng); props.Tree(new Vector3(cx + 12f, Curb, e.y - 8f), rng);
+                props.Bench(new Vector3(cx + 7f, Curb, e.y - 6f), 180f);
                 break;
-            }
             case PoiKind.Kindergarten:
             {
-                var mat = Materials.facades[stylePlast, 1];
-                Tier(mat, new Vector3(cx, 0, bz), 35f, 17.5f, 2, Curb, floorH, false);
-                float zf = bz - 8.75f;
-                Door(cx, zf);
-                var cols = new[] { new Color(0.95f, 0.3f, 0.3f), new Color(0.2f, 0.6f, 0.95f), new Color(0.98f, 0.8f, 0.15f), new Color(0.3f, 0.75f, 0.35f) };
-                for (int k = 0; k < 4; k++) b.AddBox(Col(cols[k]), new Vector3(cx - 15f + k * 10f, Curb + 7.4f, zf - 0.1f), new Vector3(9f, 0.7f, 0.3f), 0f, 2f);
-                Sign("ДЕТСКИЙ САД", new Color(0.95f, 0.55f, 0.1f), cx, Curb + 5.2f, zf, 11f);
+                s = new BSpec { kind = kind, name = "Детский сад", sign = "ДЕТСКИЙ САД", signCol = new Color(0.95f, 0.55f, 0.1f), poiCol = new Color(1f, 0.85f, 0.2f), facade = F2[7, 1], w = 35f, d = 17.5f, floors = 2, floor = "lino", wall = new Color(0.98f, 0.92f, 0.65f), lobbyD = 5f, lobbyTitle = "Воспитатель",
+                    rooms = new[] { RoomType.GroupRoom, RoomType.GroupRoom, RoomType.Nursery, RoomType.Kitchen, RoomType.Dining } };
+                e = Building(s, cx, z0);
                 Fence(x0 + Walk + 2f, yardZ0 + 2f, x0 + B - Walk - 2f, yardZ1 - 2f, 4f);
-                // площадка: песочница, горка, качели
-                float py = zf - 12f;
+                var cols = new[] { new Color(0.95f, 0.3f, 0.3f), new Color(0.2f, 0.6f, 0.95f), new Color(0.98f, 0.8f, 0.15f), new Color(0.3f, 0.75f, 0.35f) };
+                float py = e.y - 12f;
                 SolidBox(Col(new Color(0.8f, 0.7f, 0.45f), 0.05f), new Vector3(cx - 14f, Curb + 0.15f, py), new Vector3(6f, 0.3f, 6f));
-                for (int s = 0; s < 4; s++) SolidBox(Col(cols[1]), new Vector3(cx + 4f + s * 0.9f, Curb + 0.4f + (3 - s) * 0.55f, py), new Vector3(0.9f, 0.8f + (3 - s) * 1.1f, 1.6f));
+                for (int k = 0; k < 4; k++) SolidBox(Col(cols[1]), new Vector3(cx + 4f + k * 0.9f, Curb + 0.4f + (3 - k) * 0.55f, py), new Vector3(0.9f, 0.8f + (3 - k) * 1.1f, 1.6f));
                 SolidBox(Col(cols[0]), new Vector3(cx + 9f, Curb + 1.1f, py + 6f), new Vector3(0.15f, 2.2f, 0.15f), false);
                 SolidBox(Col(cols[0]), new Vector3(cx + 13f, Curb + 1.1f, py + 6f), new Vector3(0.15f, 2.2f, 0.15f), false);
                 SolidBox(Col(cols[0]), new Vector3(cx + 11f, Curb + 2.2f, py + 6f), new Vector3(4.2f, 0.15f, 0.15f), false);
                 SolidBox(Col(cols[2]), new Vector3(cx + 10f, Curb + 0.7f, py + 6f), new Vector3(0.6f, 0.08f, 0.4f), false);
                 SolidBox(Col(cols[3]), new Vector3(cx + 12f, Curb + 0.7f, py + 6f), new Vector3(0.6f, 0.08f, 0.4f), false);
-                props.Tree(new Vector3(cx - 22f, Curb, py + 4f), rng); props.Tree(new Vector3(cx + 22f, Curb, py - 2f), rng);
-                Register("Детский сад", kind, cx, zf - 4f, cols[2]);
+                yardTrees(e.y);
                 break;
             }
             case PoiKind.School:
             {
-                var mat = Materials.facades[styleBrick, 0];
-                Tier(mat, new Vector3(cx, 0, bz), 56f, 21f, 3, Curb, floorH, false);
-                float zf = bz - 10.5f;
-                Door(cx, zf, 5f);
-                Sign("ШКОЛА", new Color(0.15f, 0.3f, 0.65f), cx, Curb + 5.6f, zf, 9f);
+                s = new BSpec { kind = kind, name = "Школа", sign = "ШКОЛА", signCol = new Color(0.15f, 0.3f, 0.65f), poiCol = new Color(0.3f, 0.5f, 1f), facade = F2[5, 0], w = 56f, d = 21f, floors = 3, doorW = 5f, floor = "lino", wall = new Color(0.9f, 0.92f, 0.8f), lobbyD = 6f, lobbyTitle = "Охрана",
+                    rooms = new[] { RoomType.Classroom, RoomType.Classroom, RoomType.Classroom, RoomType.Dining, RoomType.Library, RoomType.Classroom, RoomType.Classroom, RoomType.Office } };
+                e = Building(s, cx, z0);
                 Fence(x0 + Walk + 1f, yardZ0 + 1f, x0 + B - Walk - 1f, yardZ1 - 1f, 6f);
-                // спортивное поле
-                float fx0 = cx - 18f, fx1 = cx + 18f, fz0 = zf - 36f, fz1 = zf - 8f;
+                float fx0 = cx - 18f, fx1 = cx + 18f, fz0 = e.y - 36f, fz1 = e.y - 8f;
                 Ground(Col(new Color(0.18f, 0.5f, 0.2f), 0.05f), fx0, fz0, fx1, fz1, Curb + 0.03f);
                 var ln = Materials.lineWhite; float lw = 0.15f, ly = Curb + 0.05f;
-                Ground(ln, fx0, fz0, fx1, fz0 + lw, ly); Ground(ln, fx0, fz1 - lw, fx1, fz1, ly);
-                Ground(ln, fx0, fz0, fx0 + lw, fz1, ly); Ground(ln, fx1 - lw, fz0, fx1, fz1, ly);
-                Ground(ln, (fx0 + fx1) / 2 - lw / 2, fz0, (fx0 + fx1) / 2 + lw / 2, fz1, ly);
-                Register("Школа", kind, cx, zf - 4f, new Color(0.3f, 0.5f, 1f));
+                Ground(ln, fx0, fz0, fx1, fz0 + lw, ly); Ground(ln, fx0, fz1 - lw, fx1, fz1, ly); Ground(ln, fx0, fz0, fx0 + lw, fz1, ly); Ground(ln, fx1 - lw, fz0, fx1, fz1, ly);
+                Ground(ln, cx - lw / 2, fz0, cx + lw / 2, fz1, ly);
                 break;
             }
             case PoiKind.College:
-            {
-                var mat = Materials.facades[styleConc, 1];
-                Tier(mat, new Vector3(cx, 0, bz), 49f, 24.5f, 4, Curb, floorH, true);
-                float zf = bz - 12.25f;
-                Door(cx, zf, 5f);
-                Sign("ТЕХНИКУМ", new Color(0.45f, 0.15f, 0.55f), cx, Curb + 6f, zf, 10f);
-                Ground(Materials.stone, cx - 22f, yardZ0 + 2f, cx + 22f, zf - 6f, Curb + 0.02f, 4f);
-                for (int k = -2; k <= 2; k++) props.Bench(new Vector3(cx + k * 8f, Curb + 0.02f, zf - 20f), 0f);
-                props.Tree(new Vector3(cx - 28f, Curb, zf - 10f), rng); props.Tree(new Vector3(cx + 28f, Curb, zf - 10f), rng);
-                Register("Техникум", kind, cx, zf - 4f, new Color(0.75f, 0.4f, 0.9f));
+                s = new BSpec { kind = kind, name = "Техникум", sign = "ТЕХНИКУМ", signCol = new Color(0.45f, 0.15f, 0.55f), poiCol = new Color(0.75f, 0.4f, 0.9f), facade = F2[3, 1], w = 49f, d = 24.5f, floors = 4, doorW = 5f, floor = "tile", wall = new Color(0.85f, 0.88f, 0.94f), lobbyD = 6f, lobbyTitle = "Деканат", rooftop = true,
+                    rooms = new[] { RoomType.Lecture, RoomType.Lecture, RoomType.Workshop, RoomType.Workshop, RoomType.Library, RoomType.Office, RoomType.Dining } };
+                e = Building(s, cx, z0);
+                Ground(Materials.stone, cx - 22f, yardZ0 + 2f, cx + 22f, e.y - 6f, Curb + 0.02f, 4f);
+                for (int k = -2; k <= 2; k++) props.Bench(new Vector3(cx + k * 8f, Curb + 0.02f, e.y - 20f), 0f);
+                yardTrees(e.y);
                 break;
-            }
             case PoiKind.Hospital:
-            {
-                var mat = Materials.facades[stylePlast, 0];
-                Tier(mat, new Vector3(cx, 0, bz), 42f, 24.5f, 8, Curb, floorH, true);
-                float zf = bz - 12.25f;
-                Door(cx, zf, 6f);
-                var red = Col(new Color(0.85f, 0.08f, 0.08f)); var white = Col(Color.white);
-                b.AddBox(white, new Vector3(cx, Curb + 10f, zf - 0.1f), new Vector3(5f, 5f, 0.2f), 0f, 2f);
-                b.AddBox(red, new Vector3(cx, Curb + 10f, zf - 0.25f), new Vector3(3.6f, 1.1f, 0.2f), 0f, 2f);
-                b.AddBox(red, new Vector3(cx, Curb + 10f, zf - 0.25f), new Vector3(1.1f, 3.6f, 0.2f), 0f, 2f);
-                Sign("БОЛЬНИЦА", new Color(0.1f, 0.5f, 0.75f), cx, Curb + 6f, zf, 10f);
-                Parking(cx - 24f, yardZ0 + 1f, cx + 24f, zf - 8f, 4);
-                Register("Больница", kind, cx, zf - 4f, new Color(0.9f, 0.2f, 0.2f));
+                s = new BSpec { kind = kind, name = "Больница", sign = "БОЛЬНИЦА", signCol = new Color(0.1f, 0.5f, 0.75f), poiCol = new Color(0.9f, 0.2f, 0.2f), facade = F2[7, 0], w = 42f, d = 24.5f, floors = 8, doorW = 6f, floor = "tile", wall = new Color(0.9f, 0.95f, 0.97f), lobbyD = 6f, lobbyTitle = "Регистратура", rooftop = true,
+                    rooms = new[] { RoomType.Exam, RoomType.Exam, RoomType.Surgery, RoomType.Ward, RoomType.Ward, RoomType.Pharmacy } };
+                e = Building(s, cx, z0);
+                {
+                    var red = Col(new Color(0.85f, 0.08f, 0.08f)); var white = Col(Color.white);
+                    b.AddBox(white, new Vector3(cx, Curb + 10f, e.y - 0.1f), new Vector3(5f, 5f, 0.2f), 0f, 2f);
+                    b.AddBox(red, new Vector3(cx, Curb + 10f, e.y - 0.25f), new Vector3(3.6f, 1.1f, 0.2f), 0f, 2f);
+                    b.AddBox(red, new Vector3(cx, Curb + 10f, e.y - 0.25f), new Vector3(1.1f, 3.6f, 0.2f), 0f, 2f);
+                }
+                Parking(cx - 24f, yardZ0 + 1f, cx + 24f, e.y - 8f, 4);
                 break;
-            }
             case PoiKind.Police:
-            {
-                var mat = Materials.facades[styleConc, 0];
-                Tier(mat, new Vector3(cx, 0, bz), 35f, 21f, 3, Curb, floorH, true);
-                float zf = bz - 10.5f;
-                Door(cx, zf, 4f);
-                Sign("ПОЛИЦИЯ", new Color(0.08f, 0.2f, 0.6f), cx, Curb + 5.6f, zf, 9f);
-                Parking(cx - 20f, yardZ0 + 1f, cx + 20f, zf - 8f, 3);
-                Register("Полиция", kind, cx, zf - 4f, new Color(0.3f, 0.4f, 1f));
+                s = new BSpec { kind = kind, name = "Полиция", sign = "ПОЛИЦИЯ", signCol = new Color(0.08f, 0.2f, 0.6f), poiCol = new Color(0.3f, 0.4f, 1f), facade = F2[3, 0], w = 35f, d = 21f, floors = 3, floor = "tile", wall = new Color(0.78f, 0.82f, 0.88f), lobbyD = 6f, lobbyTitle = "Дежурный", rooftop = true,
+                    rooms = new[] { RoomType.Office, RoomType.Office, RoomType.Cell, RoomType.Cell, RoomType.Break } };
+                e = Building(s, cx, z0);
+                Parking(cx - 20f, yardZ0 + 1f, cx + 20f, e.y - 8f, 3);
                 break;
-            }
+            case PoiKind.Retirement:
+                s = new BSpec { kind = kind, name = "Дом престарелых", sign = "ДОМ ПРЕСТАРЕЛЫХ", signCol = new Color(0.55f, 0.35f, 0.2f), poiCol = new Color(0.8f, 0.6f, 0.4f), facade = F2[4, 1], w = 42f, d = 17.5f, floors = 3, floor = "wood", wall = new Color(0.95f, 0.9f, 0.8f), lobbyD = 5f, lobbyTitle = "Медсестра",
+                    rooms = new[] { RoomType.Bedroom, RoomType.Bedroom, RoomType.Lounge, RoomType.Dining, RoomType.Bedroom, RoomType.Bedroom } };
+                e = Building(s, cx, z0);
+                for (int k = -2; k <= 2; k++) { props.Bench(new Vector3(cx + k * 8f, Curb + 0.02f, e.y - 16f), 0f); props.Tree(new Vector3(cx + k * 8f + 4f, Curb, e.y - 24f), rng); }
+                Ground(Materials.gravel, cx - 2f, yardZ0 + 2f, cx + 2f, e.y - 1f, Curb + 0.03f, 4f);
+                break;
+            case PoiKind.Bank:
+                s = new BSpec { kind = kind, name = "Банк", sign = "БАНК", signCol = new Color(0.05f, 0.4f, 0.3f), poiCol = new Color(0.2f, 0.8f, 0.6f), facade = F2[4, 0], w = 35f, d = 21f, floors = 3, floor = "tile", wall = new Color(0.93f, 0.9f, 0.82f), lobbyD = 7f, lobbyTitle = "Касса", rooftop = true,
+                    rooms = new[] { RoomType.Office, RoomType.Vault, RoomType.Office, RoomType.Archive, RoomType.Office } };
+                e = Building(s, cx, z0);
+                Parking(cx - 16f, yardZ0 + 1f, cx + 16f, e.y - 8f, 2);
+                break;
+            case PoiKind.PostOffice:
+                s = new BSpec { kind = kind, name = "Почта", sign = "ПОЧТА", signCol = new Color(0.1f, 0.35f, 0.7f), poiCol = new Color(0.4f, 0.7f, 1f), facade = F2[5, 1], w = 28f, d = 17.5f, floors = 2, floor = "tile", wall = new Color(0.92f, 0.92f, 0.85f), lobbyD = 7f, lobbyTitle = "Окно выдачи",
+                    rooms = new[] { RoomType.Storage, RoomType.Office, RoomType.Storage, RoomType.Break } };
+                e = Building(s, cx, z0);
+                Parking(cx - 12f, yardZ0 + 1f, cx + 12f, e.y - 8f, 2);
+                break;
+            case PoiKind.FireStation:
+                s = new BSpec { kind = kind, name = "Пожарная часть", sign = "ПОЖАРНАЯ ЧАСТЬ", signCol = new Color(0.75f, 0.1f, 0.08f), poiCol = new Color(1f, 0.3f, 0.2f), facade = F2[5, 0], w = 42f, d = 24.5f, floors = 2, doorW = 8f, floor = "concrete", wall = new Color(0.85f, 0.83f, 0.8f), lobbyD = 4f, lobbyTitle = "Диспетчер",
+                    rooms = new[] { RoomType.Garage, RoomType.Garage, RoomType.Break, RoomType.Office, RoomType.Bedroom } };
+                e = Building(s, cx, z0);
+                Ground(Materials.asphalt, cx - 24f, yardZ0 + 1f, cx + 24f, e.y - 1f, Curb + 0.02f, 10f);
+                break;
+            case PoiKind.Cafe:
+                s = new BSpec { kind = kind, name = "Кафе", sign = "КАФЕ", signCol = new Color(0.65f, 0.3f, 0.1f), poiCol = new Color(1f, 0.6f, 0.3f), facade = F2[7, 1], w = 28f, d = 17.5f, floors = 2, doorW = 3.5f, floor = "wood", wall = new Color(0.95f, 0.85f, 0.7f),
+                    custom = r => { float kz = r.z1 - 5.5f; Part(true, kz, r.x0, r.x1, r.cx + 6f); FillRoom(RoomType.Kitchen, new RoomRect(r.x0, kz + 0.1f, r.x1, r.z1)); FillRoom(RoomType.Dining, new RoomRect(r.x0, r.z0, r.x1, kz - 0.1f)); } };
+                e = Building(s, cx, z0);
+                for (int k = -1; k <= 1; k++) { SolidBox(Col(Wood), new Vector3(cx + k * 8f, Curb + 0.45f, e.y - 3.5f), new Vector3(1.2f, 0.9f, 1.2f), true); props.Tree(new Vector3(cx + k * 12f, Curb, e.y - 12f), rng); }
+                break;
+            case PoiKind.Supermarket:
             case PoiKind.Shop:
             {
-                var mat = Materials.facades[0, 1];
-                Tier(mat, new Vector3(cx, 0, bz), 56f, 28f, 3, Curb, floorH, true);
-                float zf = bz - 14f;
-                Door(cx, zf, 8f);
-                Sign("ТОРГОВЫЙ ЦЕНТР", new Color(0.85f, 0.35f, 0.1f), cx, Curb + 6.5f, zf, 16f);
-                Parking(cx - 30f, yardZ0 + 1f, cx + 30f, zf - 8f, 8);
-                Register("Торговый центр", kind, cx, zf - 4f, new Color(1f, 0.6f, 0.2f));
+                bool mall = kind == PoiKind.Shop;
+                s = new BSpec { kind = kind, name = mall ? "Торговый центр" : "Продуктовый", sign = mall ? "ТОРГОВЫЙ ЦЕНТР" : "ПРОДУКТЫ", signCol = mall ? new Color(0.85f, 0.35f, 0.1f) : new Color(0.15f, 0.55f, 0.2f), poiCol = mall ? new Color(1f, 0.6f, 0.2f) : new Color(0.4f, 0.9f, 0.3f),
+                    facade = mall ? F2[0, 1] : F2[3, 1], w = mall ? 56f : 49f, d = 28f, floors = mall ? 3 : 2, doorW = 8f, floor = "tile", wall = new Color(0.95f, 0.95f, 0.92f), rooftop = true,
+                    custom = r => Market(r, mall) };
+                e = Building(s, cx, z0);
+                Parking(cx - 30f, yardZ0 + 1f, cx + 30f, e.y - 8f, mall ? 8 : 6);
                 break;
             }
             case PoiKind.Factory:
             {
                 var hall = Col(new Color(0.45f, 0.5f, 0.52f), 0.4f, 0.5f);
-                float zf = bz - 15f;
-                SolidBox(hall, new Vector3(cx, Curb + 5f, bz), new Vector3(63f, 10f, 30f));
-                SolidBox(Col(new Color(0.3f, 0.33f, 0.35f), 0.4f, 0.4f), new Vector3(cx, Curb + 10.4f, bz), new Vector3(63.5f, 0.8f, 30.5f), false);
-                Chimney(new Vector3(cx - 22f, Curb, bz + 8f), 1.6f, 32f);
-                Chimney(new Vector3(cx - 14f, Curb, bz + 8f), 1.3f, 26f);
-                for (int k = 0; k < 3; k++)
-                {
-                    var tm = Matrix4x4.TRS(new Vector3(cx + 14f + k * 8f, Curb, bz - 26f), Quaternion.identity, new Vector3(3.2f, 9f, 3.2f));
-                    b.AddData(Col(new Color(0.75f, 0.75f, 0.72f), 0.5f, 0.4f), lmCyl, tm); b.AddData(Col(new Color(0.75f, 0.75f, 0.72f), 0.5f, 0.4f), lmDisc, tm);
-                    AddBoxCollider(new Vector3(cx + 14f + k * 8f, Curb + 4.5f, bz - 26f), new Vector3(6.4f, 9f, 6.4f));
-                }
-                Door(cx - 18f, zf, 6f);
-                Sign("ЗАВОД", new Color(0.8f, 0.55f, 0.05f), cx - 18f, Curb + 6.5f, zf, 7f);
-                Ground(Materials.gravel, x0 + Walk, yardZ0, x0 + B - Walk, zf - 1f, Curb + 0.02f, 8f);
-                Register("Завод", kind, cx - 18f, zf - 4f, new Color(1f, 0.8f, 0.2f));
-                break;
-            }
-            case PoiKind.Retirement:
-            {
-                var mat = Materials.facades[styleStone, 1];
-                Tier(mat, new Vector3(cx, 0, bz), 42f, 17.5f, 3, Curb, floorH, false);
-                float zf = bz - 8.75f;
-                Door(cx, zf, 4f);
-                Sign("ДОМ ПРЕСТАРЕЛЫХ", new Color(0.55f, 0.35f, 0.2f), cx, Curb + 5.6f, zf, 15f);
-                for (int k = -2; k <= 2; k++) { props.Bench(new Vector3(cx + k * 8f, Curb + 0.02f, zf - 16f), 0f); props.Tree(new Vector3(cx + k * 8f + 4f, Curb, zf - 24f), rng); }
-                Ground(Materials.gravel, cx - 2f, yardZ0 + 2f, cx + 2f, zf - 1f, Curb + 0.03f, 4f);
-                Register("Дом престарелых", kind, cx, zf - 4f, new Color(0.8f, 0.6f, 0.4f));
+                // фасад-сплошной металл: создаём «материал» из однотонного
+                s = new BSpec { kind = kind, name = "Завод", sign = "ЗАВОД", signCol = new Color(0.8f, 0.55f, 0.05f), poiCol = new Color(1f, 0.8f, 0.2f), facade = hall, w = 63f, d = 30f, floors = 3, intFloors = 3, doorW = 6f, floor = "concrete", wall = new Color(0.78f, 0.8f, 0.8f),
+                    custom = r => Factory(r) };
+                e = Building(s, cx, z0);
+                Chimney(new Vector3(cx - 22f, Curb, e.y + 18f), 1.6f, 32f);
+                Chimney(new Vector3(cx - 14f, Curb, e.y + 18f), 1.3f, 26f);
+                Ground(Materials.gravel, x0 + Walk, yardZ0, x0 + B - Walk, e.y - 1f, Curb + 0.02f, 8f);
                 break;
             }
             case PoiKind.Office:
             {
-                var mat = Materials.facades[0, 0];
-                Tier(mat, new Vector3(cx, 0, bz - 6f), 49f, 35f, 4, Curb, floorH, false);
-                float y = Curb + 4 * floorH;
-                Tier(mat, new Vector3(cx, 0, bz - 6f), 35f, 28f, 42, y, floorH, true);
-                Antenna(new Vector3(cx, 0, bz - 6f), y + 42 * floorH);
-                float zf = bz - 6f - 17.5f;
-                Door(cx, zf, 7f);
-                Sign("БИЗНЕС-ЦЕНТР", new Color(0.1f, 0.35f, 0.45f), cx, Curb + 6.2f, zf, 14f);
-                Ground(Materials.stone, cx - 30f, yardZ0 + 1f, cx + 30f, zf - 1f, Curb + 0.02f, 4f);
-                for (int k = -1; k <= 1; k += 2) { props.Tree(new Vector3(cx + k * 24f, Curb, zf - 14f), rng); props.Bench(new Vector3(cx + k * 12f, Curb + 0.02f, zf - 14f), 0f); }
-                Register("Бизнес-центр", kind, cx, zf - 4f, new Color(0.3f, 0.8f, 0.9f));
+                var mat = F2[0, 0];
+                s = new BSpec { kind = kind, name = "Бизнес-центр", sign = "БИЗНЕС-ЦЕНТР", signCol = new Color(0.1f, 0.35f, 0.45f), poiCol = new Color(0.3f, 0.8f, 0.9f), facade = mat, w = 49f, d = 35f, floors = 4, doorW = 7f, floor = "carpet", wall = new Color(0.88f, 0.9f, 0.92f), lobbyD = 8f, lobbyTitle = "Ресепшен",
+                    rooms = new[] { RoomType.Office, RoomType.Office, RoomType.Archive, RoomType.Break, RoomType.Office, RoomType.Office, RoomType.Office } };
+                e = Building(s, cx, z0);
+                float cz = z0 + B - 5f - 17.5f, y = Curb + 4 * FloorH;
+                Tier(mat, new Vector3(cx, 0, cz), 35f, 28f, 42, y, FloorH, true);
+                Antenna(new Vector3(cx, 0, cz), y + 42 * FloorH);
+                Ground(Materials.stone, cx - 30f, yardZ0 + 1f, cx + 30f, e.y - 1f, Curb + 0.02f, 4f);
+                for (int k = -1; k <= 1; k += 2) { props.Tree(new Vector3(cx + k * 24f, Curb, e.y - 14f), rng); props.Bench(new Vector3(cx + k * 12f, Curb + 0.02f, e.y - 14f), 0f); }
                 break;
             }
         }
+    }
+
+    // ---------- открытые залы ----------
+    void Market(RoomRect r, bool mall)
+    {
+        // подсобки вдоль северной стены
+        float bz = r.z1 - 6f;
+        Part(true, bz, r.x0, r.x1, r.x0 + 6f, r.cx, r.x1 - 6f);
+        FillRoom(RoomType.Storage, new RoomRect(r.x0, bz + 0.1f, r.x0 + 12f, r.z1));
+        FillRoom(RoomType.Office, new RoomRect(r.cx - 6f, bz + 0.1f, r.cx + 6f, r.z1));
+        FillRoom(RoomType.Break, new RoomRect(r.x1 - 12f, bz + 0.1f, r.x1, r.z1));
+        Part(false, r.x0 + 12f, bz, r.z1); Part(false, r.cx - 6f, bz, r.z1); Part(false, r.cx + 6f, bz, r.z1); Part(false, r.x1 - 12f, bz, r.z1);
+        // кассы у входа
+        for (float x = r.x0 + 4f; x < r.x1 - 3f; x += 7f)
+        {
+            if (Mathf.Abs(x - r.cx) < 4.5f) continue;
+            F(Grey, x, r.z0 + 4.5f, 0.9f, 2.2f, 1.0f); F(Dark, x, r.z0 + 5.4f, 0.4f, 0.4f, 0.35f, 1.0f, false); Station("Касса", x, r.z0 + 3.1f);
+        }
+        // стеллажи
+        Color[] cols = mall ? new[] { Red, Blue, Yellow, Green } : new[] { Grey, White, Cream, Grey };
+        int ci = 0;
+        for (float x = r.x0 + 4f; x < r.x1 - 3f; x += 5f)
+        {
+            if (Mathf.Abs(x - r.cx) < 2.5f) continue;
+            Shelf(x, (r.z0 + 9f + bz - 2f) / 2f, 1.0f, bz - 2f - (r.z0 + 9f), 1.9f, cols[ci++ % cols.Length]);
+        }
+        if (!mall) { F(Red, r.x1 - 2f, r.z0 + 7f, 1.8f, 1.0f, 0.9f); F(Green, r.x1 - 4f, r.z0 + 7f, 1.8f, 1.0f, 0.9f); }
+        else { for (int k = 0; k < 4; k++) { F(Wood, r.x0 + 4f + k * 3f, r.z0 + 8f, 1.4f, 0.4f, 1.6f); } Plant(r.cx - 5f, r.cz); Plant(r.cx + 5f, r.cz); }
+        Station("Торговый зал", r.cx, r.cz - 2f);
+    }
+
+    void Factory(RoomRect r)
+    {
+        // контора в углу
+        float ox = r.x1 - 12f, oz = r.z0 + 10f;
+        Part(false, ox, r.z0 + 6f, oz + 0f + 8f); Part(true, oz + 8f, ox, r.x1, ox + 6f);
+        FillRoom(RoomType.Office, new RoomRect(ox + 0.1f, r.z0 + 6f, r.x1, oz + 8f));
+        // конвейеры и станки
+        for (int k = 0; k < 3; k++)
+        {
+            float z = r.z0 + 16f + k * 6f;
+            F(Dark, r.x0 + 22f, z, 34f, 1.2f, 0.9f); F(Yellow, r.x0 + 22f, z, 34f, 0.8f, 0.1f, 0.9f, false);
+            for (float x = r.x0 + 8f; x < r.x0 + 38f; x += 6f) { F(Grey, x, z + 1.6f, 2.4f, 1.4f, 2.0f); Station("Станок", x, z - 1.2f); }
+        }
+        for (int k = 0; k < 6; k++) F(new Color(0.6f, 0.45f, 0.25f), r.x1 - 3f - (k % 3) * 1.4f, r.z1 - 3f - (k / 3) * 1.4f, 1.2f, 1.2f, 1.2f + (k % 2) * 1.2f);
+        F(Yellow, r.x0 + 4f, r.z0 + 6f, 1.6f, 2.8f, 2.0f); // погрузчик
+        Station("Склад", r.x1 - 3f, r.z1 - 6f);
     }
 }

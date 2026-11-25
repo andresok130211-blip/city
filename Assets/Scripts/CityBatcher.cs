@@ -56,6 +56,22 @@ public class CityBatcher
         b.t.Add(i); b.t.Add(i + 2); b.t.Add(i + 3);
     }
 
+
+    /// <summary>Треугольник; hint — желаемое направление нормали (наружу).</summary>
+    public void AddTri(Material mat, Vector3 a, Vector3 bb, Vector3 c, Vector3 hint, float tile = 4f)
+    {
+        if (Vector3.Dot(Vector3.Cross(bb - a, c - a), hint) < 0f) { var t = bb; bb = c; c = t; }
+        var buf = Get(mat, (a + bb + c) / 3f);
+        int i = buf.v.Count;
+        Vector3 n = Vector3.Cross(bb - a, c - a).normalized;
+        buf.v.Add(a); buf.v.Add(bb); buf.v.Add(c);
+        for (int k = 0; k < 3; k++) buf.n.Add(n);
+        buf.uv.Add(new Vector2((a.x + a.z) / tile, a.y / tile));
+        buf.uv.Add(new Vector2((bb.x + bb.z) / tile, bb.y / tile));
+        buf.uv.Add(new Vector2((c.x + c.z) / tile, c.y / tile));
+        buf.t.Add(i); buf.t.Add(i + 1); buf.t.Add(i + 2);
+    }
+
     /// <summary>Горизонтальная плоскость, смотрит вверх, UV в метрах (tile = размер текстуры в метрах).</summary>
     public void AddGround(Material mat, float x0, float z0, float x1, float z1, float y, float tile)
     {

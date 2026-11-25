@@ -17,6 +17,7 @@ public class PlayerController : MonoBehaviour
     float speedSmooth;
     Vector3 velocityXZ;
 
+    public static PlayerController Instance;
     public float CurrentSpeed => speedSmooth;
 
     public static PlayerController Create(Vector3 position)
@@ -28,6 +29,7 @@ public class PlayerController : MonoBehaviour
         cc.stepOffset = 0.3f; cc.skinWidth = 0.03f; cc.slopeLimit = 50f;
         var pc = go.AddComponent<PlayerController>();
         pc.BuildModel();
+        Instance = pc;
         return pc;
     }
 
