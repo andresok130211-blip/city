@@ -197,8 +197,8 @@ public static class ProceduralTextures
                 byte rx = (byte)((nv.x * 0.5f + 0.5f) * 255f);
                 byte gy = (byte)((nv.y * 0.5f + 0.5f) * 255f);
                 byte bz = (byte)((nv.z * 0.5f + 0.5f) * 255f);
-                // упаковка DXT5nm (десктоп): x в альфа-канале, y в зелёном
-                nrm[y * size + x] = new Color32(255, gy, bz, rx);
+                // x и в красном, и в альфа-канале: работает и для десктопа (DXT5nm), и для Android (RGB)
+                nrm[y * size + x] = new Color32(rx, gy, bz, rx);
             }
         }
 
