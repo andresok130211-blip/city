@@ -9,7 +9,7 @@ on:
       - '.github/workflows/build-android.yml'
 jobs:
   build:
-    name: Build Miami Free Roam APK
+    name: Build Miami Life APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +25,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MiamiFreeRoam-Android-APK
-          path: build/Android/MiamiFreeRoam.apk
+          name: MiamiLife-Android-APK
+          path: build/Android/MiamiLife.apk
           if-no-files-found: error
           retention-days: 14
