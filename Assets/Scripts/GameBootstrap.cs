@@ -74,6 +74,8 @@ public class GameBootstrap : MonoBehaviour
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;
         }
         Pedestrians.Create(transform, player.transform, mobile);
+        Traffic.Create(transform, player.transform, mobile);
+        GameAudio.Create(transform, player);
         TouchControls.Create();
         InteractionSystem.Create();
         GameUI.Create(camGo.transform);
