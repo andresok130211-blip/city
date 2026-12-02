@@ -186,10 +186,42 @@ public class GameUI : MonoBehaviour
 
         // подсказки для ПК
         if (showHelp && !Application.isMobilePlatform && !TouchControls.Active)
-            Shadowed(new Rect(14f, 128f, 520f, 90f), "WASD — ходьба, Shift — бег, Пробел — прыжок, мышь — камера\nE — действие, M — меню, Tab — след. цель, T — +3 ч, F1 — скрыть\nFPS " + Mathf.RoundToInt(fps), small);
+            Shadowed(new Rect(190f, 112f, 520f, 90f), "WASD — ходьба, Shift — бег, Пробел — прыжок, мышь — камера\nE — действие, M — меню, Tab — след. цель, T — +3 ч, F1 — скрыть\nFPS " + Mathf.RoundToInt(fps), small);
 
+        DrawRadar();
         DrawObjective(W);
         DrawActions(L);
+    }
+
+    /// <summary>Мини-радар: здания-локации вокруг игрока, повёрнутые по взгляду камеры.</summary>
+    void DrawRadar()
+    {
+        var pl = PlayerController.Instance;
+        if (pl == null || camT == null || pl.transform.position.x >= CityStreamer.IslandX) return;
+        const float size = 160f, range = 450f;
+        var box = new Rect(14f, 112f, size, size);
+        Fill(box, new Color(0, 0, 0, 0.5f));
+        Vector2 c = new Vector2(box.x + size * 0.5f, box.y + size * 0.5f);
+        Fill(new Rect(c.x - 0.5f, box.y, 1f, size), new Color(1, 1, 1, 0.12f));
+        Fill(new Rect(box.x, c.y - 0.5f, size, 1f), new Color(1, 1, 1, 0.12f));
+        Vector3 f = Vector3.ProjectOnPlane(camT.forward, Vector3.up).normalized;
+        if (f.sqrMagnitude < 0.01f) f = Vector3.forward;
+        Vector3 r = Vector3.Cross(Vector3.up, f);
+        foreach (var p in PoiRegistry.All)
+        {
+            Vector3 d = p.entrance - pl.transform.position; d.y = 0f;
+            float px = Vector3.Dot(d, r) / range * (size * 0.5f);
+            float py = Vector3.Dot(d, f) / range * (size * 0.5f);
+            // за пределами радара — прижимаем к краю
+            Vector2 v = new Vector2(px, py);
+            float lim = size * 0.5f - 6f;
+            if (Mathf.Abs(v.x) > lim || Mathf.Abs(v.y) > lim) v *= lim / Mathf.Max(Mathf.Abs(v.x), Mathf.Abs(v.y));
+            bool far = d.magnitude > range;
+            var col = p.color; col.a = far ? 0.45f : 1f;
+            Fill(new Rect(c.x + v.x - 3f, c.y - v.y - 3f, 6f, 6f), col);
+        }
+        Fill(new Rect(c.x - 3f, c.y - 3f, 6f, 6f), Color.white);
+        Fill(new Rect(c.x - 1f, c.y - 9f, 2f, 6f), Color.white);   // «нос» — направление вперёд
     }
 
     void DrawObjective(float W)
