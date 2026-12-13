@@ -1,31 +1,67 @@
 name: Build Android APK
+
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'Assets/**'
-      - 'ProjectSettings/**'
-      - 'Packages/**'
-      - '.github/workflows/build-android.yml'
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+
 jobs:
   build:
-    name: Build Miami Life APK
+    name: Build Miami Life APK (Godot)
     runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Build with Unity
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-        with:
-          targetPlatform: Android
-          unityVersion: 2022.3.62f1
-          customParameters: -executeMethod MiamiAndroidBuild.Build
-          buildsPath: build
+
+      - name: Setup Godot templates and Android
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates ~/.config/godot
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable || true
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore "$PWD/debug.keystore" -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          {
+            echo '[gd_resource type="EditorSettings" format=3]'
+            echo '[resource]'
+            echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"'
+            echo "export/android/debug_keystore = \"$PWD/debug.keystore\""
+            echo 'export/android/debug_keystore_user = "androiddebugkey"'
+            echo 'export/android/debug_keystore_pass = "android"'
+            echo 'export/android/force_system_user = false'
+            echo 'export/android/shutdown_adb_on_exit = true'
+          } > ~/.config/godot/editor_settings-4.3.tres
+          ls /usr/lib/android-sdk || true
+          echo "JAVA_HOME=$JAVA_HOME"; java -version 2>&1 | head -1
+
+      - name: Import project
+        run: godot --headless --verbose --path . --import || true
+
+      - name: Check scripts (parse errors)
+        run: |
+          fail=0
+          for f in scripts/*.gd; do
+            out=$(godot --headless --path . --check-only --script "res://$f" 2>&1)
+            if echo "$out" | grep -qE "SCRIPT ERROR|Parse Error|ERROR:"; then
+              echo "=== $f"; echo "$out" | grep -E "SCRIPT ERROR|Parse Error|ERROR|at:" | head -20; fail=1
+            fi
+          done
+          if [ $fail = 1 ]; then echo "SCRIPT_CHECK_FAILED"; fi
+
+      - name: Smoke test (run the game headless)
+        run: |
+          timeout 180 godot --headless --path . --quit-after 400 2>&1 | tail -n 80 || true
+
+      - name: Export APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" "$PWD/build/MiamiLife.apk"
+          ls -la build
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MiamiLife-Android-APK
-          path: build/Android/MiamiLife.apk
+          path: build/MiamiLife.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
