@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	actions = []
 	_find_nearest(pl.global_position)
 	_update_enter_exit(pl, life)
-	var can := (not life.sleeping) and life.s["alive"] and not G.blocking
+	var can: bool = (not life.sleeping) and life.s["alive"] and not G.blocking
 	if can and not near_poi.is_empty():
 		_resolve(near_poi, near_station, life)
 	if can and not near_marker.is_empty():
@@ -144,7 +144,7 @@ func _resolve(p: Dictionary, st: String, L: Life) -> void:
 	var ag := L.age()
 	var kind: String = p["kind"]
 	var job := GData.job(S["job_id"])
-	var employed_here := (not job.is_empty()) and job["kind"] == kind
+	var employed_here: bool = (not job.is_empty()) and job["kind"] == kind
 
 	if employed_here and (st in job["stations"]):
 		var ob := L.obligation()
@@ -158,7 +158,7 @@ func _resolve(p: Dictionary, st: String, L: Life) -> void:
 		if not js.is_empty():
 			actions.append(_act("Устроиться на работу", func(): _offer_jobs(p, js, L)))
 
-	var res_home := (not S["in_retirement_home"]) and kind == "Home"
+	var res_home: bool = (not S["in_retirement_home"]) and kind == "Home"
 	var res_ret: bool = S["in_retirement_home"] and kind == "Retirement"
 
 	match st:
