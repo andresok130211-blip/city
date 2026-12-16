@@ -7,6 +7,9 @@ on:
     paths-ignore:
       - 'README.md'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build Miami Life APK (Godot)
@@ -70,3 +73,21 @@ jobs:
           path: build/MiamiLife.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          apt-get update -qq && apt-get install -y -qq curl >/dev/null 2>&1 || true
+          TAG="latest-apk"
+          git config --global --add safe.directory "$PWD"
+          API="https://api.github.com/repos/${{ github.repository }}"
+          # удалить старый релиз и тег, создать заново
+          OLD=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "$API/releases/tags/$TAG" | sed -n 's/.*"id": *\([0-9]*\),.*/\1/p' | head -1)
+          if [ -n "$OLD" ]; then curl -s -X DELETE -H "Authorization: Bearer $GH_TOKEN" "$API/releases/$OLD"; fi
+          curl -s -X DELETE -H "Authorization: Bearer $GH_TOKEN" "$API/git/refs/tags/$TAG" || true
+          REL=$(curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" "$API/releases" -d "{\"tag_name\":\"$TAG\",\"target_commitish\":\"${{ github.sha }}\",\"name\":\"Miami Life APK (последняя сборка)\",\"body\":\"Debug APK, собран автоматически. Скачайте MiamiLife.apk и установите.\"}")
+          RID=$(echo "$REL" | sed -n 's/.*"id": *\([0-9]*\),.*/\1/p' | head -1)
+          echo "release id: $RID"
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/vnd.android.package-archive" --data-binary @build/MiamiLife.apk "https://uploads.github.com/repos/${{ github.repository }}/releases/$RID/assets?name=MiamiLife.apk" | head -c 300
