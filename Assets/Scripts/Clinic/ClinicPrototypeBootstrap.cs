@@ -142,9 +142,12 @@ namespace FirstDay.Clinic
             head.transform.position = new Vector3(-.78f, 1.13f, 2.4f);
             head.transform.localScale = new Vector3(.42f, .36f, .38f);
             head.GetComponent<Renderer>().material.color = new Color(.88f, .73f, .62f);
+            head.transform.SetParent(patient.transform, true);
+            Destroy(head.GetComponent<Collider>());
 
             var pillow = MakeCube("Подушка", new Vector3(-.92f, .84f, 2.4f),
                 new Vector3(.62f, .16f, .72f), new Color(.91f, .94f, .96f));
+            Destroy(pillow.GetComponent<Collider>());
         }
 
         private void CreateTarget(string title, Vector3 position, Vector3 scale, Color color, string taskId, ClinicDialogueController dialogueController = null)
