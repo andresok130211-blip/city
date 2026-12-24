@@ -8,6 +8,7 @@ namespace FirstDay.Clinic
     {
         [SerializeField] private Text taskText;
         [SerializeField] private Text resultText;
+        [SerializeField] private Text progressText;
         private ClinicDialogueController dialogue;
         private readonly string[] tasks =
         {
@@ -30,10 +31,11 @@ namespace FirstDay.Clinic
             CareerProgression.Load();
         }
 
-        public void Bind(Text task, Text result, ClinicDialogueController dialogueController = null)
+        public void Bind(Text task, Text result, ClinicDialogueController dialogueController = null, Text progress = null)
         {
             taskText = task;
             resultText = result;
+            progressText = progress;
             dialogue = dialogueController;
             Refresh();
             if (resultText != null)
@@ -59,6 +61,7 @@ namespace FirstDay.Clinic
                 var save = CareerProgression.Data;
                 string profile = CareerProgression.BuildProfileSummary();
                 if (taskText != null) taskText.text = "Смена завершена!";
+                if (progressText != null) progressText.text = tasks.Length + " / " + tasks.Length + " · СМЕНА ЗАВЕРШЕНА";
                 if (resultText != null)
                     resultText.text = "Баланс: " + save.coins + " монет · Опыт: " + save.experience + " · Смен: " + save.completedShifts + "\n" + profile;
 
@@ -84,6 +87,8 @@ namespace FirstDay.Clinic
         private void Refresh()
         {
             if (taskText != null && !IsComplete) taskText.text = tasks[completed];
+            if (progressText != null)
+                progressText.text = completed + " / " + tasks.Length + " ЗАДАНИЙ ВЫПОЛНЕНО";
         }
     }
 }
