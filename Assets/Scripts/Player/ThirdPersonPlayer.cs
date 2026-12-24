@@ -62,13 +62,23 @@ namespace FirstDay.Mobile
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 position = firstPerson ? focus + rotation * new Vector3(0.12f, 0f, 0.08f) :
                 focus - rotation * Vector3.forward * cameraDistance;
+            if (!firstPerson)
+            {
+                Vector3 ray = position - focus;
+                float distance = ray.magnitude;
+                if (distance > 0.01f && Physics.SphereCast(focus, .18f, ray.normalized, out RaycastHit obstruction, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    if (obstruction.transform != transform)
+                        position = focus + ray.normalized * Mathf.Max(.35f, obstruction.distance - .12f);
+                }
+            }
             if (instant)
             {
                 cameraTransform.SetPositionAndRotation(position, rotation);
             }
             else
             {
-                cameraTransform.position = Vector3.Lerp(cameraTransform.position, position, 14f * Time.deltaTime);
+                cameraTransform.position = Vector3.Lerp(cameraTransform.position, position, 16f * Time.deltaTime);
                 cameraTransform.rotation = Quaternion.Slerp(cameraTransform.rotation, rotation, 14f * Time.deltaTime);
             }
         }
