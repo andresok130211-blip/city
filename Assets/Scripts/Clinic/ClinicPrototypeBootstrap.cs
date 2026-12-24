@@ -162,39 +162,42 @@ namespace FirstDay.Clinic
             var pause = MakeButton("Пауза", new Vector2(1, 1), new Vector2(1, 1),
                 new Vector2(150, 68), new Vector2(-105, -135), "ПАУЗА");
 
-            var settingsPanel = MakePanel("Панель паузы и настроек",
+            var settingsPanel = MakePanel("Затемнение паузы",
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(.015f, .025f, .04f, .82f));
+            var settingsCard = MakePanel("Панель паузы и настроек",
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f),
-                new Vector2(760, 760), Vector2.zero, new Color(.035f, .075f, .12f, .98f));
+                new Vector2(760, 760), Vector2.zero, new Color(.035f, .075f, .12f, .99f));
+            settingsCard.transform.SetParent(settingsPanel, false);
             var settingsTitle = MakeText("Заголовок настроек", "ПАУЗА И НАСТРОЙКИ", 32,
                 new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(680, 75), new Vector2(0, -55));
-            settingsTitle.transform.SetParent(settingsPanel, false);
+            settingsTitle.transform.SetParent(settingsCard, false);
 
             var sensitivityLabel = MakeText("Чувствительность камеры", "", 23,
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(500, 55), new Vector2(0, 205));
-            sensitivityLabel.transform.SetParent(settingsPanel, false);
+            sensitivityLabel.transform.SetParent(settingsCard, false);
             var sensitivityDown = MakeButton("Чувствительность меньше",
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(170, 72), new Vector2(-145, 130), "−");
-            sensitivityDown.transform.SetParent(settingsPanel, false);
+            sensitivityDown.transform.SetParent(settingsCard, false);
             var sensitivityUp = MakeButton("Чувствительность больше",
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(170, 72), new Vector2(145, 130), "+");
-            sensitivityUp.transform.SetParent(settingsPanel, false);
+            sensitivityUp.transform.SetParent(settingsCard, false);
 
             var speedLabel = MakeText("Скорость движения", "", 23,
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(500, 55), new Vector2(0, 20));
-            speedLabel.transform.SetParent(settingsPanel, false);
+            speedLabel.transform.SetParent(settingsCard, false);
             var speedDown = MakeButton("Скорость меньше",
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(170, 72), new Vector2(-145, -55), "−");
-            speedDown.transform.SetParent(settingsPanel, false);
+            speedDown.transform.SetParent(settingsCard, false);
             var speedUp = MakeButton("Скорость больше",
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(170, 72), new Vector2(145, -55), "+");
-            speedUp.transform.SetParent(settingsPanel, false);
+            speedUp.transform.SetParent(settingsCard, false);
 
             var resetCamera = MakeButton("Сброс камеры",
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(470, 72), new Vector2(0, -165), "СБРОСИТЬ КАМЕРУ");
-            resetCamera.transform.SetParent(settingsPanel, false);
+            resetCamera.transform.SetParent(settingsCard, false);
             var resume = MakeButton("Продолжить игру",
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(470, 82), new Vector2(0, -275), "ПРОДОЛЖИТЬ");
-            resume.transform.SetParent(settingsPanel, false);
+            resume.transform.SetParent(settingsCard, false);
 
             mobileSettings = gameObject.AddComponent<ClinicMobileSettings>();
             mobileSettings.Initialize(player, settingsPanel.gameObject, pause, resume,
@@ -206,23 +209,26 @@ namespace FirstDay.Clinic
             var bg = header.gameObject.AddComponent<Shadow>();
             bg.effectColor = Color.black;
 
-            var dialoguePanel = MakePanel("Диалог с пациентом", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
-                new Vector2(900, 430), Vector2.zero, new Color(.06f, .12f, .18f, .97f));
+            var dialoguePanel = MakePanel("Затемнение диалога", Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero, new Color(.015f, .025f, .04f, .82f));
+            var dialogueCard = MakePanel("Карточка диалога", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                new Vector2(900, 430), Vector2.zero, new Color(.06f, .12f, .18f, .99f));
+            dialogueCard.transform.SetParent(dialoguePanel, false);
             var dialogueTitle = MakeText("Заголовок диалога", "", 30, new Vector2(.5f, 1), new Vector2(.5f, 1),
                 new Vector2(820, 65), new Vector2(0, -42));
-            dialogueTitle.transform.SetParent(dialoguePanel, false);
+            dialogueTitle.transform.SetParent(dialogueCard, false);
             var dialogueBody = MakeText("Текст диалога", "", 24, new Vector2(.5f, .65f), new Vector2(.5f, .65f),
                 new Vector2(820, 100), Vector2.zero);
-            dialogueBody.transform.SetParent(dialoguePanel, false);
+            dialogueBody.transform.SetParent(dialogueCard, false);
             var dialogueFeedback = MakeText("Подсказка диалога", "", 20, new Vector2(.5f, .42f), new Vector2(.5f, .42f),
                 new Vector2(820, 55), Vector2.zero);
-            dialogueFeedback.transform.SetParent(dialoguePanel, false);
+            dialogueFeedback.transform.SetParent(dialogueCard, false);
             var choiceA = MakeButton("Ответ 1", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
                 new Vector2(800, 82), new Vector2(0, -105), "Вариант 1");
-            choiceA.transform.SetParent(dialoguePanel, false);
+            choiceA.transform.SetParent(dialogueCard, false);
             var choiceB = MakeButton("Ответ 2", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
                 new Vector2(800, 82), new Vector2(0, -205), "Вариант 2");
-            choiceB.transform.SetParent(dialoguePanel, false);
+            choiceB.transform.SetParent(dialogueCard, false);
             dialogue = gameObject.AddComponent<ClinicDialogueController>();
             dialogue.Initialize(dialoguePanel.gameObject, dialogueTitle, dialogueBody, dialogueFeedback,
                 choiceA, choiceA.GetComponentInChildren<Text>(), choiceB, choiceB.GetComponentInChildren<Text>());
