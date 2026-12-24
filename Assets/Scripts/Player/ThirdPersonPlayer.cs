@@ -17,6 +17,9 @@ namespace FirstDay.Mobile
         private float pitch = 13f;
         private bool firstPerson;
 
+        public float MoveSpeed => moveSpeed;
+        public float CameraSensitivity => cameraSensitivity;
+
         public void Initialize(VirtualJoystick input, Camera cameraRef)
         {
             controller = GetComponent<CharacterController>();
@@ -52,6 +55,23 @@ namespace FirstDay.Mobile
         public void ToggleView()
         {
             firstPerson = !firstPerson;
+            UpdateCamera(true);
+        }
+
+        public void SetMoveSpeed(float value)
+        {
+            moveSpeed = Mathf.Clamp(value, 2f, 6f);
+        }
+
+        public void SetCameraSensitivity(float value)
+        {
+            cameraSensitivity = Mathf.Clamp(value, 0.06f, 0.32f);
+        }
+
+        public void ResetCamera()
+        {
+            yaw = transform.eulerAngles.y;
+            pitch = 13f;
             UpdateCamera(true);
         }
 
