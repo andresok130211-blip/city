@@ -8,6 +8,7 @@ namespace FirstDay.Clinic
     {
         [SerializeField] private Text taskText;
         [SerializeField] private Text resultText;
+        private ClinicDialogueController dialogue;
         private readonly string[] tasks =
         {
             "Задание 1/3: подойди к пациенту и нажми «Действие».",
@@ -29,10 +30,11 @@ namespace FirstDay.Clinic
             CareerProgression.Load();
         }
 
-        public void Bind(Text task, Text result)
+        public void Bind(Text task, Text result, ClinicDialogueController dialogueController = null)
         {
             taskText = task;
             resultText = result;
+            dialogue = dialogueController;
             Refresh();
             if (resultText != null)
             {
@@ -55,10 +57,28 @@ namespace FirstDay.Clinic
                 rewardGranted = true;
                 CareerProgression.CompleteShift(120, 35);
                 var save = CareerProgression.Data;
-                if (taskText != null) taskText.text = "Смена завершена! +120 монет, +35 опыта.";
+                string profile = CareerProgression.BuildProfileSummary();
+                if (taskText != null) taskText.text = "Смена завершена!";
                 if (resultText != null)
-                    resultText.text = "Баланс: " + save.coins + " монет · Опыт: " + save.experience + " · Смен: " + save.completedShifts + "\n" + CareerProgression.BuildProfileSummary();
+                    resultText.text = "Баланс: " + save.coins + " монет · Опыт: " + save.experience + " · Смен: " + save.completedShifts + "\n" + profile;
+
+                if (dialogue != null)
+                {
+                    string summary = "Все три учебные задачи выполнены.\n\n" +
+                        "Награда за смену: +120 монет и +35 опыта.\n" +
+                        "Всего монет: " + save.coins + "\n" +
+                        "Всего опыта: " + save.experience + "\n" +
+                        "Завершено смен: " + save.completedShifts + "\n\n" +
+                        profile + "\n\nПрогресс сохранён на устройстве.";
+                    dialogue.Show("ИТОГИ ПЕРВОЙ СМЕНЫ", summary,
+                        "Вернуться в клинику", "Закрыть итоги", OnSummaryChoice);
+                }
             }
+        }
+
+        private void OnSummaryChoice(int choice)
+        {
+            if (dialogue != null) dialogue.Hide();
         }
 
         private void Refresh()
