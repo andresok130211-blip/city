@@ -10,6 +10,7 @@ namespace FirstDay.Clinic
         [SerializeField] private Button actionButton;
         [SerializeField] private Text actionLabel;
         [SerializeField] private float reach = 3.2f;
+        private ClinicTaskTarget focusedTarget;
 
         public void Initialize(Camera cameraRef, Button button, Text label)
         {
@@ -21,18 +22,26 @@ namespace FirstDay.Clinic
 
         private void Update()
         {
-            bool found = TryGetTarget(out _);
+            bool found = TryGetTarget(out var current);
+            if (focusedTarget != current)
+            {
+                if (focusedTarget != null) focusedTarget.SetFocused(false);
+                focusedTarget = current;
+                if (focusedTarget != null) focusedTarget.SetFocused(true);
+            }
             if (actionButton != null) actionButton.interactable = found;
-            if (actionLabel != null) actionLabel.text = found ? "ДЕЙСТВИЕ" : "ПОДОЙДИ БЛИЖЕ";
+            if (actionLabel != null) actionLabel.text = found ? "ВЗАИМОДЕЙСТВОВАТЬ" : "ПОДОЙДИ БЛИЖЕ";
         }
 
         private bool TryGetTarget(out ClinicTaskTarget target)
         {
             target = null;
             if (viewCamera == null) return false;
-            if (!Physics.Raycast(viewCamera.transform.position, viewCamera.transform.forward, out var hit, reach)) return false;
+            if (!Physics.Raycast(viewCamera.transform.position, viewCamera.transform.forward, out var hit, reach,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
             target = hit.collider.GetComponentInParent<ClinicTaskTarget>();
-            return target != null;
+            if (target == null || target.IsCompleted) { target = null; return false; }
+            return true;
         }
 
         private void UseTarget()
