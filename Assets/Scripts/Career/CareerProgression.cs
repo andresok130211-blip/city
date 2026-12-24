@@ -66,6 +66,22 @@ namespace FirstDay.Career
             PlayerPrefs.Save();
         }
 
+        public static string BuildProfileSummary()
+        {
+            var d = Data;
+            int[] scores = { d.people, d.technology, d.data, d.creativity, d.nature, d.precision, d.management };
+            string[] names = { "общение", "техника", "работа с данными", "творчество", "природа", "точность", "управление" };
+            int first = -1, second = -1, third = -1;
+            for (int i = 0; i < scores.Length; i++)
+            {
+                if (first < 0 || scores[i] > scores[first]) { third = second; second = first; first = i; }
+                else if (second < 0 || scores[i] > scores[second]) { third = second; second = i; }
+                else if (third < 0 || scores[i] > scores[third]) { third = i; }
+            }
+            if (d.completedShifts < 2) return "Профиль склонностей формируется — сыграй ещё несколько смен.";
+            return "Твои сильные стороны: " + names[first] + ", " + names[second] + ", " + names[third] + ".";
+        }
+
         public static void ResetProgress()
         {
             cached = new CareerSaveData();
