@@ -15,9 +15,14 @@ namespace FirstDay.Clinic
         private ClinicTaskDirector director;
         private ClinicInteraction interaction;
         private ClinicDialogueController dialogue;
+        private ClinicMobileSettings mobileSettings;
 
         private void Start()
         {
+            Time.timeScale = 1f;
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
             font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             BuildRoom();
             BuildPlayer();
@@ -99,6 +104,7 @@ namespace FirstDay.Clinic
         {
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Игрок";
+            body.layer = LayerMask.NameToLayer("Ignore Raycast");
             body.transform.position = new Vector3(0, 1.05f, -3.2f);
             body.GetComponent<Renderer>().material.color = new Color(.16f, .35f, .68f);
             Destroy(body.GetComponent<CapsuleCollider>());
@@ -118,6 +124,7 @@ namespace FirstDay.Clinic
             var canvasObject = new GameObject("Мобильный интерфейс", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvasObject.AddComponent<FirstDay.Mobile.ClinicSafeArea>();
             var scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
@@ -140,6 +147,48 @@ namespace FirstDay.Clinic
 
             var view = MakeButton("Вид", new Vector2(1, 1), new Vector2(1, 1), new Vector2(150, 70), new Vector2(-105, -55), "ВИД");
             view.onClick.AddListener(player.ToggleView);
+
+            var pause = MakeButton("Пауза", new Vector2(1, 1), new Vector2(1, 1),
+                new Vector2(150, 68), new Vector2(-105, -135), "ПАУЗА");
+
+            var settingsPanel = MakePanel("Панель паузы и настроек",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                new Vector2(760, 760), Vector2.zero, new Color(.035f, .075f, .12f, .98f));
+            var settingsTitle = MakeText("Заголовок настроек", "ПАУЗА И НАСТРОЙКИ", 32,
+                new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(680, 75), new Vector2(0, -55));
+            settingsTitle.transform.SetParent(settingsPanel, false);
+
+            var sensitivityLabel = MakeText("Чувствительность камеры", "", 23,
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(500, 55), new Vector2(0, 205));
+            sensitivityLabel.transform.SetParent(settingsPanel, false);
+            var sensitivityDown = MakeButton("Чувствительность меньше",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(170, 72), new Vector2(-145, 130), "−");
+            sensitivityDown.transform.SetParent(settingsPanel, false);
+            var sensitivityUp = MakeButton("Чувствительность больше",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(170, 72), new Vector2(145, 130), "+");
+            sensitivityUp.transform.SetParent(settingsPanel, false);
+
+            var speedLabel = MakeText("Скорость движения", "", 23,
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(500, 55), new Vector2(0, 20));
+            speedLabel.transform.SetParent(settingsPanel, false);
+            var speedDown = MakeButton("Скорость меньше",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(170, 72), new Vector2(-145, -55), "−");
+            speedDown.transform.SetParent(settingsPanel, false);
+            var speedUp = MakeButton("Скорость больше",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(170, 72), new Vector2(145, -55), "+");
+            speedUp.transform.SetParent(settingsPanel, false);
+
+            var resetCamera = MakeButton("Сброс камеры",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(470, 72), new Vector2(0, -165), "СБРОСИТЬ КАМЕРУ");
+            resetCamera.transform.SetParent(settingsPanel, false);
+            var resume = MakeButton("Продолжить игру",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(470, 82), new Vector2(0, -275), "ПРОДОЛЖИТЬ");
+            resume.transform.SetParent(settingsPanel, false);
+
+            mobileSettings = gameObject.AddComponent<ClinicMobileSettings>();
+            mobileSettings.Initialize(player, settingsPanel.gameObject, pause, resume,
+                sensitivityDown, sensitivityUp, speedDown, speedUp, resetCamera,
+                sensitivityLabel, speedLabel);
 
             var header = MakeText("Заголовок", "ПЕРВАЯ СМЕНА · КЛИНИКА", 30, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(600, 70), new Vector2(0, -42));
             header.color = Color.white;
@@ -173,7 +222,8 @@ namespace FirstDay.Clinic
             director = gameObject.AddComponent<ClinicTaskDirector>();
             var task = MakeText("Текущая задача", "", 25, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(850, 90), new Vector2(0, -112));
             var result = MakeText("Результат", "", 21, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(850, 55), new Vector2(0, -165));
-            director.Bind(task, result, dialogue);
+            var progress = MakeText("Прогресс смены", "0 / 3 ЗАДАНИЙ", 20, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(600, 42), new Vector2(0, -205));
+            director.Bind(task, result, dialogue, progress);
             CreatePatient();
             CreateMedicalChart();
             CreateEquipmentCart();
