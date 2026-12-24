@@ -27,21 +27,55 @@ namespace FirstDay.Clinic
 
         private void BuildRoom()
         {
+            // Основная геометрия помещения.
             MakeCube("Пол клиники", new Vector3(0, -0.15f, 0), new Vector3(12, .3f, 12), new Color(.78f, .82f, .84f));
+            MakeCube("Потолок", new Vector3(0, 4.05f, 0), new Vector3(12, .18f, 12), new Color(.91f, .93f, .94f));
             MakeCube("Стена задняя", new Vector3(0, 2, 6), new Vector3(12, 4, .25f), new Color(.88f, .91f, .93f));
             MakeCube("Стена левая", new Vector3(-6, 2, 0), new Vector3(.25f, 4, 12), new Color(.88f, .91f, .93f));
             MakeCube("Стена правая", new Vector3(6, 2, 0), new Vector3(.25f, 4, 12), new Color(.88f, .91f, .93f));
+
+            // Плинтусы и настенные панели добавляют масштаб и визуальную структуру.
+            MakeCube("Плинтус задний", new Vector3(0, .12f, 5.84f), new Vector3(11.7f, .22f, .06f), new Color(.68f, .75f, .79f));
+            MakeCube("Плинтус левый", new Vector3(-5.84f, .12f, 0), new Vector3(.06f, .22f, 11.7f), new Color(.68f, .75f, .79f));
+            MakeCube("Плинтус правый", new Vector3(5.84f, .12f, 0), new Vector3(.06f, .22f, 11.7f), new Color(.68f, .75f, .79f));
+            MakeCube("Настенная защитная панель", new Vector3(0, 1.05f, 5.82f), new Vector3(11.5f, .035f, .035f), new Color(.55f, .72f, .78f));
+
             MakeCube("Стойка регистрации", new Vector3(-3.8f, .55f, -2.5f), new Vector3(2.4f, 1.1f, .7f), new Color(.22f, .42f, .58f));
+            MakeCube("Столешница стойки", new Vector3(-3.8f, 1.13f, -2.5f), new Vector3(2.55f, .12f, .78f), new Color(.83f, .87f, .89f));
             MakeCube("Медицинский стол", new Vector3(2.8f, .8f, 1.8f), new Vector3(2.2f, .12f, 1.1f), new Color(.72f, .75f, .78f));
             MakeCube("Основание кушетки", new Vector3(0, .45f, 2.4f), new Vector3(2.1f, .35f, .9f), new Color(.25f, .48f, .62f));
             MakeCube("Матрас кушетки", new Vector3(0, .68f, 2.4f), new Vector3(2.05f, .18f, .86f), new Color(.88f, .92f, .94f));
+
+            // Окно с рамой и подоконником.
             MakeCube("Окно", new Vector3(-2, 2.2f, 5.84f), new Vector3(2.2f, 1.5f, .04f), new Color(.35f, .72f, .85f));
-            var lightObject = new GameObject("Свет клиники");
+            MakeCube("Рама окна верх", new Vector3(-2, 2.98f, 5.79f), new Vector3(2.35f, .09f, .12f), new Color(.93f, .95f, .96f));
+            MakeCube("Рама окна низ", new Vector3(-2, 1.42f, 5.79f), new Vector3(2.35f, .09f, .12f), new Color(.93f, .95f, .96f));
+            MakeCube("Рама окна левая", new Vector3(-3.17f, 2.2f, 5.79f), new Vector3(.09f, 1.65f, .12f), new Color(.93f, .95f, .96f));
+            MakeCube("Рама окна правая", new Vector3(-.83f, 2.2f, 5.79f), new Vector3(.09f, 1.65f, .12f), new Color(.93f, .95f, .96f));
+            MakeCube("Перемычка окна", new Vector3(-2, 2.2f, 5.77f), new Vector3(.055f, 1.5f, .12f), new Color(.93f, .95f, .96f));
+            MakeCube("Подоконник", new Vector3(-2, 1.36f, 5.68f), new Vector3(2.5f, .1f, .35f), new Color(.82f, .86f, .88f));
+
+            // Два потолочных светильника и мягкий общий свет.
+            for (int i = 0; i < 2; i++)
+            {
+                float z = -2.2f + i * 4.2f;
+                MakeCube("Корпус потолочного светильника " + i, new Vector3(0, 3.92f, z), new Vector3(2.2f, .06f, .72f), new Color(.96f, .98f, 1f));
+                var lampObject = new GameObject("Светильник клиники " + i);
+                lampObject.transform.position = new Vector3(0, 3.65f, z);
+                var lamp = lampObject.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.range = 7f;
+                lamp.intensity = .75f;
+                lamp.color = new Color(.82f, .9f, 1f);
+            }
+
+            var lightObject = new GameObject("Основной свет клиники");
             var light = lightObject.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.1f;
+            light.intensity = .85f;
+            light.shadows = LightShadows.Soft;
             light.transform.rotation = Quaternion.Euler(48, -28, 0);
-            RenderSettings.ambientLight = new Color(.58f, .62f, .68f);
+            RenderSettings.ambientLight = new Color(.62f, .66f, .71f);
         }
 
         private void BuildPlayer()
@@ -124,8 +158,71 @@ namespace FirstDay.Clinic
             var result = MakeText("Результат", "", 21, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(850, 55), new Vector2(0, -165));
             director.Bind(task, result, dialogue);
             CreatePatient();
-            CreateTarget("Медицинская карта", new Vector3(2.8f, 1.12f, 1.8f), new Vector3(.65f, .12f, .42f), new Color(.95f, .82f, .35f), "Изучение медицинской карты", dialogue);
-            CreateTarget("Тележка оборудования", new Vector3(-2.8f, .65f, 1.3f), new Vector3(.8f, .9f, .6f), new Color(.38f, .68f, .72f), "Проверка оборудования", dialogue);
+            CreateMedicalChart();
+            CreateEquipmentCart();
+        }
+
+        private void CreateMedicalChart()
+        {
+            var chart = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            chart.name = "Планшет медицинской карты";
+            chart.transform.position = new Vector3(2.8f, 1.12f, 1.8f);
+            chart.transform.rotation = Quaternion.Euler(0, 0, -7);
+            chart.transform.localScale = new Vector3(.72f, .1f, .48f);
+            chart.GetComponent<Renderer>().material.color = new Color(.2f, .34f, .43f);
+            chart.AddComponent<ClinicTaskTarget>().Initialize(director, "Изучение медицинской карты", dialogue);
+
+            var paper = MakeDetailCube("Лист учебной карты", chart.transform,
+                new Vector3(0, .56f, 0), new Vector3(.88f, .08f, .82f), new Color(.96f, .97f, .94f));
+            MakeDetailCube("Полоса заголовка карты", paper.transform,
+                new Vector3(0, .65f, -.28f), new Vector3(.72f, .05f, .08f), new Color(.25f, .55f, .68f));
+            for (int i = 0; i < 3; i++)
+                MakeDetailCube("Строка карты " + i, paper.transform,
+                    new Vector3(0, .65f, -.08f + i * .17f), new Vector3(.58f, .035f, .035f), new Color(.58f, .65f, .68f));
+            MakeDetailCube("Зажим планшета", chart.transform,
+                new Vector3(0, .68f, -.48f), new Vector3(.25f, .06f, .08f), new Color(.68f, .73f, .76f));
+        }
+
+        private void CreateEquipmentCart()
+        {
+            var cart = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cart.name = "Тележка оборудования";
+            cart.transform.position = new Vector3(-2.8f, .62f, 1.3f);
+            cart.transform.localScale = new Vector3(.92f, .12f, .66f);
+            cart.GetComponent<Renderer>().material.color = new Color(.38f, .68f, .72f);
+            cart.AddComponent<ClinicTaskTarget>().Initialize(director, "Проверка оборудования", dialogue);
+
+            // Стойки и полки тележки — декоративные, без дополнительных коллайдеров.
+            for (int x = -1; x <= 1; x += 2)
+            for (int z = -1; z <= 1; z += 2)
+                MakeDetailCube("Стойка тележки", cart.transform,
+                    new Vector3(x * .43f, -1.6f, z * .42f), new Vector3(.055f, 2.6f, .055f), new Color(.68f, .74f, .77f));
+            MakeDetailCube("Нижняя полка тележки", cart.transform,
+                new Vector3(0, -2.5f, 0), new Vector3(.95f, .1f, .68f), new Color(.78f, .82f, .84f));
+            MakeDetailCube("Средняя полка тележки", cart.transform,
+                new Vector3(0, -1.25f, 0), new Vector3(.95f, .1f, .68f), new Color(.78f, .82f, .84f));
+            MakeDetailCube("Верхний лоток тележки", cart.transform,
+                new Vector3(0, .65f, 0), new Vector3(1.02f, .08f, .74f), new Color(.82f, .87f, .89f));
+
+            MakeDetailCube("Учебный прибор на тележке", cart.transform,
+                new Vector3(-.18f, 1.35f, 0), new Vector3(.32f, .58f, .3f), new Color(.22f, .31f, .37f));
+            MakeDetailCube("Коробка расходных материалов", cart.transform,
+                new Vector3(.22f, 1.18f, .05f), new Vector3(.28f, .28f, .28f), new Color(.9f, .93f, .94f));
+            MakeDetailCube("Ручка тележки", cart.transform,
+                new Vector3(0, 1.2f, .56f), new Vector3(.58f, .06f, .06f), new Color(.58f, .65f, .68f));
+        }
+
+        private GameObject MakeDetailCube(string title, Transform parent, Vector3 localPosition, Vector3 localScale, Color color)
+        {
+            var obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            obj.name = title;
+            obj.transform.SetParent(parent, false);
+            obj.transform.localPosition = localPosition;
+            obj.transform.localScale = localScale;
+            obj.GetComponent<Renderer>().material.color = color;
+            var collider = obj.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            return obj;
         }
 
         private void CreatePatient()
