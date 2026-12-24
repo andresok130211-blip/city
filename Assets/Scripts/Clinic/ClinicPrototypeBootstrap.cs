@@ -77,6 +77,7 @@ namespace FirstDay.Clinic
             knob.transform.SetParent(joyBase.transform, false);
             joystick = joyBase.AddComponent<VirtualJoystick>();
             joystick.Configure(knob.GetComponent<RectTransform>(), 72f);
+            player.Initialize(joystick, sceneCamera);
 
             var look = MakePanel("Область вращения камеры", new Vector2(.42f, 0), new Vector2(1, 1), Vector2.zero, Vector2.zero, new Color(1, 1, 1, .015f));
             look.AddComponent<TouchCameraLook>().Bind(player);
