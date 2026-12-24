@@ -175,13 +175,13 @@ namespace FirstDay.Clinic
 
             MakeDetailCube("Основа планшета", chart.transform,
                 Vector3.zero, new Vector3(.72f, .1f, .48f), new Color(.2f, .34f, .43f));
-            var paper = MakeDetailCube("Лист учебной карты", chart.transform,
+            MakeDetailCube("Лист учебной карты", chart.transform,
                 new Vector3(0, .058f, 0), new Vector3(.64f, .018f, .4f), new Color(.96f, .97f, .94f));
-            MakeDetailCube("Полоса заголовка карты", paper.transform,
-                new Vector3(0, .55f, -.3f), new Vector3(.78f, .08f, .08f), new Color(.25f, .55f, .68f));
+            MakeDetailCube("Полоса заголовка карты", chart.transform,
+                new Vector3(0, .071f, -.12f), new Vector3(.5f, .008f, .035f), new Color(.25f, .55f, .68f));
             for (int i = 0; i < 3; i++)
-                MakeDetailCube("Строка карты " + i, paper.transform,
-                    new Vector3(0, .55f, -.08f + i * .18f), new Vector3(.62f, .06f, .035f), new Color(.58f, .65f, .68f));
+                MakeDetailCube("Строка карты " + i, chart.transform,
+                    new Vector3(0, .071f, -.02f + i * .09f), new Vector3(.42f, .008f, .012f), new Color(.58f, .65f, .68f));
             MakeDetailCube("Зажим планшета", chart.transform,
                 new Vector3(0, .075f, -.22f), new Vector3(.22f, .025f, .06f), new Color(.68f, .73f, .76f));
         }
