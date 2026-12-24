@@ -13,7 +13,8 @@ namespace FirstDay.Clinic
         private ThirdPersonPlayer player;
         private Camera sceneCamera;
         private ClinicTaskDirector director;
-        private ClinicInteraction interaction;\n        private ClinicDialogueController dialogue;
+        private ClinicInteraction interaction;
+        private ClinicDialogueController dialogue;
 
         private void Start()
         {
