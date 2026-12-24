@@ -92,7 +92,7 @@ namespace FirstDay.UI
                 new Vector2(.5f, .38f), new Vector2(.5f, .38f), new Vector2(700, 18), Vector2.zero,
                 new Color(.18f, .26f, .32f, 1f));
             var fill = MakePanel(progressBack.transform, "Заполнение загрузки",
-                Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
                 new Color(.2f, .75f, .83f, 1f));
             progressFill = fill.GetComponent<Image>();
             progressFill.type = Image.Type.Filled;
