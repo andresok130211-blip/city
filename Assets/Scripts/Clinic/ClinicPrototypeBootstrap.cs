@@ -124,8 +124,8 @@ namespace FirstDay.Clinic
             var result = MakeText("Результат", "", 21, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(850, 55), new Vector2(0, -165));
             director.Bind(task, result, dialogue);
             CreatePatient();
-            CreateTarget("Медицинская карта", new Vector3(2.8f, 1.12f, 1.8f), new Vector3(.65f, .12f, .42f), new Color(.95f, .82f, .35f), "Изучение медицинской карты");
-            CreateTarget("Тележка оборудования", new Vector3(-2.8f, .65f, 1.3f), new Vector3(.8f, .9f, .6f), new Color(.38f, .68f, .72f), "Проверка оборудования");
+            CreateTarget("Медицинская карта", new Vector3(2.8f, 1.12f, 1.8f), new Vector3(.65f, .12f, .42f), new Color(.95f, .82f, .35f), "Изучение медицинской карты", dialogue);
+            CreateTarget("Тележка оборудования", new Vector3(-2.8f, .65f, 1.3f), new Vector3(.8f, .9f, .6f), new Color(.38f, .68f, .72f), "Проверка оборудования", dialogue);
         }
 
         private void CreatePatient()
