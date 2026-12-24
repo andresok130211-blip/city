@@ -8,6 +8,16 @@ namespace FirstDay.Clinic
         private ClinicTaskDirector director;
         private ClinicDialogueController dialogue;
         private bool completed;
+        private Renderer targetRenderer;
+        private Color originalColor = Color.white;
+
+        public bool IsCompleted => completed;
+
+        private void Awake()
+        {
+            targetRenderer = GetComponent<Renderer>();
+            if (targetRenderer != null) originalColor = targetRenderer.material.color;
+        }
 
         public void Initialize(ClinicTaskDirector owner, string id, ClinicDialogueController dialogueController = null)
         {
@@ -76,13 +86,20 @@ namespace FirstDay.Clinic
             Complete();
         }
 
+        public void SetFocused(bool focused)
+        {
+            if (completed || targetRenderer == null) return;
+            targetRenderer.material.color = focused
+                ? Color.Lerp(originalColor, new Color(.25f, .82f, 1f), .38f)
+                : originalColor;
+        }
+
         private void Complete()
         {
             if (completed || director == null) return;
             completed = true;
             director.CompleteTask(taskId);
-            var renderer = GetComponent<Renderer>();
-            if (renderer != null) renderer.material.color = new Color(0.35f, 0.78f, 0.48f);
+            if (targetRenderer != null) targetRenderer.material.color = new Color(0.35f, 0.78f, 0.48f);
         }
     }
 }
