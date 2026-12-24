@@ -75,6 +75,23 @@ namespace FirstDay.Clinic
             light.intensity = .85f;
             light.shadows = LightShadows.Soft;
             light.transform.rotation = Quaternion.Euler(48, -28, 0);
+            MakeCube("Шкаф медицинский левый", new Vector3(-4.75f, 1.15f, 2.5f), new Vector3(1.25f, 2.3f, .62f), new Color(.83f, .88f, .9f));
+            MakeCube("Дверца шкафа левая", new Vector3(-4.75f, 1.2f, 2.16f), new Vector3(1.12f, 2.05f, .035f), new Color(.91f, .94f, .95f));
+            MakeCube("Ручка шкафа", new Vector3(-4.25f, 1.2f, 2.12f), new Vector3(.045f, .22f, .045f), new Color(.42f, .52f, .57f));
+            MakeCube("Шкаф медицинский правый", new Vector3(4.7f, 1.1f, 4.65f), new Vector3(1.35f, 2.2f, .65f), new Color(.82f, .87f, .9f));
+            MakeCube("Дверца шкафа правая", new Vector3(4.7f, 1.12f, 4.3f), new Vector3(1.2f, 1.95f, .035f), new Color(.93f, .95f, .96f));
+            MakeCube("Раковина", new Vector3(-4.45f, .92f, -.1f), new Vector3(1.15f, .16f, .62f), new Color(.9f, .94f, .96f));
+            MakeCube("Тумба под раковиной", new Vector3(-4.45f, .48f, -.1f), new Vector3(1.02f, .78f, .55f), new Color(.78f, .84f, .87f));
+            MakeCube("Смеситель", new Vector3(-4.45f, 1.12f, -.28f), new Vector3(.08f, .28f, .08f), new Color(.58f, .66f, .7f));
+            MakeCube("Настенный монитор корпус", new Vector3(3.9f, 2.45f, 5.78f), new Vector3(1.35f, .86f, .12f), new Color(.18f, .25f, .3f));
+            MakeCube("Экран настенного монитора", new Vector3(3.9f, 2.45f, 5.7f), new Vector3(1.2f, .7f, .025f), new Color(.2f, .65f, .72f));
+            MakeCube("Настенная полка", new Vector3(1.45f, 2.05f, 5.72f), new Vector3(1.25f, .08f, .38f), new Color(.72f, .79f, .82f));
+            MakeCube("Дверной проём — левая стойка", new Vector3(-2.1f, 1.45f, -5.82f), new Vector3(.16f, 2.9f, .18f), new Color(.9f, .93f, .95f));
+            MakeCube("Дверной проём — правая стойка", new Vector3(.15f, 1.45f, -5.82f), new Vector3(.16f, 2.9f, .18f), new Color(.9f, .93f, .95f));
+            MakeCube("Дверной проём — верх", new Vector3(-.98f, 2.9f, -5.82f), new Vector3(2.4f, .16f, .18f), new Color(.9f, .93f, .95f));
+            MakeCube("Сиденье посетителя", new Vector3(-3.7f, .55f, .1f), new Vector3(.85f, .14f, .75f), new Color(.2f, .42f, .56f));
+            MakeCube("Спинка сиденья", new Vector3(-3.7f, .98f, .43f), new Vector3(.85f, .78f, .14f), new Color(.2f, .42f, .56f));
+            MakeCube("Корзина для отходов", new Vector3(4.8f, .35f, -2.7f), new Vector3(.48f, .7f, .48f), new Color(.45f, .53f, .57f));
             RenderSettings.ambientLight = new Color(.62f, .66f, .71f);
         }
 
