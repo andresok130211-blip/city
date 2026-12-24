@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using FirstDay.Mobile;
 
 namespace FirstDay.Clinic
 {
