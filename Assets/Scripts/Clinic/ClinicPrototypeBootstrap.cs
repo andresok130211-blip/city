@@ -13,7 +13,7 @@ namespace FirstDay.Clinic
         private ThirdPersonPlayer player;
         private Camera sceneCamera;
         private ClinicTaskDirector director;
-        private ClinicInteraction interaction;
+        private ClinicInteraction interaction;\n        private ClinicDialogueController dialogue;
 
         private void Start()
         {
@@ -101,19 +101,19 @@ namespace FirstDay.Clinic
             var task = MakeText("Текущая задача", "", 25, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(850, 90), new Vector2(0, -112));
             var result = MakeText("Результат", "", 21, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(850, 55), new Vector2(0, -165));
             director.Bind(task, result);
-            CreateTarget("Пациент · учебный манекен", new Vector3(0, 1.25f, 2.4f), new Vector3(.48f, 1.1f, .38f), new Color(.84f, .68f, .55f), "Осмотр учебного пациента");
+            CreateTarget("Пациент · учебный манекен", new Vector3(0, 1.25f, 2.4f), new Vector3(.48f, 1.1f, .38f), new Color(.84f, .68f, .55f), "Осмотр учебного пациента", dialogue);
             CreateTarget("Медицинская карта", new Vector3(2.8f, 1.12f, 1.8f), new Vector3(.65f, .12f, .42f), new Color(.95f, .82f, .35f), "Изучение медицинской карты");
             CreateTarget("Тележка оборудования", new Vector3(-2.8f, .65f, 1.3f), new Vector3(.8f, .9f, .6f), new Color(.38f, .68f, .72f), "Проверка оборудования");
         }
 
-        private void CreateTarget(string title, Vector3 position, Vector3 scale, Color color, string taskId)
+        private void CreateTarget(string title, Vector3 position, Vector3 scale, Color color, string taskId, ClinicDialogueController dialogueController = null)
         {
             var target = GameObject.CreatePrimitive(PrimitiveType.Cube);
             target.name = title;
             target.transform.position = position;
             target.transform.localScale = scale;
             target.GetComponent<Renderer>().material.color = color;
-            target.AddComponent<ClinicTaskTarget>().Initialize(director, taskId);
+            target.AddComponent<ClinicTaskTarget>().Initialize(director, taskId, dialogueController);
         }
 
         private GameObject MakeCube(string title, Vector3 position, Vector3 scale, Color color)
