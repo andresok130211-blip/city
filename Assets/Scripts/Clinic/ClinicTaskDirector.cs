@@ -57,7 +57,7 @@ namespace FirstDay.Clinic
                 var save = CareerProgression.Data;
                 if (taskText != null) taskText.text = "Смена завершена! +120 монет, +35 опыта.";
                 if (resultText != null)
-                    resultText.text = "Баланс: " + save.coins + " монет · Опыт: " + save.experience + " · Смен: " + save.completedShifts;
+                    resultText.text = "Баланс: " + save.coins + " монет · Опыт: " + save.experience + " · Смен: " + save.completedShifts + "\\n" + CareerProgression.BuildProfileSummary();
             }
         }
 
