@@ -406,11 +406,12 @@ namespace FirstDay.Clinic
         private Text MakeText(string title, string value, int size, Vector2 anchorMin, Vector2 anchorMax, Vector2 dimensions, Vector2 offset)
         {
             var obj = new GameObject(title, typeof(RectTransform), typeof(Text));
-            obj.transform.SetParent(canvas.transform, false);
+            obj.transform.SetParent(uiRoot != null ? uiRoot : canvas.transform, false);
             var rt = obj.GetComponent<RectTransform>();
             rt.anchorMin = anchorMin; rt.anchorMax = anchorMax; rt.sizeDelta = dimensions; rt.anchoredPosition = offset;
             var text = obj.GetComponent<Text>();
             text.font = font; text.fontSize = size; text.text = value; text.alignment = TextAnchor.MiddleCenter;
+            text.raycastTarget = false;
             text.color = Color.white; text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Overflow;
             return text;
         }
