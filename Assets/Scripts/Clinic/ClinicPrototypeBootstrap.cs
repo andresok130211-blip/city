@@ -93,6 +93,27 @@ namespace FirstDay.Clinic
             header.color = Color.white;
             var bg = header.gameObject.AddComponent<Shadow>();
             bg.effectColor = Color.black;
+
+            var dialoguePanel = MakePanel("Диалог с пациентом", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                new Vector2(900, 430), Vector2.zero, new Color(.06f, .12f, .18f, .97f));
+            var dialogueTitle = MakeText("Заголовок диалога", "", 30, new Vector2(.5f, 1), new Vector2(.5f, 1),
+                new Vector2(820, 65), new Vector2(0, -42));
+            dialogueTitle.transform.SetParent(dialoguePanel, false);
+            var dialogueBody = MakeText("Текст диалога", "", 24, new Vector2(.5f, .65f), new Vector2(.5f, .65f),
+                new Vector2(820, 100), Vector2.zero);
+            dialogueBody.transform.SetParent(dialoguePanel, false);
+            var dialogueFeedback = MakeText("Подсказка диалога", "", 20, new Vector2(.5f, .42f), new Vector2(.5f, .42f),
+                new Vector2(820, 55), Vector2.zero);
+            dialogueFeedback.transform.SetParent(dialoguePanel, false);
+            var choiceA = MakeButton("Ответ 1", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                new Vector2(800, 82), new Vector2(0, -105), "Вариант 1");
+            choiceA.transform.SetParent(dialoguePanel, false);
+            var choiceB = MakeButton("Ответ 2", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                new Vector2(800, 82), new Vector2(0, -205), "Вариант 2");
+            choiceB.transform.SetParent(dialoguePanel, false);
+            dialogue = gameObject.AddComponent<ClinicDialogueController>();
+            dialogue.Initialize(dialoguePanel.gameObject, dialogueTitle, dialogueBody, dialogueFeedback,
+                choiceA, choiceA.GetComponentInChildren<Text>(), choiceB, choiceB.GetComponentInChildren<Text>());
         }
 
         private void BuildTasks()
