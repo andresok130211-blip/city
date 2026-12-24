@@ -84,14 +84,14 @@ namespace FirstDay.EditorTools
             if (File.Exists(ProfessionsPath))
             {
                 string json = File.ReadAllText(ProfessionsPath);
-                int professionEntries = Regex.Matches(json, @"(?m)^        \\[$").Count;
+                int professionEntries = Regex.Matches(json, @"(?m)^        \[$").Count;
                 if (professionEntries != 50)
                     errors.Add("В каталоге ожидается 50 профессий; найдено записей: " + professionEntries + ".");
             }
             if (File.Exists(ScenariosPath))
             {
                 string json = File.ReadAllText(ScenariosPath);
-                int scenarioEntries = Regex.Matches(json, @"""id""\\s*:").Count;
+                int scenarioEntries = Regex.Matches(json, @"""id""\s*:").Count;
                 if (scenarioEntries != 5)
                     errors.Add("В MVP-сценариях ожидается ровно 5 профессий; найдено: " + scenarioEntries + ".");
             }
