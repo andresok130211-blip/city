@@ -10,13 +10,20 @@ namespace FirstDay.Clinic
         private bool completed;
         private Renderer targetRenderer;
         private Color originalColor = Color.white;
+        private MaterialPropertyBlock colorBlock;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         public bool IsCompleted => completed;
 
         private void Awake()
         {
             targetRenderer = GetComponent<Renderer>();
-            if (targetRenderer != null) originalColor = targetRenderer.material.color;
+            if (targetRenderer != null)
+            {
+                colorBlock = new MaterialPropertyBlock();
+                originalColor = targetRenderer.sharedMaterial != null ? targetRenderer.sharedMaterial.color : Color.white;
+            }
         }
 
         public void Initialize(ClinicTaskDirector owner, string id, ClinicDialogueController dialogueController = null)
@@ -89,9 +96,19 @@ namespace FirstDay.Clinic
         public void SetFocused(bool focused)
         {
             if (completed || targetRenderer == null) return;
-            targetRenderer.material.color = focused
+            ApplyTargetColor(focused
                 ? Color.Lerp(originalColor, new Color(.25f, .82f, 1f), .38f)
-                : originalColor;
+                : originalColor);
+        }
+
+        private void ApplyTargetColor(Color color)
+        {
+            if (targetRenderer == null) return;
+            if (colorBlock == null) colorBlock = new MaterialPropertyBlock();
+            targetRenderer.GetPropertyBlock(colorBlock);
+            colorBlock.SetColor(BaseColorId, color);
+            colorBlock.SetColor(ColorId, color);
+            targetRenderer.SetPropertyBlock(colorBlock);
         }
 
         private void Complete()
@@ -99,7 +116,7 @@ namespace FirstDay.Clinic
             if (completed || director == null) return;
             completed = true;
             director.CompleteTask(taskId);
-            if (targetRenderer != null) targetRenderer.material.color = new Color(0.35f, 0.78f, 0.48f);
+            if (targetRenderer != null) ApplyTargetColor(new Color(0.35f, 0.78f, 0.48f));
         }
     }
 }
