@@ -6,6 +6,7 @@ namespace FirstDay.Career
     [Serializable]
     public sealed class CareerSaveData
     {
+        public int schemaVersion = 1;
         public int coins;
         public int experience;
         public int completedShifts;
@@ -36,8 +37,19 @@ namespace FirstDay.Career
         public static void Load()
         {
             string json = PlayerPrefs.GetString(SaveKey, string.Empty);
-            cached = string.IsNullOrEmpty(json) ? new CareerSaveData() : JsonUtility.FromJson<CareerSaveData>(json);
+            try
+            {
+                cached = string.IsNullOrEmpty(json) ? new CareerSaveData() : JsonUtility.FromJson<CareerSaveData>(json);
+            }
+            catch (Exception)
+            {
+                cached = new CareerSaveData();
+            }
             if (cached == null) cached = new CareerSaveData();
+            cached.schemaVersion = 1;
+            cached.coins = Mathf.Max(0, cached.coins);
+            cached.experience = Mathf.Max(0, cached.experience);
+            cached.completedShifts = Mathf.Max(0, cached.completedShifts);
         }
 
         public static void AddTaskProfile(int taskIndex)
