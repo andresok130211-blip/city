@@ -16,6 +16,7 @@ namespace FirstDay.Clinic
         private ClinicInteraction interaction;
         private ClinicDialogueController dialogue;
         private ClinicMobileSettings mobileSettings;
+        private Transform uiRoot;
 
         private void Start()
         {
@@ -124,7 +125,15 @@ namespace FirstDay.Clinic
             var canvasObject = new GameObject("Мобильный интерфейс", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasObject.AddComponent<FirstDay.Mobile.ClinicSafeArea>();
+            var safeAreaObject = new GameObject("Безопасная область", typeof(RectTransform));
+            safeAreaObject.transform.SetParent(canvas.transform, false);
+            var safeAreaRect = safeAreaObject.GetComponent<RectTransform>();
+            safeAreaRect.anchorMin = Vector2.zero;
+            safeAreaRect.anchorMax = Vector2.one;
+            safeAreaRect.offsetMin = Vector2.zero;
+            safeAreaRect.offsetMax = Vector2.zero;
+            safeAreaObject.AddComponent<FirstDay.Mobile.ClinicSafeArea>();
+            uiRoot = safeAreaObject.transform;
             var scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
@@ -342,7 +351,7 @@ namespace FirstDay.Clinic
         private RectTransform MakePanel(string title, Vector2 anchorMin, Vector2 anchorMax, Vector2 size, Vector2 offset, Color color)
         {
             var obj = new GameObject(title, typeof(RectTransform), typeof(Image));
-            obj.transform.SetParent(canvas.transform, false);
+            obj.transform.SetParent(uiRoot != null ? uiRoot : canvas.transform, false);
             var rt = obj.GetComponent<RectTransform>();
             rt.anchorMin = anchorMin; rt.anchorMax = anchorMax; rt.sizeDelta = size; rt.anchoredPosition = offset;
             obj.GetComponent<Image>().color = color;
