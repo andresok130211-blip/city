@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using FirstDay.Mobile;
@@ -17,6 +18,7 @@ namespace FirstDay.Clinic
         private ClinicDialogueController dialogue;
         private ClinicMobileSettings mobileSettings;
         private Transform uiRoot;
+        private readonly Dictionary<int, Material> colorMaterials = new Dictionary<int, Material>();
 
         private void Start()
         {
@@ -107,7 +109,7 @@ namespace FirstDay.Clinic
             body.name = "Игрок";
             body.layer = LayerMask.NameToLayer("Ignore Raycast");
             body.transform.position = new Vector3(0, 1.05f, -3.2f);
-            body.GetComponent<Renderer>().material.color = new Color(.16f, .35f, .68f);
+            SetObjectColor(body.GetComponent<Renderer>(), new Color(.16f, .35f, .68f));
             Destroy(body.GetComponent<CapsuleCollider>());
             var cc = body.AddComponent<CharacterController>();
             cc.height = 1.8f; cc.radius = .34f; cc.center = new Vector3(0, .9f, 0);
@@ -301,7 +303,7 @@ namespace FirstDay.Clinic
             obj.transform.SetParent(parent, false);
             obj.transform.localPosition = localPosition;
             obj.transform.localScale = localScale;
-            obj.GetComponent<Renderer>().material.color = color;
+            SetObjectColor(obj.GetComponent<Renderer>(), color);
             var collider = obj.GetComponent<Collider>();
             if (collider != null) Destroy(collider);
             return obj;
@@ -314,14 +316,14 @@ namespace FirstDay.Clinic
             patient.transform.position = new Vector3(0, 1.02f, 2.4f);
             patient.transform.rotation = Quaternion.Euler(0, 0, 90);
             patient.transform.localScale = new Vector3(.48f, .72f, .42f);
-            patient.GetComponent<Renderer>().material.color = new Color(.82f, .68f, .57f);
+            SetObjectColor(patient.GetComponent<Renderer>(), new Color(.82f, .68f, .57f));
             patient.AddComponent<ClinicTaskTarget>().Initialize(director, "Осмотр учебного пациента", dialogue);
 
             var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             head.name = "Голова учебного манекена";
             head.transform.position = new Vector3(-.78f, 1.13f, 2.4f);
             head.transform.localScale = new Vector3(.42f, .36f, .38f);
-            head.GetComponent<Renderer>().material.color = new Color(.88f, .73f, .62f);
+            SetObjectColor(head.GetComponent<Renderer>(), new Color(.88f, .73f, .62f));
             head.transform.SetParent(patient.transform, true);
             Destroy(head.GetComponent<Collider>());
 
@@ -336,15 +338,47 @@ namespace FirstDay.Clinic
             target.name = title;
             target.transform.position = position;
             target.transform.localScale = scale;
-            target.GetComponent<Renderer>().material.color = color;
+            SetObjectColor(target.GetComponent<Renderer>(), color);
             target.AddComponent<ClinicTaskTarget>().Initialize(director, taskId, dialogueController);
+        }
+
+        private void SetObjectColor(Renderer renderer, Color color)
+        {
+            if (renderer == null) return;
+            Material shared = GetColorMaterial(color);
+            if (shared != null) renderer.sharedMaterial = shared;
+        }
+
+        private Material GetColorMaterial(Color color)
+        {
+            Color32 c = color;
+            int key = (c.r << 24) | (c.g << 16) | (c.b << 8) | c.a;
+            if (colorMaterials.TryGetValue(key, out Material cached)) return cached;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+            if (shader == null) return null;
+
+            var material = new Material(shader);
+            material.color = color;
+            material.enableInstancing = true;
+            colorMaterials.Add(key, material);
+            return material;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Material material in colorMaterials.Values)
+                if (material != null) Destroy(material);
+            colorMaterials.Clear();
         }
 
         private GameObject MakeCube(string title, Vector3 position, Vector3 scale, Color color)
         {
             var obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
             obj.name = title; obj.transform.position = position; obj.transform.localScale = scale;
-            obj.GetComponent<Renderer>().material.color = color;
+            SetObjectColor(obj.GetComponent<Renderer>(), color);
             return obj;
         }
 
