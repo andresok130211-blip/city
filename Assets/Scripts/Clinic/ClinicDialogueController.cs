@@ -42,6 +42,7 @@ namespace FirstDay.Clinic
             if (firstLabel != null) firstLabel.text = optionA;
             if (secondLabel != null) secondLabel.text = optionB;
             if (panel != null) panel.SetActive(true);
+            Time.timeScale = 0f;
         }
 
         public void SetFeedback(string message)
@@ -53,11 +54,17 @@ namespace FirstDay.Clinic
         {
             if (panel != null) panel.SetActive(false);
             onChoice = null;
+            Time.timeScale = 1f;
         }
 
         private void Choose(int index)
         {
             onChoice?.Invoke(index);
+        }
+
+        private void OnDestroy()
+        {
+            Time.timeScale = 1f;
         }
     }
 }
