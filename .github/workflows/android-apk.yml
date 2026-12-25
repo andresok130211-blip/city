@@ -1,0 +1,74 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Build Android APK (Unity 6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Check project files and JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f ProjectSettings/ProjectVersion.txt
+          grep -q '6000.0.64f1' ProjectSettings/ProjectVersion.txt
+          test -f ProjectSettings/EditorBuildSettings.asset
+          test -f Assets/Scenes/MainMenu.unity
+          test -f Assets/Scenes/ClinicPrototype.unity
+          test -f Assets/Scenes/ProfessionTraining.unity
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          professions = json.loads(Path("Assets/Data/professions.json").read_text(encoding="utf-8"))
+          scenarios = json.loads(Path("Assets/Data/mvp_shift_scenarios.json").read_text(encoding="utf-8"))
+          assert len(professions) == 50, f"Expected 50 professions, got {len(professions)}"
+          entries = scenarios.get("professions", [])
+          assert len(entries) == 9, f"Expected 9 MVP scenarios, got {len(entries)}"
+          assert all(len(p.get("tasks", [])) == 3 for p in entries), "Each MVP scenario must contain 3 tasks"
+          print("Preflight OK: Unity version, scenes, 50 professions, 9 scenarios.")
+          PY
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          targetPlatform: Android
+          buildName: FirstDay
+          androidAppBundle: false
+          allowDirtyBuild: false
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FirstDay-Android-APK
+          path: build/Android/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
