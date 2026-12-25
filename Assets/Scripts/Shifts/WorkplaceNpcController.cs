@@ -313,6 +313,7 @@ namespace FirstDay.Shifts
 
         public void NotifyShiftProgress(bool completed, string taskTitle)
         {
+            if (servedCustomer) return;
             reacting = completed;
             reactionTimer = completed ? 2.8f : 1.4f;
             if (nameText != null)
@@ -329,17 +330,6 @@ namespace FirstDay.Shifts
             float delta = Time.deltaTime;
             idlePhase += delta;
             activityTimer -= delta;
-            if (isQueueCustomer && !patienceExpired)
-            {
-                customerPatience -= delta;
-                if (customerPatience <= 0f)
-                {
-                    patienceExpired = true;
-                    activityLabel = "Ожидание затянулось";
-                    if (nameText != null) nameText.text = baseLabel + "\\n" + activityLabel +
-                        "\\nЗаказ: " + customerOrder;
-                }
-            }
             if (isQueueCustomer && !patienceExpired)
             {
                 customerPatience -= delta;
@@ -391,6 +381,11 @@ namespace FirstDay.Shifts
                 if (reactionTimer <= 0f)
                 {
                     reacting = false;
+                    if (servedCustomer)
+                    {
+                        gameObject.SetActive(false);
+                        return;
+                    }
                     if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel +
                         (isQueueCustomer ? "\nЗаказ: " + customerOrder : "");
                 }
