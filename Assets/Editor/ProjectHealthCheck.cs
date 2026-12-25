@@ -52,6 +52,8 @@ namespace FirstDay.EditorTools
                 RunnerScriptPath, WorkspaceScriptPath,
                 "Assets/Scripts/Shifts/WorkplaceInteractionTarget.cs",
                 "Assets/Scripts/Shifts/WorkplaceInteractionTarget.cs.meta",
+                "Assets/Scripts/Shifts/WorkplaceActionTarget.cs",
+                "Assets/Scripts/Shifts/WorkplaceActionTarget.cs.meta",
                 "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs",
                 "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs.meta",
                 "Assets/Scripts/Player/VirtualJoystick.cs",
@@ -207,8 +209,10 @@ namespace FirstDay.EditorTools
 
             string targetCode = File.ReadAllText(targetPath);
             if (!workspaceCode.Contains("public bool TryInteract") ||
+                !workspaceCode.Contains("public bool TryUseCurrentTask") ||
                 !workspaceCode.Contains("ViewportPointToRay") ||
-                !workspaceCode.Contains("AddComponent<WorkplaceInteractionTarget>"))
+                !workspaceCode.Contains("AddComponent<WorkplaceInteractionTarget>") ||
+                !workspaceCode.Contains("AddComponent<WorkplaceActionTarget>"))
                 errors.Add("В ProfessionWorkspaceBuilder отсутствует рабочая система 3D-взаимодействия.");
 
             if (!workspaceCode.Contains("CreateTaskStations") ||
@@ -256,6 +260,20 @@ namespace FirstDay.EditorTools
 
             if (!targetCode.Contains("public bool Matches"))
                 errors.Add("WorkplaceInteractionTarget не проверяет соответствие текущему заданию.");
+
+            string actionPath = "Assets/Scripts/Shifts/WorkplaceActionTarget.cs";
+            if (File.Exists(actionPath))
+            {
+                string actionCode = File.ReadAllText(actionPath);
+                if (!actionCode.Contains("TryComplete") || !actionCode.Contains("SetPropertyBlock") ||
+                    !actionCode.Contains("successMessage"))
+                    errors.Add("Физическое действие станции не меняет состояние объекта и не возвращает результат.");
+
+                if (!trainingCode.Contains("UseWorkplaceObject") ||
+                    !trainingCode.Contains("workspace.TryUseCurrentTask") ||
+                    !trainingCode.Contains("useButton.onClick.AddListener"))
+                    errors.Add("Кнопка использования физического объекта не подключена к заданию.");
+            }
 
             string dragPath = "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs";
             if (File.Exists(dragPath))
