@@ -46,6 +46,9 @@ namespace FirstDay.Shifts
         private float customerPatience;
         private bool patienceExpired;
         private bool servedCustomer;
+        private int observedCompletedSteps;
+        private int observedTotalSteps;
+        private string currentTaskTitle;
         private bool queueMoveActive;
         private Vector3 queueMoveTarget;
 
@@ -113,7 +116,25 @@ namespace FirstDay.Shifts
         {
             string dialogue = GetNextDialogue();
             if (isQueueCustomer) return dialogue;
-            return dialogue + "\nСовет по заданию: " + GetTaskHint(taskType);
+
+            string progress;
+            if (observedTotalSteps > 0 && observedCompletedSteps >= observedTotalSteps)
+                progress = "\nСтатус смены: все " + observedTotalSteps + " этапа завершены. Отличная работа!";
+            else if (observedTotalSteps > 0)
+                progress = "\nСтатус смены: завершено " + observedCompletedSteps + " из " + observedTotalSteps + ".";
+            else
+                progress = "\nЯ буду следить за твоим прогрессом в этой смене.";
+
+            if (!string.IsNullOrEmpty(currentTaskTitle) && observedCompletedSteps < observedTotalSteps)
+                progress += "\nСледующий этап: " + currentTaskTitle + ".";
+            return dialogue + progress + "\nСовет по заданию: " + GetTaskHint(taskType);
+        }
+
+        public void SetShiftProgress(int completedSteps, int totalSteps, string nextTask)
+        {
+            observedTotalSteps = Mathf.Max(0, totalSteps);
+            observedCompletedSteps = Mathf.Clamp(completedSteps, 0, observedTotalSteps);
+            currentTaskTitle = nextTask ?? string.Empty;
         }
 
         private string GetTaskHint(string taskType)
