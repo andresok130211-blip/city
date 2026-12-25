@@ -88,9 +88,9 @@ namespace FirstDay.Shifts
 
             Vector3[] positions =
             {
-                new Vector3(-2.45f, 1.05f, 2.1f),
-                new Vector3(0f, 1.05f, 2.1f),
-                new Vector3(2.45f, 1.05f, 2.1f)
+                new Vector3(-2.45f, 1.05f, -2.2f),
+                new Vector3(0f, 1.05f, -2.2f),
+                new Vector3(2.45f, 1.05f, -2.2f)
             };
 
             for (int i = 0; i < taskTypes.Length; i++)
