@@ -9,6 +9,7 @@ namespace FirstDay.Shifts
         private Transform workspaceRoot;
         private Camera workspaceCamera;
         private WorkplaceInteractionTarget interactionTarget;
+        private WorkplaceActionTarget currentActionTarget;
         private WorkplaceDragDropTask dragDropTask;
         private readonly Dictionary<string, WorkplaceInteractionTarget> taskStations = new Dictionary<string, WorkplaceInteractionTarget>();
         private readonly Dictionary<int, Material> materials = new Dictionary<int, Material>();
@@ -36,6 +37,7 @@ namespace FirstDay.Shifts
 
             taskStations.Clear();
             interactionTarget = null;
+            currentActionTarget = null;
             if (professionId != "training_hub")
                 CreateTaskStations(professionId);
         }
@@ -44,12 +46,14 @@ namespace FirstDay.Shifts
         {
             StopDragDropTask();
             interactionTarget = null;
+            currentActionTarget = null;
             foreach (KeyValuePair<string, WorkplaceInteractionTarget> item in taskStations)
                 if (item.Value != null) item.Value.gameObject.SetActive(item.Key == taskType);
 
             WorkplaceInteractionTarget station;
             if (!taskStations.TryGetValue(taskType, out station) || station == null) return;
             interactionTarget = station;
+            currentActionTarget = station.GetComponentInChildren<WorkplaceActionTarget>(true);
             // Камеру больше не переводим автоматически: игрок сам подходит к станции и наводится на неё.
         }
 
@@ -88,6 +92,30 @@ namespace FirstDay.Shifts
                 return false;
 
             return Vector3.Distance(player.position, target.transform.position) <= 3.5f;
+        }
+
+        public bool TryUseCurrentTask(string taskType, Transform player, out string message)
+        {
+            message = "Подойди к нужной станции и наведи на неё центр камеры.";
+            if (workspaceCamera == null || currentActionTarget == null || player == null)
+                return false;
+
+            Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
+            RaycastHit hit;
+            if (!Physics.Raycast(ray, out hit, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return false;
+
+            WorkplaceActionTarget target = hit.collider.GetComponentInParent<WorkplaceActionTarget>();
+            if (target == null || target != currentActionTarget)
+                return false;
+
+            if (Vector3.Distance(player.position, target.transform.position) > 3.5f)
+            {
+                message = "Подойди ближе к объекту — не дальше 3,5 метра.";
+                return false;
+            }
+
+            return target.TryComplete(taskType, out message);
         }
 
         private void CreateTaskStations(string professionId)
@@ -130,6 +158,9 @@ namespace FirstDay.Shifts
                     Vector3.zero, new Vector3(1.65f, 1.15f, .28f), accent);
                 BoxCollider collider = body.AddComponent<BoxCollider>();
                 collider.size = Vector3.one;
+                WorkplaceActionTarget actionTarget = body.AddComponent<WorkplaceActionTarget>();
+                actionTarget.Configure(taskType, GetTaskActionLabel(taskType),
+                    GetTaskActionSuccessMessage(taskType), body.GetComponent<Renderer>());
 
                 if (professionId == "programmer")
                 {
@@ -224,6 +255,46 @@ namespace FirstDay.Shifts
             if (professionId == "logistician")
                 return new[] { new Color(.49f, .34f, .22f), new Color(.28f, .43f, .5f), new Color(.2f, .4f, .53f) }[index];
             return new[] { new Color(.39f, .28f, .22f), new Color(.29f, .34f, .36f), new Color(.45f, .33f, .24f) }[index];
+        }
+
+        private string GetTaskActionLabel(string taskType)
+        {
+            switch (taskType)
+            {
+                case "logic_debug": return "ЗАПУСТИТЬ ПРОВЕРКУ";
+                case "flowchart_build": return "ОТКРЫТЬ РЕДАКТОР";
+                case "test_checklist": return "ЗАПУСТИТЬ ТЕСТ";
+                case "read_diagram": return "СЧИТАТЬ СХЕМУ";
+                case "safe_circuit_assembly": return "ПРОВЕРИТЬ МАКЕТ";
+                case "diagnostics": return "СНЯТЬ ПОКАЗАНИЯ";
+                case "parcel_sort": return "СЧИТАТЬ ЭТИКЕТКУ";
+                case "route_planning": return "РАССЧИТАТЬ МАРШРУТ";
+                case "load_cart": return "ПРОВЕРИТЬ ЗАГРУЗКУ";
+                case "customer_dialogue": return "ОТКРЫТЬ ЗАКАЗ";
+                case "recipe_sequence": return "ВКЛЮЧИТЬ РЕЖИМ";
+                case "order_delivery": return "ПОДТВЕРДИТЬ ВЫДАЧУ";
+                default: return "ИСПОЛЬЗОВАТЬ";
+            }
+        }
+
+        private string GetTaskActionSuccessMessage(string taskType)
+        {
+            switch (taskType)
+            {
+                case "logic_debug": return "Рабочая станция выполнила первичную проверку. Теперь найди ошибку в логике.";
+                case "flowchart_build": return "Редактор открыт. Теперь собери правильную последовательность алгоритма.";
+                case "test_checklist": return "Тестовый стенд запущен. Теперь выбери корректные проверки.";
+                case "read_diagram": return "Схема считана. Сверь условные обозначения с легендой.";
+                case "safe_circuit_assembly": return "Учебный макет проверен. Теперь размести модули по маркировке.";
+                case "diagnostics": return "Данные учебного датчика получены. Теперь составь диагностический вывод.";
+                case "parcel_sort": return "Этикетка распознана. Теперь рассортируй отправления.";
+                case "route_planning": return "Панель построила варианты. Теперь выбери подходящий маршрут.";
+                case "load_cart": return "Тележка готова к проверке. Теперь правильно размести отправления.";
+                case "customer_dialogue": return "Заказ открыт. Теперь выбери подходящий ответ посетителю.";
+                case "recipe_sequence": return "Кофемашина готова. Теперь собери этапы рецепта.";
+                case "order_delivery": return "Заказ проверен. Теперь выбери правильный порядок выдачи.";
+                default: return "Объект использован. Продолжай задание.";
+            }
         }
 
         private string GetTaskTargetLabel(string taskType)
