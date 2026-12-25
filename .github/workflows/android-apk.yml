@@ -91,7 +91,15 @@ jobs:
           assert "workspace.TryUseFocusedProp" in training_code, "Interactive props are not wired to mobile UI"
           for prop_name in {"Дверца холодильника", "Ящик документов", "Коробка на тележку", "Кнопка воспроизведения", "Рычаг контроллера"}:
               assert prop_name in workspace_code, f"Missing example workplace prop: {prop_name}"
-          print("Preflight OK: 50 professions, 15 scenarios, 16 drag-drop tasks, and five interactive prop actions.")
+          assert "TryCarryOrPlace" in prop_code and "Physics.RaycastAll" in prop_code, "Carry and surface placement are missing"
+          assert "carryAnchor" in workspace_code and "IsCarryingObject" in workspace_code, "Carry anchor/UI state is missing"
+          npc_path = Path("Assets/Scripts/Shifts/WorkplaceNpcController.cs")
+          npc_code = npc_path.read_text(encoding="utf-8")
+          for hint in ["GetNextDialogue(string taskType)", "GetTaskHint", "parcel_sort", "field_log", "audio_sync"]:
+              assert hint in npc_code, f"Missing contextual NPC hint: {hint}"
+          assert "nearbyNpc.GetNextDialogue(taskType)" in training_code, "Current-task NPC hints are not wired to UI"
+          assert "workspace.IsCarryingObject" in training_code, "Carry button label is not state-aware"
+          print("Preflight OK: 50 professions, 15 scenarios, 16 drag-drop tasks, interactive props, carry/place, and contextual NPC hints.")
           PY
 
       - name: Cache Unity Library
