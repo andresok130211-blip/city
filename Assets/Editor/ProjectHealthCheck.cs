@@ -333,11 +333,15 @@ namespace FirstDay.EditorTools
                 string[] dragTaskTypes =
                 {
                     "parcel_sort", "safe_circuit_assembly", "recipe_sequence",
-                    "flowchart_build", "load_cart"
+                    "flowchart_build", "load_cart", "sample_label", "lab_sequence",
+                    "quality_control", "species_sort", "habitat_match", "field_log",
+                    "clip_order", "audio_sync", "layout_design", "composition", "shot_selection"
                 };
                 if (!dragCode.Contains("Pointer.current") || !dragCode.Contains("Physics.Raycast") ||
-                    !dragCode.Contains("FinishDrag") || !dragCode.Contains("completedItems"))
-                    errors.Add("В 3D drag-and-drop отсутствует обработка указателя, физический выбор или проверка завершения.");
+                    !dragCode.Contains("FinishDrag") || !dragCode.Contains("completedItems") ||
+                    !dragCode.Contains("expectedTargetIndices") || !dragCode.Contains("occupiedTargetIndices") ||
+                    !dragCode.Contains("SetTargetCompleted"))
+                    errors.Add("В 3D drag-and-drop отсутствует обработка указателя, проверка правильной целевой зоны или визуальное подтверждение.");
 
                 for (int i = 0; i < dragTaskTypes.Length; i++)
                     if (!dragCode.Contains("\"" + dragTaskTypes[i] + "\""))
@@ -345,8 +349,10 @@ namespace FirstDay.EditorTools
             }
 
             if (!workspaceCode.Contains("BeginDragDropTask") ||
-                !trainingCode.Contains("workspace.BeginDragDropTask(taskType"))
-                errors.Add("3D drag-and-drop не подключён к запуску смены.");
+                !trainingCode.Contains("workspace.BeginDragDropTask(taskType") ||
+                !trainingCode.Contains("UsesDragDropTask") ||
+                !trainingCode.Contains("РАЗМЕСТИ ПРЕДМЕТЫ ПО ПОДПИСАННЫМ ЗОНАМ"))
+                errors.Add("3D drag-and-drop не подключён к запуску смены или не сообщает цель задания.");
         }
 
         private static void CheckWorkplaceNpcs(List<string> errors)
