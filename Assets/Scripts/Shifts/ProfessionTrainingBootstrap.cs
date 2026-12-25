@@ -410,7 +410,7 @@ namespace FirstDay.Shifts
             resultSummary.text = "Профессия: " + runner.ActiveProfession.name + "\n" +
                 "Уровень: " + (professionProgress == null ? 1 : professionProgress.level) +
                 " · Опыт уровня: " + (professionProgress == null ? 0 : professionProgress.experience % 100) + "/100" +
-                " · Смен по профессии:  + (professionProgress == null ? 0 : professionProgress.completedShifts) + "\n" +
+                " · Смен по профессии: " + (professionProgress == null ? 0 : professionProgress.completedShifts) + "\n" +
                 "Выполнено заданий: " + runner.CompletedTasks + " из " + runner.TotalTasks + "\n" +
                 "Награда за смену: +" + runner.RewardCoins + " монет и +" + runner.RewardExperience + " опыта\n\n" +
                 "Всего монет: " + save.coins + "    Опыт: " + save.experience + "\n" +
