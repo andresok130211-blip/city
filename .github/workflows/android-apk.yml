@@ -99,7 +99,13 @@ jobs:
               assert hint in npc_code, f"Missing contextual NPC hint: {hint}"
           assert "nearbyNpc.GetNextDialogue(taskType)" in training_code, "Current-task NPC hints are not wired to UI"
           assert "workspace.IsCarryingObject" in training_code, "Carry button label is not state-aware"
-          print("Preflight OK: 50 professions, 15 scenarios, 16 drag-drop tasks, interactive props, carry/place, and contextual NPC hints.")
+          assert "requiredPlacementSurface" in prop_code and "hitCollider != requiredPlacementSurface" in prop_code, "Designated destination validation is missing"
+          assert "placedSuccessfully = true" in prop_code, "Successful placement signal is missing"
+          assert "Коллайдер платформы тележки" in workspace_code, "Cart destination collider is missing"
+          assert "CarryPlacementCompleted?.Invoke()" in workspace_code, "Cargo placement event is not wired"
+          assert "logisticsCarryTask" in training_code and "runner.CompleteCurrentTask()" in training_code, "Logistician carry task is not connected to shift completion"
+          assert "Груз принят! Тележка готова к отправке." in npc_code, "Warehouse receiver reaction is missing"
+          print("Preflight OK: 50 professions, 15 scenarios, 16 drag-drop tasks, and physical logistician cargo loading.")
           PY
 
       - name: Cache Unity Library
