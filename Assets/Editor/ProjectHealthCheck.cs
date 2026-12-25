@@ -327,12 +327,15 @@ namespace FirstDay.EditorTools
             }
 
             string propPath = "Assets/Scripts/Shifts/WorkplacePropInteractable.cs";
+            string propMetaPath = propPath + ".meta";
             if (!File.Exists(propPath))
             {
                 errors.Add("Не найден контроллер интерактивного оборудования WorkplacePropInteractable.");
             }
             else
             {
+                if (!File.Exists(propMetaPath) || !File.ReadAllText(propMetaPath).Contains("guid:"))
+                    errors.Add("Не найден Unity meta-файл интерактивного оборудования.");
                 string propCode = File.ReadAllText(propPath);
                 string[] propActions =
                 {
