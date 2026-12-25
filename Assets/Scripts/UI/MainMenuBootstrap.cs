@@ -82,7 +82,7 @@ namespace FirstDay.UI
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(650, 86), new Vector2(0, -285));
             trainingButton.onClick.AddListener(LoadTraining);
 
-            var note = MakeText(safe.transform, "Подсказка", "Сейчас доступна первая учебная смена — клиника.",
+            var note = MakeText(safe.transform, "Подсказка", "Клиника — первая смена. Ещё четыре профессии доступны в учебном центре.",
                 20, new Vector2(.5f, .10f), new Vector2(.5f, .10f), new Vector2(1050, 55), Vector2.zero,
                 new Color(.63f, .74f, .81f), TextAnchor.MiddleCenter);
 
