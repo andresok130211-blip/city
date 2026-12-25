@@ -21,6 +21,13 @@ namespace FirstDay.Shifts
         private bool coffeeMachineBusy;
         private string activeProfessionId;
 
+        public event System.Action DragDropMistake;
+
+        private void ForwardDragDropMistake()
+        {
+            DragDropMistake?.Invoke();
+        }
+
         private void Awake()
         {
             CreateCameraAndLight();
@@ -282,6 +289,8 @@ namespace FirstDay.Shifts
 
             if (dragDropTask == null) dragDropTask = GetComponent<WorkplaceDragDropTask>();
             if (dragDropTask == null) dragDropTask = gameObject.AddComponent<WorkplaceDragDropTask>();
+            dragDropTask.MistakeRecorded -= ForwardDragDropMistake;
+            dragDropTask.MistakeRecorded += ForwardDragDropMistake;
             return dragDropTask.Begin(workspaceRoot, workspaceCamera, taskType, onCompleted);
         }
 
