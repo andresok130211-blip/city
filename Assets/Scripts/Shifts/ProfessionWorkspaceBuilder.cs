@@ -349,14 +349,17 @@ namespace FirstDay.Shifts
         {
             Label("IT-ЛАБОРАТОРИЯ", new Vector3(0, 3.15f, 5.95f), 38, Color.white);
             BuildDesk(Vector3.zero, new Color(.2f, .34f, .48f));
+            CreateRoomCollider("Коллайдер рабочего стола", new Vector3(0f, .9f, 0f), new Vector3(3.8f, .16f, 1.5f));
             Monitor(new Vector3(-1.25f, 1.45f, .25f), new Color(.12f, .72f, .78f));
             Monitor(new Vector3(1.15f, 1.45f, .25f), new Color(.2f, .48f, .82f));
             Cube("Клавиатура", new Vector3(0, .92f, -.65f), new Vector3(1.45f, .07f, .42f), new Color(.15f, .18f, .22f));
             Cube("Системный блок", new Vector3(2.5f, .85f, .65f), new Vector3(.55f, 1.25f, .75f), new Color(.12f, .16f, .2f));
+            CreateRoomCollider("Коллайдер системного блока", new Vector3(2.5f, .85f, .65f), new Vector3(.55f, 1.25f, .75f));
             for (int i = 0; i < 4; i++)
                 Cube("Индикатор системного блока " + i, new Vector3(2.5f, .55f + i * .17f, .26f),
                     new Vector3(.08f, .08f, .025f), i % 2 == 0 ? new Color(.2f, .85f, .65f) : new Color(.25f, .55f, .95f));
             Cube("Стеллаж серверов", new Vector3(-3.2f, 1.3f, 2.4f), new Vector3(1.15f, 2.6f, .8f), new Color(.16f, .21f, .26f));
+            CreateRoomCollider("Коллайдер серверного стеллажа", new Vector3(-3.2f, 1.3f, 2.4f), new Vector3(1.15f, 2.6f, .8f));
             Label("РАБОЧАЯ СТАНЦИЯ", new Vector3(0, 2.8f, 2.9f), 22, new Color(.4f, .85f, 1f));
         }
 
@@ -364,6 +367,7 @@ namespace FirstDay.Shifts
         {
             Label("УЧЕБНАЯ МАСТЕРСКАЯ", new Vector3(0, 3.15f, 5.95f), 36, Color.white);
             Workbench(new Vector3(0, 0, .7f), new Color(.34f, .39f, .43f));
+            CreateRoomCollider("Коллайдер учебного верстака", new Vector3(0f, .92f, .7f), new Vector3(4.2f, .2f, 1.45f));
             TrainingPanel(new Vector3(0, 1.75f, 1.2f));
             Cube("Закрытый корпус учебного стенда", new Vector3(0, 1.05f, .35f), new Vector3(2.8f, 1.15f, .35f), new Color(.16f, .2f, .24f));
             for (int i = 0; i < 4; i++)
@@ -372,6 +376,7 @@ namespace FirstDay.Shifts
                 Sphere("Виртуальный индикатор " + i, new Vector3(-.9f + i * .6f, 1.25f, .14f), .16f, indicator);
             }
             Cube("Шкаф учебных модулей", new Vector3(-3.3f, 1.2f, 2.3f), new Vector3(1.1f, 2.4f, .72f), new Color(.48f, .54f, .58f));
+            CreateRoomCollider("Коллайдер шкафа учебных модулей", new Vector3(-3.3f, 1.2f, 2.3f), new Vector3(1.1f, 2.4f, .72f));
             Label("ТОЛЬКО УЧЕБНЫЙ МАКЕТ", new Vector3(0, 2.95f, 2.15f), 22, new Color(.35f, .82f, .75f));
         }
 
@@ -380,6 +385,8 @@ namespace FirstDay.Shifts
             Label("СКЛАД ОТПРАВЛЕНИЙ", new Vector3(0, 3.15f, 5.95f), 37, Color.white);
             Shelf(new Vector3(-3.1f, 0, 1.4f));
             Shelf(new Vector3(3.1f, 0, 1.4f));
+            CreateRoomCollider("Коллайдер левого стеллажа", new Vector3(-3.1f, 1.55f, 1.4f), new Vector3(2.5f, 3.2f, .8f));
+            CreateRoomCollider("Коллайдер правого стеллажа", new Vector3(3.1f, 1.55f, 1.4f), new Vector3(2.5f, 3.2f, .8f));
             for (int i = 0; i < 5; i++)
             {
                 float x = -2f + i * .85f;
@@ -387,6 +394,7 @@ namespace FirstDay.Shifts
                     i % 2 == 0 ? new Color(.72f, .48f, .27f) : new Color(.83f, .68f, .42f));
             }
             Cube("Основание тележки", new Vector3(0, .55f, -2.75f), new Vector3(1.7f, .15f, .9f), new Color(.2f, .4f, .55f));
+            CreateRoomCollider("Коллайдер тележки", new Vector3(0f, .55f, -2.75f), new Vector3(1.7f, .75f, .9f));
             for (int i = 0; i < 4; i++)
                 Cylinder("Колесо тележки " + i,
                     new Vector3(i < 2 ? -.65f : .65f, .22f, i % 2 == 0 ? -3.05f : -2.45f),
@@ -399,7 +407,9 @@ namespace FirstDay.Shifts
         {
             Label("УЧЕБНАЯ КОФЕЙНЯ", new Vector3(0, 3.15f, 5.95f), 38, Color.white);
             Counter(Vector3.zero);
+            CreateRoomCollider("Коллайдер стойки кофейни", new Vector3(0f, .58f, .65f), new Vector3(5.2f, 1.15f, 1.25f));
             CoffeeMachine(new Vector3(-1.8f, 1.05f, .55f));
+            CreateRoomCollider("Коллайдер кофемашины", new Vector3(-1.8f, 1.05f, .55f), new Vector3(1.2f, 1.15f, .75f));
             for (int i = 0; i < 3; i++)
             {
                 Cylinder("Чашка " + i, new Vector3(.35f + i * .68f, 1.12f, .5f),
@@ -410,6 +420,7 @@ namespace FirstDay.Shifts
             Cube("Меню на стене", new Vector3(0, 2.45f, 5.95f), new Vector3(3.4f, 1.55f, .12f), new Color(.14f, .2f, .24f));
             Label("МЕНЮ • ЗАКАЗЫ • ВЫДАЧА", new Vector3(0, 2.5f, 5.85f), 22, new Color(1f, .85f, .62f));
             Cube("Витрина", new Vector3(3.1f, 1.1f, 1.5f), new Vector3(1.3f, 1.25f, .85f), new Color(.55f, .7f, .75f));
+            CreateRoomCollider("Коллайдер витрины", new Vector3(3.1f, 1.1f, 1.5f), new Vector3(1.3f, 1.25f, .85f));
             Cube("Стеклянная полка витрины", new Vector3(3.1f, 1.78f, 1.5f), new Vector3(1.35f, .06f, .9f), new Color(.78f, .87f, .9f));
         }
 
