@@ -32,6 +32,11 @@ namespace FirstDay.Shifts
         private int workActivityIndex;
         private float activityTimer;
         private string activityLabel;
+        private WorkplaceNpcController collaborator;
+        private bool collaborating;
+        private bool collaborationReceiver;
+        private float collaborationTimer;
+        private float collaborationCooldown;
 
         public void Configure(string displayName, string role, Color uniformColor,
             Vector3[] localWaypoints, float moveSpeed, Camera cameraToFace)
@@ -91,6 +96,31 @@ namespace FirstDay.Shifts
 
         public string DisplayName => displayName;
         public string Role => role;
+
+        public void LinkCollaborator(WorkplaceNpcController partner, bool isReceiver)
+        {
+            if (partner == null || partner == this) return;
+            collaborator = partner;
+            collaborationReceiver = isReceiver;
+        }
+
+        private void BeginCollaboration()
+        {
+            if (collaborating || collaborationCooldown > 0f) return;
+            collaborating = true;
+            collaborationTimer = 2.4f;
+            activityLabel = collaborationReceiver ? "Принимает передачу" : "Передаёт предмет";
+            if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
+        }
+
+        private void EndCollaboration()
+        {
+            collaborating = false;
+            collaborationCooldown = 8f;
+            activityLabel = workActivities != null && workActivities.Length > 0
+                ? workActivities[workActivityIndex] : "На рабочем месте";
+            if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
+        }
 
         private string[] BuildWorkActivities(string npcRole)
         {
@@ -184,7 +214,12 @@ namespace FirstDay.Shifts
             reacting = completed;
             reactionTimer = completed ? 2.8f : 1.4f;
             if (nameText != null)
-                nameText.text = baseLabel + (completed ? "\n✓ Этап выполнен" : "\nНовая задача");
+            {
+                bool servedCustomer = completed && role.Contains("Ожидает") && !string.IsNullOrEmpty(taskTitle) &&
+                    (taskTitle.ToLowerInvariant().Contains("заказ") || taskTitle.ToLowerInvariant().Contains("выда"));
+                nameText.text = baseLabel + (servedCustomer ? "\nСпасибо за заказ!" :
+                    (completed ? "\n✓ Этап выполнен" : "\nНовая задача"));
+            }
         }
 
         private void Update()
@@ -192,7 +227,20 @@ namespace FirstDay.Shifts
             float delta = Time.deltaTime;
             idlePhase += delta;
             activityTimer -= delta;
-            if (activityTimer <= 0f && workActivities != null && workActivities.Length > 0)
+            if (collaborationCooldown > 0f) collaborationCooldown -= delta;
+            if (collaborating)
+            {
+                collaborationTimer -= delta;
+                if (collaborationTimer <= 0f) EndCollaboration();
+            }
+            else if (collaborator != null && collaborator != this && !collaborator.collaborating &&
+                collaborationCooldown <= 0f && collaborator.collaborationCooldown <= 0f &&
+                Vector3.Distance(transform.position, collaborator.transform.position) <= 2.25f)
+            {
+                BeginCollaboration();
+                collaborator.BeginCollaboration();
+            }
+            if (activityTimer <= 0f && !collaborating && workActivities != null && workActivities.Length > 0)
             {
                 workActivityIndex = (workActivityIndex + 1) % workActivities.Length;
                 activityLabel = workActivities[workActivityIndex];
@@ -212,7 +260,7 @@ namespace FirstDay.Shifts
             }
 
             bool walking = false;
-            if (moving && waypoints != null && waypoints.Length > 1)
+            if (!collaborating && moving && waypoints != null && waypoints.Length > 1)
             {
                 if (stopTimer > 0f)
                 {
@@ -270,6 +318,12 @@ namespace FirstDay.Shifts
                     leftWork = gesture * 18f;
                     rightWork = -gesture * 18f;
                 }
+            }
+            if (collaborating)
+            {
+                float passGesture = Mathf.Sin((2.4f - collaborationTimer) * 5f) * 22f;
+                leftWork = collaborationReceiver ? 24f + passGesture : -24f - passGesture;
+                rightWork = collaborationReceiver ? -18f : 18f;
             }
             if (leftArm != null) leftArm.localRotation = Quaternion.Euler(0f, 0f, leftWork + gesture * 12f);
             if (rightArm != null) rightArm.localRotation = Quaternion.Euler(0f, 0f, rightWork - gesture * 12f);
