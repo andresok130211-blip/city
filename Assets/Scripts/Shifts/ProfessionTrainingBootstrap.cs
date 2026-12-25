@@ -385,9 +385,16 @@ namespace FirstDay.Shifts
         {
             if (task == null)
             {
-                if (runner != null && runner.IsComplete) ShowResults();
+                if (runner != null && runner.IsComplete)
+                {
+                    if (workspace != null) workspace.NotifyNpcShiftProgress(true, "Смена завершена");
+                    ShowResults();
+                }
                 return;
             }
+
+            if (completed > 0 && workspace != null)
+                workspace.NotifyNpcShiftProgress(true, task.title);
 
             puzzleIndex = 0;
             puzzleSteps = BuildPuzzle(task.type);
