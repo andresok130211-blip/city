@@ -269,6 +269,15 @@ namespace FirstDay.EditorTools
                     !actionCode.Contains("successMessage"))
                     errors.Add("Физическое действие станции не меняет состояние объекта и не возвращает результат.");
 
+                if (!workspaceCode.Contains("AddDetailedEquipment") ||
+                    !workspaceCode.Contains("Клавиатура — корпус") ||
+                    !workspaceCode.Contains("Ролик сортировочной ленты") ||
+                    !workspaceCode.Contains("Корпус ручного сканера") ||
+                    !workspaceCode.Contains("Кофемашины") ||
+                    !workspaceCode.Contains("Индикатор состояния") ||
+                    !workspaceCode.Contains("SpherePart"))
+                    errors.Add("Не найдены детализированные модели рабочих инструментов и индикаторы состояния станций.");
+
                 if (!trainingCode.Contains("UseWorkplaceObject") ||
                     !trainingCode.Contains("workspace.TryUseCurrentTask") ||
                     !trainingCode.Contains("useButton.onClick.AddListener"))
