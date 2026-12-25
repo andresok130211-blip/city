@@ -4,9 +4,18 @@ using UnityEngine;
 namespace FirstDay.Career
 {
     [Serializable]
+    public sealed class ProfessionCareerProgress
+    {
+        public string professionId;
+        public int completedShifts;
+        public int experience;
+        public int level = 1;
+    }
+
+    [Serializable]
     public sealed class CareerSaveData
     {
-        public int schemaVersion = 1;
+        public int schemaVersion = 2;
         public int coins;
         public int experience;
         public int completedShifts;
@@ -17,12 +26,15 @@ namespace FirstDay.Career
         public int nature;
         public int precision;
         public int management;
+        public ProfessionCareerProgress[] professionProgress = new ProfessionCareerProgress[0];
     }
 
-    /// <summary>Локальное сохранение прогресса карьеры на устройстве.</summary>
+    /// <summary>Локальное сохранение общего и попрофессиного прогресса карьеры.</summary>
     public static class CareerProgression
     {
         private const string SaveKey = "firstday_career_save_v1";
+        private const int CurrentSchemaVersion = 2;
+        private const int ExperiencePerProfessionLevel = 100;
         private static CareerSaveData cached;
 
         public static CareerSaveData Data
@@ -39,17 +51,94 @@ namespace FirstDay.Career
             string json = PlayerPrefs.GetString(SaveKey, string.Empty);
             try
             {
-                cached = string.IsNullOrEmpty(json) ? new CareerSaveData() : JsonUtility.FromJson<CareerSaveData>(json);
+                cached = string.IsNullOrEmpty(json)
+                    ? new CareerSaveData()
+                    : JsonUtility.FromJson<CareerSaveData>(json);
             }
             catch (Exception)
             {
                 cached = new CareerSaveData();
             }
+
             if (cached == null) cached = new CareerSaveData();
-            cached.schemaVersion = 1;
+            int loadedVersion = cached.schemaVersion;
+
             cached.coins = Mathf.Max(0, cached.coins);
             cached.experience = Mathf.Max(0, cached.experience);
             cached.completedShifts = Mathf.Max(0, cached.completedShifts);
+            cached.people = Mathf.Max(0, cached.people);
+            cached.technology = Mathf.Max(0, cached.technology);
+            cached.data = Mathf.Max(0, cached.data);
+            cached.creativity = Mathf.Max(0, cached.creativity);
+            cached.nature = Mathf.Max(0, cached.nature);
+            cached.precision = Mathf.Max(0, cached.precision);
+            cached.management = Mathf.Max(0, cached.management);
+
+            NormalizeProfessionProgress();
+            cached.schemaVersion = CurrentSchemaVersion;
+
+            // Сохраняем миграцию v1 -> v2, не трогая накопленные общие данные.
+            if (loadedVersion < CurrentSchemaVersion || string.IsNullOrEmpty(json))
+                Save();
+        }
+
+        private static void NormalizeProfessionProgress()
+        {
+            if (cached.professionProgress == null)
+            {
+                cached.professionProgress = new ProfessionCareerProgress[0];
+                return;
+            }
+
+            for (int i = 0; i < cached.professionProgress.Length; i++)
+            {
+                ProfessionCareerProgress progress = cached.professionProgress[i];
+                if (progress == null)
+                {
+                    progress = new ProfessionCareerProgress();
+                    cached.professionProgress[i] = progress;
+                }
+
+                progress.completedShifts = Mathf.Max(0, progress.completedShifts);
+                progress.experience = Mathf.Max(0, progress.experience);
+                progress.level = CalculateProfessionLevel(progress.experience);
+            }
+        }
+
+        private static ProfessionCareerProgress FindOrCreateProfessionProgress(string professionId)
+        {
+            if (string.IsNullOrEmpty(professionId)) return null;
+
+            CareerSaveData save = Data;
+            if (save.professionProgress == null)
+                save.professionProgress = new ProfessionCareerProgress[0];
+
+            for (int i = 0; i < save.professionProgress.Length; i++)
+            {
+                ProfessionCareerProgress existing = save.professionProgress[i];
+                if (existing != null && existing.professionId == professionId)
+                    return existing;
+            }
+
+            ProfessionCareerProgress created = new ProfessionCareerProgress();
+            created.professionId = professionId;
+            ProfessionCareerProgress[] expanded = new ProfessionCareerProgress[save.professionProgress.Length + 1];
+            Array.Copy(save.professionProgress, expanded, save.professionProgress.Length);
+            expanded[expanded.Length - 1] = created;
+            save.professionProgress = expanded;
+            return created;
+        }
+
+        public static ProfessionCareerProgress GetProfessionProgress(string professionId)
+        {
+            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId);
+            if (progress != null) Save();
+            return progress;
+        }
+
+        public static int CalculateProfessionLevel(int professionExperience)
+        {
+            return Mathf.Max(1, Mathf.Max(0, professionExperience) / ExperiencePerProfessionLevel + 1);
         }
 
         public static void AddTaskProfile(int taskIndex)
@@ -75,24 +164,48 @@ namespace FirstDay.Career
             Save();
         }
 
+        public static void CompleteProfessionShift(string professionId, int coins, int experience)
+        {
+            CareerSaveData save = Data;
+            int safeCoins = Mathf.Max(0, coins);
+            int safeExperience = Mathf.Max(0, experience);
+            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId);
+
+            save.coins += safeCoins;
+            save.experience += safeExperience;
+            save.completedShifts++;
+
+            if (progress != null)
+            {
+                progress.completedShifts++;
+                progress.experience += safeExperience;
+                progress.level = CalculateProfessionLevel(progress.experience);
+            }
+
+            Save();
+        }
+
+        // Совместимость с более ранними вызовами без привязки к профессии.
         public static void CompleteShift(int coins, int experience)
         {
-            Data.coins += Mathf.Max(0, coins);
-            Data.experience += Mathf.Max(0, experience);
-            Data.completedShifts++;
+            CareerSaveData save = Data;
+            save.coins += Mathf.Max(0, coins);
+            save.experience += Mathf.Max(0, experience);
+            save.completedShifts++;
             Save();
         }
 
         public static void Save()
         {
             if (cached == null) cached = new CareerSaveData();
+            cached.schemaVersion = CurrentSchemaVersion;
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(cached));
             PlayerPrefs.Save();
         }
 
         public static string BuildProfileSummary()
         {
-            var d = Data;
+            CareerSaveData d = Data;
             int[] scores = { d.people, d.technology, d.data, d.creativity, d.nature, d.precision, d.management };
             string[] names = { "общение", "техника", "работа с данными", "творчество", "природа", "точность", "управление" };
             int first = -1, second = -1, third = -1;
