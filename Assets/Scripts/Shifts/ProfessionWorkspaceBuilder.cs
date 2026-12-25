@@ -1393,21 +1393,45 @@ namespace FirstDay.Shifts
             Vector3 position, Vector3 scale, Color color, WorkplacePropAction action,
             string caption, Vector3 positionOffset, Vector3 rotationOffset)
         {
-            GameObject prop = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            prop.name = objectName;
-            prop.transform.SetParent(workspaceRoot, false);
-            prop.transform.localPosition = position;
-            prop.transform.localScale = scale;
-            ApplyMaterial(prop, color);
-            BoxCollider hitCollider = prop.AddComponent<BoxCollider>();
+            GameObject propRoot;
+            GameObject visualObject;
+
+            if (action == WorkplacePropAction.HingedDoor)
+            {
+                // Pivot at the left edge makes the panel swing like a real cabinet door.
+                propRoot = new GameObject(objectName + " — петля");
+                propRoot.transform.SetParent(workspaceRoot, false);
+                propRoot.transform.localPosition = position + new Vector3(scale.x * .5f, 0f, 0f);
+                propRoot.transform.localRotation = Quaternion.identity;
+
+                visualObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                visualObject.name = objectName + " — полотно";
+                visualObject.transform.SetParent(propRoot.transform, false);
+                visualObject.transform.localPosition = new Vector3(-scale.x * .5f, 0f, 0f);
+                visualObject.transform.localScale = scale;
+                ApplyMaterial(visualObject, color);
+            }
+            else
+            {
+                propRoot = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                propRoot.name = objectName;
+                propRoot.transform.SetParent(workspaceRoot, false);
+                propRoot.transform.localPosition = position;
+                propRoot.transform.localScale = scale;
+                visualObject = propRoot;
+                ApplyMaterial(visualObject, color);
+            }
+
+            BoxCollider hitCollider = visualObject.AddComponent<BoxCollider>();
             hitCollider.size = Vector3.one;
             hitCollider.isTrigger = false;
 
-            WorkplacePropInteractable interactable = prop.AddComponent<WorkplacePropInteractable>();
-            interactable.Configure(action, caption, positionOffset, rotationOffset, prop.GetComponent<Renderer>());
+            WorkplacePropInteractable interactable = propRoot.AddComponent<WorkplacePropInteractable>();
+            interactable.Configure(action, caption, positionOffset, rotationOffset,
+                visualObject.GetComponent<Renderer>());
 
             GameObject labelObject = new GameObject("Подпись интерактивного объекта");
-            labelObject.transform.SetParent(prop.transform, false);
+            labelObject.transform.SetParent(visualObject.transform, false);
             labelObject.transform.localPosition = new Vector3(
                 0f, .5f + .2f / Mathf.Max(.01f, scale.y),
                 -.5f - .05f / Mathf.Max(.01f, scale.z));
