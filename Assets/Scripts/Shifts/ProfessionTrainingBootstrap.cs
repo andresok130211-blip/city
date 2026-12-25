@@ -25,6 +25,13 @@ namespace FirstDay.Shifts
         private PuzzleStep[] puzzleSteps;
         private readonly Dictionary<string, Text> professionCardLabels = new Dictionary<string, Text>();
         private readonly Dictionary<string, string> professionCardBaseText = new Dictionary<string, string>();
+        private VirtualJoystick movementJoystick;
+        private TouchCameraLook cameraLook;
+        private ThirdPersonPlayer activePlayer;
+        private CharacterController activeCharacterController;
+        private GameObject mobileControlsRoot;
+        private Renderer playerVisualRenderer;
+        private Text viewModeLabel;
 
         private sealed class PuzzleStep
         {
@@ -156,8 +163,113 @@ namespace FirstDay.Shifts
                 new Vector2(.5f, .28f), new Vector2(.5f, .28f), new Vector2(620, 90), Vector2.zero);
             again.onClick.AddListener(ShowSelection);
 
+            BuildMobileControls(safe.transform);
             taskPanel.SetActive(false);
             resultPanel.SetActive(false);
+            if (mobileControlsRoot != null) mobileControlsRoot.SetActive(false);
+        }
+
+        private void BuildMobileControls(Transform parent)
+        {
+            mobileControlsRoot = new GameObject("Мобильное управление", typeof(RectTransform));
+            mobileControlsRoot.transform.SetParent(parent, false);
+            RectTransform rootRect = mobileControlsRoot.GetComponent<RectTransform>();
+            rootRect.anchorMin = Vector2.zero;
+            rootRect.anchorMax = Vector2.one;
+            rootRect.offsetMin = Vector2.zero;
+            rootRect.offsetMax = Vector2.zero;
+
+            GameObject lookArea = MakePanel(mobileControlsRoot.transform, "Зона обзора камеры",
+                new Vector2(.53f, 0f), Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(1f, 1f, 1f, .001f));
+            Image lookImage = lookArea.GetComponent<Image>();
+            lookImage.raycastTarget = true;
+            cameraLook = lookArea.AddComponent<TouchCameraLook>();
+
+            GameObject joystickBase = MakePanel(mobileControlsRoot.transform, "Основа джойстика",
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(190f, 190f),
+                new Vector2(145f, 145f), new Color(.08f, .16f, .22f, .72f));
+            Image baseImage = joystickBase.GetComponent<Image>();
+            baseImage.raycastTarget = true;
+            movementJoystick = joystickBase.AddComponent<VirtualJoystick>();
+
+            GameObject handle = MakePanel(joystickBase.transform, "Ручка джойстика",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(78f, 78f),
+                Vector2.zero, new Color(.35f, .75f, .82f, .95f));
+            Image handleImage = handle.GetComponent<Image>();
+            handleImage.raycastTarget = false;
+            movementJoystick.Configure(handle.GetComponent<RectTransform>(), 76f);
+
+            MakeText(mobileControlsRoot.transform, "Подсказка управления",
+                "ДЖОЙСТИК — ДВИЖЕНИЕ     ПРАВАЯ ЧАСТЬ — ОБЗОР КАМЕРЫ", 17,
+                new Vector2(.5f, .035f), new Vector2(.5f, .035f),
+                new Vector2(1000f, 42f), Vector2.zero,
+                new Color(.88f, .94f, .97f, .9f), TextAnchor.MiddleCenter);
+
+            Button viewButton = MakeButton(mobileControlsRoot.transform, "Переключение камеры",
+                "ВИД: ОТ 3-ГО ЛИЦА", new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(300f, 64f), new Vector2(-175f, -55f));
+            viewModeLabel = viewButton.GetComponentInChildren<Text>();
+            viewButton.onClick.AddListener(TogglePlayerView);
+
+            // Зона обзора находится под кнопками и панелями интерфейса.
+            mobileControlsRoot.transform.SetSiblingIndex(3);
+        }
+
+        private void TogglePlayerView()
+        {
+            if (activePlayer == null) return;
+            activePlayer.ToggleView();
+            if (playerVisualRenderer != null)
+                playerVisualRenderer.enabled = !activePlayer.IsFirstPerson;
+            if (viewModeLabel != null)
+                viewModeLabel.text = activePlayer.IsFirstPerson ? "ВИД: ОТ 1-ГО ЛИЦА" : "ВИД: ОТ 3-ГО ЛИЦА";
+        }
+
+        private void SpawnProfessionPlayer()
+        {
+            RemoveProfessionPlayer();
+            if (workspace == null || workspace.WorkspaceCamera == null || movementJoystick == null) return;
+
+            GameObject playerObject = new GameObject("Игрок учебного центра");
+            playerObject.transform.position = new Vector3(0f, .04f, -5.15f);
+            activeCharacterController = playerObject.AddComponent<CharacterController>();
+            activeCharacterController.height = 1.8f;
+            activeCharacterController.radius = .32f;
+            activeCharacterController.center = new Vector3(0f, .9f, 0f);
+            activeCharacterController.stepOffset = .3f;
+            activeCharacterController.skinWidth = .06f;
+            activeCharacterController.minMoveDistance = .001f;
+
+            activePlayer = playerObject.AddComponent<ThirdPersonPlayer>();
+            activePlayer.Initialize(movementJoystick, workspace.WorkspaceCamera);
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            visual.name = "Визуальная модель игрока";
+            visual.transform.SetParent(playerObject.transform, false);
+            visual.transform.localPosition = new Vector3(0f, .9f, 0f);
+            visual.transform.localScale = new Vector3(.65f, .9f, .65f);
+            Collider visualCollider = visual.GetComponent<Collider>();
+            if (visualCollider != null) Destroy(visualCollider);
+            playerVisualRenderer = visual.GetComponent<Renderer>();
+            if (playerVisualRenderer != null)
+                playerVisualRenderer.material.color = new Color(.18f, .62f, .72f);
+
+            if (cameraLook != null) cameraLook.Bind(activePlayer);
+            if (viewModeLabel != null) viewModeLabel.text = "ВИД: ОТ 3-ГО ЛИЦА";
+        }
+
+        private void RemoveProfessionPlayer()
+        {
+            if (movementJoystick != null)
+            {
+                movementJoystick.OnPointerUp(null);
+            }
+            if (activePlayer != null) Destroy(activePlayer.gameObject);
+            activePlayer = null;
+            activeCharacterController = null;
+            playerVisualRenderer = null;
+            if (cameraLook != null) cameraLook.Bind(null);
         }
 
         private void CreateProfessionButton(Transform parent, string title, string subtitle,
@@ -188,6 +300,8 @@ namespace FirstDay.Shifts
 
             selectionPanel.SetActive(false);
             if (workspace != null) workspace.Build(professionId);
+            if (mobileControlsRoot != null) mobileControlsRoot.SetActive(true);
+            SpawnProfessionPlayer();
             taskPanel.SetActive(true);
             resultPanel.SetActive(false);
             feedbackText.text = "";
@@ -239,14 +353,17 @@ namespace FirstDay.Shifts
             {
                 puzzlePrompt.text = "ПЕРЕТАЩИ ПРЕДМЕТЫ В ПОДХОДЯЩИЕ ЗОНЫ";
                 feedbackText.text = "Зажми предмет и перемести его в соответствующую 3D-зону.";
+                if (cameraLook != null) cameraLook.enabled = false;
                 bool started = workspace.BeginDragDropTask(taskType, () =>
                 {
+                    if (cameraLook != null) cameraLook.enabled = true;
                     optionRoot.gameObject.SetActive(true);
                     feedbackText.text = "Все предметы размещены правильно. Заверши проверку задания.";
                     RenderPuzzleStep();
                 });
                 if (!started)
                 {
+                    if (cameraLook != null) cameraLook.enabled = true;
                     workspace.SetTaskTarget(taskType);
                     if (interactButton != null) interactButton.interactable = true;
                     feedbackText.text = "Не удалось запустить 3D-упражнение. Проверь станцию и повтори осмотр.";
@@ -449,6 +566,8 @@ namespace FirstDay.Shifts
 
         private void ShowResults()
         {
+            RemoveProfessionPlayer();
+            if (mobileControlsRoot != null) mobileControlsRoot.SetActive(false);
             selectionPanel.SetActive(false);
             taskPanel.SetActive(false);
             resultPanel.SetActive(true);
@@ -469,6 +588,8 @@ namespace FirstDay.Shifts
         private void ReturnToSelection()
         {
             if (workspace != null) workspace.StopDragDropTask();
+            RemoveProfessionPlayer();
+            if (mobileControlsRoot != null) mobileControlsRoot.SetActive(false);
             if (runner != null) runner.CancelShift();
             taskPanel.SetActive(false);
             resultPanel.SetActive(false);
@@ -478,6 +599,8 @@ namespace FirstDay.Shifts
 
         private void ShowSelection()
         {
+            RemoveProfessionPlayer();
+            if (mobileControlsRoot != null) mobileControlsRoot.SetActive(false);
             if (workspace != null) workspace.Build("training_hub");
             taskPanel.SetActive(false);
             resultPanel.SetActive(false);
