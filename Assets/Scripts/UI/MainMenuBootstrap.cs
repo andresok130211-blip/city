@@ -118,7 +118,7 @@ namespace FirstDay.UI
             careerText.text = "ТВОЙ ПРОГРЕСС\n" +
                 "Монеты: " + data.coins + "     Опыт: " + data.experience +
                 "     Завершено смен: " + data.completedShifts + "\n" +
-                "Врач — уровень " + doctorProgress.level + "\n\n" +
+                "Врач — уровень " + doctorProgress.level + " · опыт уровня " + (doctorProgress.experience % 100) + "/100\n\n" +
                 CareerProgression.BuildProfileSummary();
         }
 
