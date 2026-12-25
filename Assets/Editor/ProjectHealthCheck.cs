@@ -347,8 +347,12 @@ namespace FirstDay.EditorTools
                 !npcCode.Contains("MarkOrderServed") || !npcCode.Contains("SetQueueSlot") ||
                 !workspaceCode.Contains("ServeCurrentCustomer") || !workspaceCode.Contains("GetCurrentCustomerOrder") ||
                 !trainingCode.Contains("workspace.ServeCurrentCustomer()") ||
-                !trainingCode.Contains("ТЕКУЩИЙ ЗАКАЗ ПОСЕТИТЕЛЯ"))
-                errors.Add("В кофейне отсутствует очередь посетителей, индивидуальные заказы или таймер ожидания.");
+                !trainingCode.Contains("ТЕКУЩИЙ ЗАКАЗ ПОСЕТИТЕЛЯ") ||
+                !workspaceCode.Contains("PrepareCurrentDrink") || !workspaceCode.Contains("AnimateDrinkPreparation") ||
+                !workspaceCode.Contains("DeliverPreparedCup") || !trainingCode.Contains("workspace.PrepareCurrentDrink") ||
+                !trainingCode.Contains("activeOrder.Contains(\"чай\")") ||
+                !workspaceCode.Contains("Подвижный рычаг кофемашины"))
+                errors.Add("Кофейня не связывает индивидуальный рецепт с анимацией кофемашины и выдачей чашки.");
             if (!npcCode.Contains("NotifyShiftProgress") || !npcCode.Contains("stopTimer") ||
                 !npcCode.Contains("leftArm.localRotation") || !npcCode.Contains("rightArm.localRotation") ||
                 !workspaceCode.Contains("NotifyNpcShiftProgress") ||
