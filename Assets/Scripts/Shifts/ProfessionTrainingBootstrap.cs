@@ -22,6 +22,7 @@ namespace FirstDay.Shifts
         private Text puzzlePrompt, feedbackText, resultSummary;
         private Transform optionRoot;
         private Button interactButton;
+        private Button useButton;
         private int puzzleIndex;
         private PuzzleStep[] puzzleSteps;
         private readonly Dictionary<string, Text> professionCardLabels = new Dictionary<string, Text>();
@@ -160,6 +161,10 @@ namespace FirstDay.Shifts
             interactButton = MakeButton(taskPanel.transform, "Осмотреть объект", "ОСМОТРЕТЬ ОБЪЕКТ",
                 new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(460, 76), new Vector2(0, 150));
             interactButton.onClick.AddListener(InteractWithWorkplace);
+            useButton = MakeButton(taskPanel.transform, "Использовать объект", "ИСПОЛЬЗОВАТЬ ОБЪЕКТ",
+                new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(460, 76), new Vector2(0, 65));
+            useButton.onClick.AddListener(UseWorkplaceObject);
+            useButton.gameObject.SetActive(false);
 
             Button leave = MakeButton(taskPanel.transform, "Отмена смены", "К ВЫБОРУ ПРОФЕССИЙ",
                 new Vector2(0, 1), new Vector2(0, 1), new Vector2(340, 68), new Vector2(180, -55));
@@ -346,7 +351,16 @@ namespace FirstDay.Shifts
             taskDescription.text = task.description + "\n" + task.interaction;
             taskProgress.text = "ЗАДАНИЕ " + (completed + 1) + " ИЗ " + total;
             if (workspace != null) workspace.SetTaskTarget(task.type);
-            if (interactButton != null) interactButton.interactable = true;
+            if (interactButton != null)
+            {
+                interactButton.gameObject.SetActive(true);
+                interactButton.interactable = true;
+            }
+            if (useButton != null)
+            {
+                useButton.gameObject.SetActive(false);
+                useButton.interactable = true;
+            }
             optionRoot.gameObject.SetActive(false);
             puzzlePrompt.text = "Камера наведена на нужную 3D-станцию. Осмотри её, чтобы открыть задание.";
             feedbackText.text = "Нажми «ОСМОТРЕТЬ ОБЪЕКТ», чтобы подтвердить осмотр станции.";
@@ -389,8 +403,38 @@ namespace FirstDay.Shifts
                 return;
             }
 
+            if (interactButton != null) interactButton.gameObject.SetActive(false);
+            if (useButton != null)
+            {
+                useButton.gameObject.SetActive(true);
+                useButton.interactable = true;
+                Text label = useButton.GetComponentInChildren<Text>();
+                if (label != null) label.text = workspace.GetCurrentActionLabel();
+            }
+            puzzlePrompt.text = "СТАНЦИЯ ОСМОТРЕНА. ПОДОЙДИ К ОБЪЕКТУ И ИСПОЛЬЗУЙ ЕГО.";
+            feedbackText.text = "Наведи центр камеры на станцию и нажми «ИСПОЛЬЗОВАТЬ ОБЪЕКТ».";
+        }
+
+        private void UseWorkplaceObject()
+        {
+            if (runner == null || runner.CurrentTask == null || workspace == null || activePlayer == null)
+                return;
+
+            string message;
+            if (!workspace.TryUseCurrentTask(runner.CurrentTask.type, activePlayer.transform, out message))
+            {
+                feedbackText.text = message;
+                return;
+            }
+
+            if (useButton != null)
+            {
+                useButton.interactable = false;
+                useButton.gameObject.SetActive(false);
+            }
+
             optionRoot.gameObject.SetActive(true);
-            feedbackText.text = "3D-станция осмотрена. Теперь выполни проверку задания.";
+            feedbackText.text = message;
             RenderPuzzleStep();
         }
 
