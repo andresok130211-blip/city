@@ -343,7 +343,11 @@ namespace FirstDay.EditorTools
             if (!npcCode.Contains("ConfigureQueueCustomer") || !npcCode.Contains("customerPatience") ||
                 !npcCode.Contains("patienceExpired") || !npcCode.Contains("Заказ: ") ||
                 !workspaceCode.Contains("Посетитель 2") || !workspaceCode.Contains("Посетитель 3") ||
-                !workspaceCode.Contains("капучино") || !workspaceCode.Contains("чай с лимоном"))
+                !workspaceCode.Contains("капучино") || !workspaceCode.Contains("чай с лимоном") ||
+                !npcCode.Contains("MarkOrderServed") || !npcCode.Contains("SetQueueSlot") ||
+                !workspaceCode.Contains("ServeCurrentCustomer") || !workspaceCode.Contains("GetCurrentCustomerOrder") ||
+                !trainingCode.Contains("workspace.ServeCurrentCustomer()") ||
+                !trainingCode.Contains("ТЕКУЩИЙ ЗАКАЗ ПОСЕТИТЕЛЯ"))
                 errors.Add("В кофейне отсутствует очередь посетителей, индивидуальные заказы или таймер ожидания.");
             if (!npcCode.Contains("NotifyShiftProgress") || !npcCode.Contains("stopTimer") ||
                 !npcCode.Contains("leftArm.localRotation") || !npcCode.Contains("rightArm.localRotation") ||
