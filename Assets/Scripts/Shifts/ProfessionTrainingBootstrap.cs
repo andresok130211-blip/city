@@ -45,7 +45,6 @@ namespace FirstDay.Shifts
             runner = gameObject.AddComponent<ProfessionShiftRunner>();
             runner.TaskChanged += OnTaskChanged;
             workspace = gameObject.AddComponent<ProfessionWorkspaceBuilder>();
-            workspace.Build("training_hub");
             BuildInterface();
             ShowSelection();
         }
