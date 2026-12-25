@@ -334,6 +334,10 @@ namespace FirstDay.EditorTools
                 !trainingCode.Contains("TalkToNearbyNpc") ||
                 !trainingCode.Contains("talkButton.onClick.AddListener"))
                 errors.Add("Не настроены диалоги NPC или кнопка разговора по близости.");
+            if (!npcCode.Contains("LinkCollaborator") || !npcCode.Contains("collaborator.BeginCollaboration") ||
+                !npcCode.Contains("collaborationCooldown") || !npcCode.Contains("Спасибо за заказ!") ||
+                !workspaceCode.Contains("receiver.LinkCollaborator") || !workspaceCode.Contains("assistant.LinkCollaborator"))
+                errors.Add("Не настроены парные передачи предметов между NPC или реакция посетителя на получение заказа.");
             if (!npcCode.Contains("BuildWorkActivities") || !npcCode.Contains("activityLabel") || !npcCode.Contains("leftWork = 28f") || !npcCode.Contains("rightWork = -35f"))
                 errors.Add("NPC не имеют ролевых рабочих циклов и подписей текущей активности.");
             if (!npcCode.Contains("NotifyShiftProgress") || !npcCode.Contains("stopTimer") ||
