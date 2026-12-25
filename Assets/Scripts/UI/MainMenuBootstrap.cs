@@ -12,8 +12,10 @@ namespace FirstDay.UI
     public sealed class MainMenuBootstrap : MonoBehaviour
     {
         private const string ClinicSceneName = "ClinicPrototype";
+        private const string TrainingSceneName = "ProfessionTraining";
         private Font font;
         private Button startButton;
+        private Button trainingButton;
         private Text statusText;
         private Text progressText;
         private Image progressFill;
@@ -76,8 +78,12 @@ namespace FirstDay.UI
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(650, 105), new Vector2(0, -155));
             startButton.onClick.AddListener(LoadClinic);
 
+            trainingButton = MakeButton(safe.transform, "Другие профессии", "ДРУГИЕ ПРОФЕССИИ · 4 СМЕНЫ",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(650, 86), new Vector2(0, -285));
+            trainingButton.onClick.AddListener(LoadTraining);
+
             var note = MakeText(safe.transform, "Подсказка", "Сейчас доступна первая учебная смена — клиника.",
-                20, new Vector2(.5f, .18f), new Vector2(.5f, .18f), new Vector2(1050, 55), Vector2.zero,
+                20, new Vector2(.5f, .10f), new Vector2(.5f, .10f), new Vector2(1050, 55), Vector2.zero,
                 new Color(.63f, .74f, .81f), TextAnchor.MiddleCenter);
 
             loadingOverlay = MakePanel(safe.transform, "Экран загрузки", Vector2.zero, Vector2.one,
@@ -116,29 +122,41 @@ namespace FirstDay.UI
 
         private void LoadClinic()
         {
+            LoadScene(ClinicSceneName);
+        }
+
+        private void LoadTraining()
+        {
+            LoadScene(TrainingSceneName);
+        }
+
+        private void LoadScene(string sceneName)
+        {
             if (isLoading) return;
-            if (!Application.CanStreamedLevelBeLoaded(ClinicSceneName))
+            if (!Application.CanStreamedLevelBeLoaded(sceneName))
             {
                 if (progressText != null)
-                    progressText.text = "Сцена клиники не добавлена в Build Settings. Создай сцены через меню «Первая смена» в Unity Editor.";
+                    progressText.text = "Сцена " + sceneName + " не добавлена в Build Settings. Создай сцены через меню «Первая смена» в Unity Editor.";
                 loadingOverlay.SetActive(true);
                 return;
             }
-            StartCoroutine(LoadSceneRoutine());
+            StartCoroutine(LoadSceneRoutine(sceneName));
         }
 
-        private IEnumerator LoadSceneRoutine()
+        private IEnumerator LoadSceneRoutine(string sceneName)
         {
             isLoading = true;
             startButton.interactable = false;
+            if (trainingButton != null) trainingButton.interactable = false;
             loadingOverlay.SetActive(true);
             Time.timeScale = 1f;
 
-            AsyncOperation operation = SceneManager.LoadSceneAsync(ClinicSceneName, LoadSceneMode.Single);
+            AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             if (operation == null)
             {
                 progressText.text = "Не удалось начать загрузку сцены. Проверь Build Settings.";
                 startButton.interactable = true;
+                if (trainingButton != null) trainingButton.interactable = true;
                 isLoading = false;
                 yield break;
             }
