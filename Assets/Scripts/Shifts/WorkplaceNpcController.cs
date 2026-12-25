@@ -119,8 +119,8 @@ namespace FirstDay.Shifts
             customerPatience = Mathf.Max(20f, patienceSeconds);
             patienceExpired = false;
             activityLabel = customerQueuePosition == 0 ? "Ожидает заказ" : "Стоит в очереди";
-            if (nameText != null) nameText.text = baseLabel + "\\n" + activityLabel +
-                "\\nЗаказ: " + customerOrder;
+            if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel +
+                "\nЗаказ: " + customerOrder;
         }
 
         public string DisplayName => displayName;
