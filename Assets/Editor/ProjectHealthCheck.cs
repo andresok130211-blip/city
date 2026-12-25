@@ -49,8 +49,10 @@ namespace FirstDay.EditorTools
             {
                 ProfessionsPath, ScenariosPath, ManifestPath, CareerPath,
                 MenuScriptPath, ClinicScriptPath, TrainingScriptPath,
-                RunnerScriptPath, WorkspaceScriptPath, MenuScenePath,
-                ClinicScenePath, TrainingScenePath,
+                RunnerScriptPath, WorkspaceScriptPath,
+                "Assets/Scripts/Shifts/WorkplaceInteractionTarget.cs",
+                "Assets/Scripts/Shifts/WorkplaceInteractionTarget.cs.meta",
+                MenuScenePath, ClinicScenePath, TrainingScenePath,
                 "ProjectSettings/EditorBuildSettings.asset"
             };
 
@@ -64,6 +66,7 @@ namespace FirstDay.EditorTools
             CheckPackage(ManifestPath, "com.unity.inputsystem", "1.11.2", errors);
             CheckCareerProgression(errors);
             CheckTrainingTaskCoverage(errors);
+            CheckWorkplaceInteraction(errors);
 
             bool menuInBuild = IsSceneInBuild(MenuScenePath);
             bool clinicInBuild = IsSceneInBuild(ClinicScenePath);
@@ -182,6 +185,34 @@ namespace FirstDay.EditorTools
             {
                 errors.Add("Не удалось проверить игровые типы заданий: " + exception.Message);
             }
+        }
+
+        private static void CheckWorkplaceInteraction(List<string> errors)
+        {
+            if (!File.Exists(WorkspaceScriptPath) || !File.Exists(TrainingScriptPath)) return;
+
+            string workspaceCode = File.ReadAllText(WorkspaceScriptPath);
+            string trainingCode = File.ReadAllText(TrainingScriptPath);
+            string targetPath = "Assets/Scripts/Shifts/WorkplaceInteractionTarget.cs";
+            if (!File.Exists(targetPath))
+            {
+                errors.Add("Не найден компонент WorkplaceInteractionTarget.");
+                return;
+            }
+
+            string targetCode = File.ReadAllText(targetPath);
+            if (!workspaceCode.Contains("public bool TryInteract") ||
+                !workspaceCode.Contains("ViewportPointToRay") ||
+                !workspaceCode.Contains("AddComponent<WorkplaceInteractionTarget>"))
+                errors.Add("В ProfessionWorkspaceBuilder отсутствует рабочая система 3D-взаимодействия.");
+
+            if (!trainingCode.Contains("workspace.TryInteract(runner.CurrentTask.type)") ||
+                !trainingCode.Contains("optionRoot.gameObject.SetActive(false)") ||
+                !trainingCode.Contains("optionRoot.gameObject.SetActive(true)"))
+                errors.Add("Учебный интерфейс не требует осмотра объекта перед мини-задачей.");
+
+            if (!targetCode.Contains("public bool Matches"))
+                errors.Add("WorkplaceInteractionTarget не проверяет соответствие текущему заданию.");
         }
 
         private static void CheckCareerProgression(List<string> errors)
