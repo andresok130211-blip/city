@@ -40,6 +40,8 @@ namespace FirstDay.Shifts
             currentActionTarget = null;
             if (professionId != "training_hub")
                 CreateTaskStations(professionId);
+            if (professionId != "training_hub")
+                SpawnWorkplaceNpcs(professionId);
         }
 
         public void SetTaskTarget(string taskType)
@@ -747,6 +749,43 @@ namespace FirstDay.Shifts
                 materials[key] = material;
             }
             renderer.sharedMaterial = material;
+        }
+
+        private void SpawnWorkplaceNpcs(string professionId)
+        {
+            SpawnNpc("Коллега", "Разработчик", new Color(.18f, .48f, .68f),
+                new[] { new Vector3(3.65f, 0f, -1.5f), new Vector3(3.65f, 0f, 1.2f) }, .55f);
+            if (professionId == "programmer")
+                SpawnNpc("Миша", "Коллега по команде", new Color(.24f, .56f, .72f),
+                    new[] { new Vector3(3.8f, 0f, -1.2f), new Vector3(3.8f, 0f, 1.5f) }, .48f);
+            else if (professionId == "electrician")
+            {
+                SpawnNpc("Инструктор", "Учебный стенд", new Color(.76f, .55f, .22f),
+                    new[] { new Vector3(-3.7f, 0f, -1.3f) }, .4f);
+            }
+            else if (professionId == "logistician")
+            {
+                SpawnNpc("Сотрудник склада", "Приём отправлений", new Color(.22f, .48f, .58f),
+                    new[] { new Vector3(4.15f, 0f, -3.1f), new Vector3(4.15f, 0f, 2.8f) }, .82f);
+                SpawnNpc("Комплектовщик", "Складская зона", new Color(.65f, .43f, .25f),
+                    new[] { new Vector3(-4.15f, 0f, 2.8f), new Vector3(-4.15f, 0f, -2.8f) }, .72f);
+            }
+            else if (professionId == "barista")
+            {
+                SpawnNpc("Посетитель", "Ожидает заказ", new Color(.38f, .43f, .58f),
+                    new[] { new Vector3(0f, 0f, -2.2f) }, .35f);
+                SpawnNpc("Сотрудник", "Помощник бариста", new Color(.32f, .57f, .43f),
+                    new[] { new Vector3(3.8f, 0f, -1.3f), new Vector3(3.8f, 0f, 1.4f) }, .45f);
+            }
+        }
+
+        private void SpawnNpc(string objectName, string role, Color uniform,
+            Vector3[] route, float speed)
+        {
+            GameObject npc = new GameObject("NPC — " + objectName);
+            npc.transform.SetParent(workspaceRoot, false);
+            WorkplaceNpcController controller = npc.AddComponent<WorkplaceNpcController>();
+            controller.Configure(objectName, role, uniform, route, speed, workspaceCamera);
         }
 
         private void OnDestroy()
