@@ -78,6 +78,14 @@ namespace FirstDay.Shifts
             return nearestNpc != null;
         }
 
+        public void NotifyNpcShiftProgress(bool completed, string taskTitle)
+        {
+            if (workspaceRoot == null) return;
+            WorkplaceNpcController[] npcs = workspaceRoot.GetComponentsInChildren<WorkplaceNpcController>(true);
+            for (int i = 0; i < npcs.Length; i++)
+                if (npcs[i] != null) npcs[i].NotifyShiftProgress(completed, taskTitle);
+        }
+
         public Camera WorkspaceCamera => workspaceCamera;
         public string GetCurrentActionLabel()
         {
