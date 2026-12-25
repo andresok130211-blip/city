@@ -585,7 +585,9 @@ namespace FirstDay.Shifts
             if (finishedTask != null && finishedTask.type == "recipe_sequence" && workspace != null)
             {
                 workspace.PrepareCurrentDrink(finishedOrder);
-                feedbackText.text = "Напиток готовится в кофемашине. Дождись зелёного индикатора и забери чашку.";
+                feedbackText.text = runner.ActiveProfession != null && runner.ActiveProfession.id == "chef"
+                    ? "Учебное блюдо готовится. После появления подачи можно перейти к проверке тарелки."
+                    : "Напиток готовится в кофемашине. Дождись зелёного индикатора и забери чашку.";
             }
             else if (finishedTask != null && finishedTask.type == "order_delivery" &&
                 runner.ActiveProfession != null && runner.ActiveProfession.id == "chef")
