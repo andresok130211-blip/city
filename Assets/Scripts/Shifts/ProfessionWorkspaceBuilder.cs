@@ -61,6 +61,9 @@ namespace FirstDay.Shifts
                 case "photographer": BuildPhotographerWorkplace(); break;
                 case "accountant": BuildAccountantWorkplace(); break;
                 case "graphic_designer": BuildGraphicDesignerWorkplace(); break;
+                case "lab_technician": BuildLabTechnicianWorkplace(); break;
+                case "biologist": BuildBiologistWorkplace(); break;
+                case "video_editor": BuildVideoEditorWorkplace(); break;
                 default: BuildTrainingCenter(); break;
             }
 
@@ -381,6 +384,15 @@ namespace FirstDay.Shifts
                 case "graphic_designer":
                     taskTypes = new[] { "layout_design", "color_matching", "design_review" };
                     break;
+                case "lab_technician":
+                    taskTypes = new[] { "sample_label", "lab_sequence", "quality_control" };
+                    break;
+                case "biologist":
+                    taskTypes = new[] { "species_sort", "habitat_match", "field_log" };
+                    break;
+                case "video_editor":
+                    taskTypes = new[] { "clip_order", "audio_sync", "export_review" };
+                    break;
                 default:
                     return;
             }
@@ -476,6 +488,33 @@ namespace FirstDay.Shifts
                     for (int k = 0; k < designSwatches.Length; k++)
                         CreateStationPart(station.transform, "Образец палитры " + k,
                             new Vector3(-.4f + k * .38f, -.48f, -.2f), new Vector3(.28f, .2f, .04f), designSwatches[k]);
+                }
+                else if (professionId == "lab_technician")
+                {
+                    CreateStationPart(station.transform, "Экран лабораторного журнала",
+                        new Vector3(0f, .12f, -.18f), new Vector3(1.1f, .7f, .045f), new Color(.12f, .3f, .34f));
+                    for (int k = 0; k < 3; k++)
+                        CylinderPart(station.transform, "Запечатанная пробирка-макет " + k,
+                            new Vector3(-.42f + k * .42f, -.48f, -.28f), new Vector3(.12f, .3f, .12f),
+                            k == i ? new Color(.28f, .78f, .68f) : new Color(.52f, .68f, .72f));
+                }
+                else if (professionId == "biologist")
+                {
+                    CreateStationPart(station.transform, "Панель наблюдения природы",
+                        new Vector3(0f, .12f, -.18f), new Vector3(1.1f, .7f, .045f), new Color(.17f, .33f, .22f));
+                    for (int k = 0; k < 3; k++)
+                        SpherePart(station.transform, "Природный образец-макет " + k,
+                            new Vector3(-.42f + k * .42f, -.48f, -.24f), .2f,
+                            k == i ? new Color(.3f, .72f, .38f) : new Color(.65f, .58f, .32f));
+                }
+                else if (professionId == "video_editor")
+                {
+                    CreateStationPart(station.transform, "Монитор видеомонтажа",
+                        new Vector3(0f, .12f, -.18f), new Vector3(1.1f, .7f, .045f), new Color(.08f, .18f, .28f));
+                    for (int k = 0; k < 3; k++)
+                        CreateStationPart(station.transform, "Дорожка таймлайна " + k,
+                            new Vector3(-.32f, -.32f - k * .12f, -.22f), new Vector3(.72f, .055f, .025f),
+                            k == i ? new Color(.3f, .82f, .77f) : new Color(.48f, .51f, .66f));
                 }
                 else
                 {
@@ -597,6 +636,42 @@ namespace FirstDay.Shifts
                 SpawnNpc("Помощник кухни","Подготовка ингредиентов",new Color(.38f,.56f,.43f),
                     new[] { new Vector3(-2.7f,0f,-1.4f),new Vector3(-2.7f,0f,1.5f) },.34f);
             }
+            else if (professionId == "lab_technician")
+            {
+                CreateStationPart(station, "Подставка для учебных проб", new Vector3(0f, -.56f, -.28f),
+                    new Vector3(1.3f, .12f, .42f), new Color(.26f, .34f, .38f));
+                for (int k = 0; k < 4; k++)
+                {
+                    CylinderPart(station, "Запечатанная пробирка " + k,
+                        new Vector3(-.48f + k * .32f, -.32f, -.34f), new Vector3(.1f, .24f, .1f),
+                        k == index ? new Color(.3f, .82f, .68f) : new Color(.56f, .69f, .72f));
+                    CreateStationPart(station, "Этикетка образца " + k,
+                        new Vector3(-.48f + k * .32f, -.49f, -.4f), new Vector3(.13f, .055f, .025f),
+                        new Color(.9f, .91f, .84f));
+                }
+            }
+            else if (professionId == "biologist")
+            {
+                CreateStationPart(station, "Планшет полевого журнала", new Vector3(0f, -.52f, -.28f),
+                    new Vector3(1.15f, .1f, .55f), new Color(.18f, .28f, .22f));
+                for (int k = 0; k < 3; k++)
+                    SpherePart(station, "Образец листа-макет " + k,
+                        new Vector3(-.42f + k * .42f, -.28f, -.3f), .22f,
+                        k == index ? new Color(.32f, .72f, .38f) : new Color(.62f, .58f, .32f));
+                CreateStationPart(station, "Карточка участка наблюдения",
+                    new Vector3(0f, -.65f, -.2f), new Vector3(.95f, .08f, .32f), new Color(.79f, .82f, .69f));
+            }
+            else if (professionId == "video_editor")
+            {
+                CreateStationPart(station, "Пульт монтажа", new Vector3(0f, -.55f, -.28f),
+                    new Vector3(1.35f, .12f, .48f), new Color(.15f, .19f, .25f));
+                for (int k = 0; k < 5; k++)
+                    CreateStationPart(station, "Клавиша монтажа " + k,
+                        new Vector3(-.48f + k * .24f, -.45f, -.37f), new Vector3(.15f, .065f, .12f),
+                        k == index ? new Color(.25f, .82f, .75f) : new Color(.52f, .57f, .62f));
+                CreateStationPart(station, "Полоса временной шкалы",
+                    new Vector3(0f, -.22f, -.25f), new Vector3(1.1f, .18f, .04f), new Color(.3f, .45f, .65f));
+            }
             else if (professionId == "barista")
             {
                 CreateStationPart(station, "Корпус кофемашины",
@@ -669,6 +744,12 @@ namespace FirstDay.Shifts
                 return new[] { new Color(.34f, .42f, .45f), new Color(.29f, .38f, .35f), new Color(.38f, .34f, .28f) }[index];
             if (professionId == "graphic_designer")
                 return new[] { new Color(.43f, .32f, .56f), new Color(.28f, .43f, .58f), new Color(.46f, .36f, .5f) }[index];
+            if (professionId == "lab_technician")
+                return new[] { new Color(.24f, .46f, .5f), new Color(.2f, .4f, .48f), new Color(.28f, .5f, .52f) }[index];
+            if (professionId == "biologist")
+                return new[] { new Color(.27f, .48f, .31f), new Color(.38f, .53f, .32f), new Color(.26f, .43f, .29f) }[index];
+            if (professionId == "video_editor")
+                return new[] { new Color(.27f, .35f, .55f), new Color(.36f, .3f, .55f), new Color(.22f, .42f, .55f) }[index];
             return new[] { new Color(.39f, .28f, .22f), new Color(.29f, .34f, .36f), new Color(.45f, .33f, .24f) }[index];
         }
 
@@ -697,6 +778,15 @@ namespace FirstDay.Shifts
                 case "layout_design": return "ОТКРЫТЬ МАКЕТ";
                 case "color_matching": return "ПРОВЕРИТЬ ПАЛИТРУ";
                 case "design_review": return "ПРОВЕСТИ ПРОВЕРКУ";
+                case "sample_label": return "СВЕРИТЬ МАРКИРОВКУ";
+                case "lab_sequence": return "ПРОВЕРИТЬ ПОРЯДОК";
+                case "quality_control": return "ЗАПУСТИТЬ КОНТРОЛЬ";
+                case "species_sort": return "РАСПОЗНАТЬ ОБРАЗЕЦ";
+                case "habitat_match": return "СРАВНИТЬ СРЕДУ";
+                case "field_log": return "ЗАПОЛНИТЬ ЖУРНАЛ";
+                case "clip_order": return "СОБРАТЬ ПОСЛЕДОВАТЕЛЬНОСТЬ";
+                case "audio_sync": return "СВЕРИТЬ ЗВУК";
+                case "export_review": return "ПРОВЕРИТЬ ФИНАЛ";
                 default: return "ИСПОЛЬЗОВАТЬ";
             }
         }
@@ -726,6 +816,15 @@ namespace FirstDay.Shifts
                 case "layout_design": return "Макет открыт. Проверь иерархию заголовка и основного текста.";
                 case "color_matching": return "Палитра открыта. Проверь контраст и читаемость элементов.";
                 case "design_review": return "Предпросмотр готов. Проведи финальную проверку макета.";
+                case "sample_label": return "Учебные образцы готовы к маркировке. Сверь их условные коды с карточкой.";
+                case "lab_sequence": return "Учебный стенд открыт. Проверь логический порядок этапов и записи.";
+                case "quality_control": return "Контрольный лист загружен. Проверь полноту и согласованность учебных данных.";
+                case "species_sort": return "Набор природных макетов открыт. Сопоставь признаки с карточкой вида.";
+                case "habitat_match": return "Макет экосистемы готов. Сравни условия среды с описанием.";
+                case "field_log": return "Полевой журнал открыт. Запиши наблюдения без неподтверждённых выводов.";
+                case "clip_order": return "Видеоряд загружен. Расположи фрагменты в заданной последовательности.";
+                case "audio_sync": return "Звуковая дорожка открыта. Проверь совпадение звука с видеорядом.";
+                case "export_review": return "Предпросмотр готов. Проверь настройки и полноту финального проекта.";
                 default: return "Объект использован. Продолжай задание.";
             }
         }
@@ -755,6 +854,15 @@ namespace FirstDay.Shifts
                 case "layout_design": return "ЭКРАН МАКЕТА";
                 case "color_matching": return "ПАЛИТРА ЦВЕТОВ";
                 case "design_review": return "ПРЕДПРОСМОТР";
+                case "sample_label": return "СТОЙКА ОБРАЗЦОВ";
+                case "lab_sequence": return "УЧЕБНЫЙ СТЕНД";
+                case "quality_control": return "КОНТРОЛЬНЫЙ ЛИСТ";
+                case "species_sort": return "КОЛЛЕКЦИЯ ОБРАЗЦОВ";
+                case "habitat_match": return "МАКЕТ ЭКОСИСТЕМЫ";
+                case "field_log": return "ПОЛЕВОЙ ЖУРНАЛ";
+                case "clip_order": return "ВИДЕОМОНТАЖНАЯ ШКАЛА";
+                case "audio_sync": return "ЗВУКОВАЯ ДОРОЖКА";
+                case "export_review": return "ЭКРАН ПРЕДПРОСМОТРА";
                 default: return "ОБЪЕКТ ЗАДАНИЯ";
             }
         }
@@ -913,6 +1021,67 @@ namespace FirstDay.Shifts
             for(int i=0;i<4;i++) Sphere("Ингредиент-муляж "+i,new Vector3(3.15f+(i%2)*.55f,.8f+(i/2)*.65f,1.98f),.18f,new Color(.75f,.48f,.32f));
             Label("РЕЦЕПТ • ПОРЯДОК • ПОДАЧА",new Vector3(0,2.8f,2.9f),18,new Color(1f,.82f,.56f));
             Label("ВСЁ ОБОРУДОВАНИЕ — ИГРОВЫЕ МАКЕТЫ",new Vector3(0,2.45f,2.9f),14,new Color(.8f,.84f,.82f));
+        }
+
+        private void BuildLabTechnicianWorkplace()
+        {
+            Label("УЧЕБНАЯ ЛАБОРАТОРИЯ", new Vector3(0, 3.15f, 5.95f), 36, Color.white);
+            Workbench(new Vector3(-.7f, 0f, .65f), new Color(.48f, .55f, .58f));
+            Monitor(new Vector3(-.7f, 1.65f, 1.15f), new Color(.12f, .3f, .34f));
+            Cube("Корпус учебного микроскопа", new Vector3(2.8f, 1.15f, 1.1f), new Vector3(.72f, .16f, .62f), new Color(.19f, .24f, .28f));
+            Cylinder("Стойка учебного микроскопа", new Vector3(2.8f, 1.68f, 1.12f), new Vector3(.12f, .58f, .12f), new Color(.58f, .64f, .68f));
+            Cylinder("Окуляр учебного микроскопа", new Vector3(2.8f, 2.12f, 1.12f), new Vector3(.22f, .12f, .22f), new Color(.12f, .18f, .22f));
+            Cube("Стойка закрытых учебных образцов", new Vector3(-4.35f, 1.2f, 2.55f), new Vector3(1.15f, 2.35f, .72f), new Color(.38f, .47f, .53f));
+            for (int i = 0; i < 5; i++)
+            {
+                Color sampleColor = i % 2 == 0 ? new Color(.32f, .72f, .68f) : new Color(.72f, .6f, .38f);
+                Cylinder("Запечатанный учебный образец " + i,
+                    new Vector3(-4.68f + (i % 2) * .62f, .7f + (i / 2) * .62f, 2.12f),
+                    new Vector3(.13f, .24f, .13f), sampleColor);
+            }
+            Cube("Панель учебной маркировки", new Vector3(0f, 2.65f, 3.8f), new Vector3(3.6f, .55f, .12f), new Color(.16f, .28f, .32f));
+            Label("ОБРАЗЦЫ-ИГРОВЫЕ МАКЕТЫ • БЕЗ РЕАЛЬНЫХ АНАЛИЗОВ", new Vector3(0, 2.4f, 3.65f), 13, new Color(.68f, .88f, .84f));
+        }
+
+        private void BuildBiologistWorkplace()
+        {
+            Label("ЭКОЛОГИЧЕСКАЯ СТАНЦИЯ", new Vector3(0, 3.15f, 5.95f), 36, Color.white);
+            Workbench(new Vector3(-1.1f, 0f, .7f), new Color(.36f, .43f, .34f));
+            Cube("Лоток полевых образцов", new Vector3(-1.1f, 1.05f, .55f), new Vector3(1.8f, .12f, 1.05f), new Color(.28f, .34f, .29f));
+            for (int i = 0; i < 4; i++)
+                Sphere("Учебный природный образец " + i,
+                    new Vector3(-1.72f + (i % 2) * .8f, 1.24f, .25f + (i / 2) * .5f),
+                    .18f, i % 2 == 0 ? new Color(.28f, .62f, .38f) : new Color(.64f, .55f, .3f));
+            Cube("Макет участка экосистемы", new Vector3(3.2f, .34f, 1.75f), new Vector3(3.15f, .42f, 2.35f), new Color(.38f, .48f, .32f));
+            Cylinder("Ствол декоративного дерева", new Vector3(3.2f, 1.15f, 1.55f), new Vector3(.18f, .85f, .18f), new Color(.39f, .28f, .19f));
+            Sphere("Крона декоративного дерева", new Vector3(3.2f, 2.05f, 1.55f), .85f, new Color(.22f, .52f, .3f));
+            for (int i = 0; i < 3; i++)
+                Sphere("Куст учебного макета " + i, new Vector3(2.2f + i * .85f, .77f, 2.45f), .34f, new Color(.29f, .58f, .34f));
+            Monitor(new Vector3(-4.2f, 1.55f, 2.4f), new Color(.16f, .36f, .28f));
+            Label("НАБЛЮДЕНИЯ • СРЕДА • ПОЛЕВОЙ ЖУРНАЛ", new Vector3(0, 2.8f, 2.9f), 18, new Color(.72f, .86f, .66f));
+        }
+
+        private void BuildVideoEditorWorkplace()
+        {
+            Label("СТУДИЯ ВИДЕОМОНТАЖА", new Vector3(0, 3.15f, 5.95f), 38, Color.white);
+            BuildDesk(new Vector3(0f, 0f, .8f), new Color(.23f, .29f, .38f));
+            Monitor(new Vector3(-1.35f, 1.52f, 1.1f), new Color(.12f, .27f, .4f));
+            Monitor(new Vector3(1.35f, 1.52f, 1.1f), new Color(.17f, .35f, .46f));
+            Cube("Панель видеомонтажного контроллера", new Vector3(0f, 1.05f, -.65f), new Vector3(2.0f, .12f, .8f), new Color(.13f, .17f, .22f));
+            for (int i = 0; i < 8; i++)
+                Cube("Кнопка видеоконтроллера " + i,
+                    new Vector3(-.78f + i * .22f, 1.14f, -.78f), new Vector3(.13f, .06f, .14f),
+                    i % 3 == 0 ? new Color(.25f, .72f, .65f) : new Color(.48f, .54f, .62f));
+            Cube("Экран звуковой панели", new Vector3(0f, 2.35f, 3.95f), new Vector3(4.7f, 1.45f, .14f), new Color(.08f, .13f, .18f));
+            Color[] trackColors = { new Color(.25f, .65f, .74f), new Color(.64f, .45f, .75f), new Color(.75f, .61f, .31f) };
+            for (int row = 0; row < 3; row++)
+                for (int clip = 0; clip < 4; clip++)
+                    Cube("Клип временной шкалы " + row + "-" + clip,
+                        new Vector3(-1.75f + clip * 1.05f, 2.75f - row * .42f, 3.84f),
+                        new Vector3(.82f, .18f, .045f), trackColors[row]);
+            Cube("Левый студийный монитор", new Vector3(-4.3f, 1.45f, 2.35f), new Vector3(.8f, 1.45f, .65f), new Color(.15f, .19f, .24f));
+            Cube("Правый студийный монитор", new Vector3(4.3f, 1.45f, 2.35f), new Vector3(.8f, 1.45f, .65f), new Color(.15f, .19f, .24f));
+            Label("ВИДЕОРЯД • ЗВУК • ФИНАЛЬНАЯ ПРОВЕРКА", new Vector3(0, 2.8f, 2.9f), 18, new Color(.65f, .82f, 1f));
         }
 
         private void BuildPhotographerWorkplace()
@@ -1239,6 +1408,21 @@ namespace FirstDay.Shifts
             {
                 SpawnNpc("Заказчик", "Заказчик макета", new Color(.53f, .4f, .64f),
                     new[] { new Vector3(4.4f, 0f, -2f), new Vector3(4.4f, 0f, 1.5f) }, .38f);
+            }
+            else if (professionId == "lab_technician")
+            {
+                SpawnNpc("Наставник лаборатории", "Наставник учебной лаборатории", new Color(.3f, .62f, .66f),
+                    new[] { new Vector3(4.5f, 0f, -1.5f), new Vector3(4.5f, 0f, 1.6f) }, .34f);
+            }
+            else if (professionId == "biologist")
+            {
+                SpawnNpc("Научный сотрудник", "Сотрудник станции наблюдений", new Color(.34f, .62f, .38f),
+                    new[] { new Vector3(4.3f, 0f, -1.6f), new Vector3(4.3f, 0f, 1.6f) }, .36f);
+            }
+            else if (professionId == "video_editor")
+            {
+                SpawnNpc("Монтажёр", "Коллега монтажной студии", new Color(.42f, .48f, .72f),
+                    new[] { new Vector3(4.5f, 0f, -1.6f), new Vector3(4.5f, 0f, 1.6f) }, .38f);
             }
             else if (professionId == "barista")
             {
