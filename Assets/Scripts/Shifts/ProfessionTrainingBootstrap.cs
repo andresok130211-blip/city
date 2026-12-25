@@ -154,9 +154,12 @@ namespace FirstDay.Shifts
         private void CreateProfessionButton(Transform parent, string title, string subtitle,
             string professionId, Vector2 anchor)
         {
+            ProfessionCareerProgress progress = CareerProgression.GetProfessionProgress(professionId);
+            string careerLine = progress == null ? "" :
+                "\nУРОВЕНЬ " + progress.level + " · СМЕН: " + progress.completedShifts;
             Button button = MakeButton(parent, "Профессия " + title,
-                title.ToUpperInvariant() + "\n" + subtitle,
-                anchor, anchor, new Vector2(720, 155), Vector2.zero);
+                title.ToUpperInvariant() + "\n" + subtitle + careerLine,
+                anchor, anchor, new Vector2(720, 175), Vector2.zero);
             button.onClick.AddListener(() => StartProfession(professionId));
         }
 
@@ -393,7 +396,11 @@ namespace FirstDay.Shifts
             taskPanel.SetActive(false);
             resultPanel.SetActive(true);
             CareerSaveData save = CareerProgression.Data;
+            ProfessionCareerProgress professionProgress =
+                CareerProgression.GetProfessionProgress(runner.ActiveProfession.id);
             resultSummary.text = "Профессия: " + runner.ActiveProfession.name + "\n" +
+                "Уровень: " + (professionProgress == null ? 1 : professionProgress.level) +
+                " · Смен по профессии: " + (professionProgress == null ? 0 : professionProgress.completedShifts) + "\n" +
                 "Выполнено заданий: " + runner.CompletedTasks + " из " + runner.TotalTasks + "\n" +
                 "Награда за смену: +" + runner.RewardCoins + " монет и +" + runner.RewardExperience + " опыта\n\n" +
                 "Всего монет: " + save.coins + "    Опыт: " + save.experience + "\n" +
