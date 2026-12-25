@@ -147,8 +147,8 @@ namespace FirstDay.EditorTools
             {
                 ScenarioDatabase database = JsonUtility.FromJson<ScenarioDatabase>(File.ReadAllText(ScenariosPath));
                 int count = database == null || database.professions == null ? 0 : database.professions.Length;
-                if (count != 9)
-                    errors.Add("В учебных сценариях ожидается 9 профессий; найдено: " + count + ".");
+                if (count != 12)
+                    errors.Add("В учебных сценариях ожидается 12 профессий; найдено: " + count + ".");
 
                 if (database == null || database.professions == null) return;
                 for (int i = 0; i < database.professions.Length; i++)
@@ -205,9 +205,9 @@ namespace FirstDay.EditorTools
             string scenario = File.ReadAllText(ScenariosPath);
             string workspace = File.ReadAllText(WorkspaceScriptPath);
             string selection = File.ReadAllText(TrainingScriptPath);
-            string[] ids = { "nurse", "architect", "pharmacist", "chef" };
-            string[] builders = { "BuildNurseWorkplace", "BuildArchitectWorkplace", "BuildPharmacistWorkplace", "BuildChefWorkplace" };
-            string[] names = { "Медсестра", "Архитектор", "Фармацевт", "Повар" };
+            string[] ids = { "nurse", "architect", "pharmacist", "chef", "photographer", "accountant", "graphic_designer" };
+            string[] builders = { "BuildNurseWorkplace", "BuildArchitectWorkplace", "BuildPharmacistWorkplace", "BuildChefWorkplace", "BuildPhotographerWorkplace", "BuildAccountantWorkplace", "BuildGraphicDesignerWorkplace" };
+            string[] names = { "Медсестра", "Архитектор", "Фармацевт", "Повар", "Фотограф", "Бухгалтер", "Графический дизайнер" };
             for (int i = 0; i < ids.Length; i++)
             {
                 if (!scenario.Contains("\"id\": \"" + ids[i] + "\""))
@@ -259,7 +259,10 @@ namespace FirstDay.EditorTools
                 "logic_debug", "flowchart_build", "test_checklist",
                 "read_diagram", "safe_circuit_assembly", "diagnostics",
                 "parcel_sort", "route_planning", "load_cart",
-                "customer_dialogue", "recipe_sequence", "order_delivery"
+                "customer_dialogue", "recipe_sequence", "order_delivery",
+                "camera_setup", "composition", "shot_selection",
+                "record_check", "number_compare", "report",
+                "layout_design", "color_matching", "design_review"
             };
             for (int i = 0; i < stationTaskTypes.Length; i++)
                 if (!workspaceCode.Contains("\"" + stationTaskTypes[i] + "\""))
