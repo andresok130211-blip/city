@@ -13,40 +13,74 @@ namespace FirstDay.EditorTools
         private const string ProfessionsPath = "Assets/Data/professions.json";
         private const string ScenariosPath = "Assets/Data/mvp_shift_scenarios.json";
         private const string ManifestPath = "Packages/manifest.json";
+        private const string CareerPath = "Assets/Scripts/Career/CareerProgression.cs";
+        private const string MenuScriptPath = "Assets/Scripts/UI/MainMenuBootstrap.cs";
+        private const string ClinicScriptPath = "Assets/Scripts/Clinic/ClinicPrototypeBootstrap.cs";
+        private const string TrainingScriptPath = "Assets/Scripts/Shifts/ProfessionTrainingBootstrap.cs";
+        private const string RunnerScriptPath = "Assets/Scripts/Shifts/ProfessionShiftRunner.cs";
+        private const string WorkspaceScriptPath = "Assets/Scripts/Shifts/ProfessionWorkspaceBuilder.cs";
         private const string MenuScenePath = "Assets/Scenes/MainMenu.unity";
         private const string ClinicScenePath = "Assets/Scenes/ClinicPrototype.unity";
+        private const string TrainingScenePath = "Assets/Scenes/ProfessionTraining.unity";
 
         [Serializable] private sealed class JsonHeader { public int schemaVersion; }
+        [Serializable] private sealed class ScenarioDatabase
+        {
+            public int schemaVersion;
+            public ScenarioProfession[] professions;
+        }
+        [Serializable] private sealed class ScenarioProfession
+        {
+            public string id;
+            public ScenarioTask[] tasks;
+        }
+        [Serializable] private sealed class ScenarioTask
+        {
+            public string type;
+        }
 
         [MenuItem("Первая смена/Проверить проект")]
         public static void Run()
         {
             var errors = new List<string>();
             var warnings = new List<string>();
-            CheckFile(ProfessionsPath, errors);
-            CheckFile(ScenariosPath, errors);
-            CheckFile(ManifestPath, errors);
-            CheckFile("Assets/Scripts/UI/MainMenuBootstrap.cs", errors);
-            CheckFile("Assets/Scripts/Clinic/ClinicPrototypeBootstrap.cs", errors);
+
+            string[] requiredFiles =
+            {
+                ProfessionsPath, ScenariosPath, ManifestPath, CareerPath,
+                MenuScriptPath, ClinicScriptPath, TrainingScriptPath,
+                RunnerScriptPath, WorkspaceScriptPath, MenuScenePath,
+                ClinicScenePath, TrainingScenePath,
+                "ProjectSettings/EditorBuildSettings.asset"
+            };
+
+            for (int i = 0; i < requiredFiles.Length; i++)
+                CheckFile(requiredFiles[i], errors);
 
             CheckJsonHeader(ProfessionsPath, errors);
             CheckJsonHeader(ScenariosPath, errors);
             CheckCatalogCounts(errors);
             CheckPackage(ManifestPath, "com.unity.render-pipelines.universal", "17.0.4", errors);
             CheckPackage(ManifestPath, "com.unity.inputsystem", "1.11.2", errors);
-
-            bool menuExists = File.Exists(MenuScenePath);
-            bool clinicExists = File.Exists(ClinicScenePath);
-            if (!menuExists || !clinicExists)
-                warnings.Add("Сцены ещё не созданы. Выбери «Первая смена → Создать сцены проекта».");
+            CheckCareerProgression(errors);
+            CheckTrainingTaskCoverage(errors);
 
             bool menuInBuild = IsSceneInBuild(MenuScenePath);
             bool clinicInBuild = IsSceneInBuild(ClinicScenePath);
-            if (menuExists && !menuInBuild) warnings.Add("MainMenu.unity отсутствует в Build Settings.");
-            if (clinicExists && !clinicInBuild) warnings.Add("ClinicPrototype.unity отсутствует в Build Settings.");
-            if (menuInBuild && clinicInBuild && EditorBuildSettings.scenes.Length > 0 &&
-                EditorBuildSettings.scenes[0].path != MenuScenePath)
-                warnings.Add("MainMenu.unity должна стоять первой сценой в Build Settings.");
+            bool trainingInBuild = IsSceneInBuild(TrainingScenePath);
+
+            if (!menuInBuild) warnings.Add("MainMenu.unity отсутствует в Build Settings.");
+            if (!clinicInBuild) warnings.Add("ClinicPrototype.unity отсутствует в Build Settings.");
+            if (!trainingInBuild) warnings.Add("ProfessionTraining.unity отсутствует в Build Settings.");
+
+            var scenes = EditorBuildSettings.scenes;
+            if (scenes.Length == 0 || scenes[0].path != MenuScenePath || !scenes[0].enabled)
+                warnings.Add("MainMenu.unity должна стоять первой включённой сценой в Build Settings.");
+
+            CheckSceneScriptReference(MenuScenePath, MenuScriptPath, errors);
+            CheckSceneScriptReference(ClinicScenePath, ClinicScriptPath, errors);
+            CheckSceneScriptReference(TrainingScenePath, TrainingScriptPath, errors);
+            CheckTrainingScenarioReference(errors);
 
             if (errors.Count == 0)
                 Debug.Log("Проверка проекта: критических ошибок структуры не найдено.");
@@ -55,8 +89,9 @@ namespace FirstDay.EditorTools
 
             for (int i = 0; i < errors.Count; i++) Debug.LogError(errors[i]);
             for (int i = 0; i < warnings.Count; i++) Debug.LogWarning(warnings[i]);
+
             Debug.Log("Итог проверки: ошибок " + errors.Count + ", предупреждений " + warnings.Count +
-                ". Это статическая проверка файлов, не компиляция Unity и не тест Android.");
+                ". Это статическая проверка файлов и ссылок, не компиляция Unity, не Play Mode и не тест Android.");
         }
 
         private static void CheckFile(string path, List<string> errors)
@@ -69,7 +104,7 @@ namespace FirstDay.EditorTools
             if (!File.Exists(path)) return;
             try
             {
-                var header = JsonUtility.FromJson<JsonHeader>(File.ReadAllText(path));
+                JsonHeader header = JsonUtility.FromJson<JsonHeader>(File.ReadAllText(path));
                 if (header == null || header.schemaVersion != 1)
                     errors.Add("Некорректная версия JSON-схемы в " + path + " (ожидается schemaVersion=1).");
             }
@@ -88,13 +123,104 @@ namespace FirstDay.EditorTools
                 if (professionEntries != 50)
                     errors.Add("В каталоге ожидается 50 профессий; найдено записей: " + professionEntries + ".");
             }
-            if (File.Exists(ScenariosPath))
+
+            if (!File.Exists(ScenariosPath)) return;
+
+            try
             {
-                string json = File.ReadAllText(ScenariosPath);
-                int scenarioEntries = Regex.Matches(json, @"""id""\s*:").Count;
-                if (scenarioEntries != 5)
-                    errors.Add("В MVP-сценариях ожидается ровно 5 профессий; найдено: " + scenarioEntries + ".");
+                ScenarioDatabase database = JsonUtility.FromJson<ScenarioDatabase>(File.ReadAllText(ScenariosPath));
+                int count = database == null || database.professions == null ? 0 : database.professions.Length;
+                if (count != 5)
+                    errors.Add("В MVP-сценариях ожидается ровно 5 профессий; найдено: " + count + ".");
+
+                if (database == null || database.professions == null) return;
+                for (int i = 0; i < database.professions.Length; i++)
+                {
+                    ScenarioProfession profession = database.professions[i];
+                    if (profession == null || profession.tasks == null || profession.tasks.Length != 3)
+                        errors.Add("Профессия " + (profession == null ? "(null)" : profession.id) +
+                            " должна содержать ровно 3 задачи.");
+                }
             }
+            catch (Exception exception)
+            {
+                errors.Add("Не удалось проверить состав MVP-сценариев: " + exception.Message);
+            }
+        }
+
+        private static void CheckTrainingTaskCoverage(List<string> errors)
+        {
+            if (!File.Exists(ScenariosPath) || !File.Exists(TrainingScriptPath)) return;
+
+            try
+            {
+                ScenarioDatabase database = JsonUtility.FromJson<ScenarioDatabase>(File.ReadAllText(ScenariosPath));
+                string trainingCode = File.ReadAllText(TrainingScriptPath);
+                if (database == null || database.professions == null) return;
+
+                for (int i = 0; i < database.professions.Length; i++)
+                {
+                    ScenarioProfession profession = database.professions[i];
+                    if (profession == null || profession.id == "doctor" || profession.tasks == null) continue;
+
+                    for (int taskIndex = 0; taskIndex < profession.tasks.Length; taskIndex++)
+                    {
+                        ScenarioTask task = profession.tasks[taskIndex];
+                        if (task == null || string.IsNullOrEmpty(task.type)) continue;
+
+                        string caseToken = "case \"" + task.type + "\"";
+                        if (!trainingCode.Contains(caseToken))
+                            errors.Add("Для задания '" + task.type + "' профессии '" + profession.id +
+                                "' не найдена мини-игра в ProfessionTrainingBootstrap.BuildPuzzle.");
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                errors.Add("Не удалось проверить игровые типы заданий: " + exception.Message);
+            }
+        }
+
+        private static void CheckCareerProgression(List<string> errors)
+        {
+            if (!File.Exists(CareerPath)) return;
+            string source = File.ReadAllText(CareerPath);
+            if (!source.Contains("CurrentSchemaVersion = 2"))
+                errors.Add("CareerProgression должен использовать схему сохранения версии 2.");
+            if (!source.Contains("CompleteProfessionShift"))
+                errors.Add("В CareerProgression отсутствует учёт смен по отдельным профессиям.");
+            if (!source.Contains("ExperiencePerProfessionLevel = 100"))
+                errors.Add("Не найдено правило начисления уровней профессии по опыту.");
+        }
+
+        private static void CheckSceneScriptReference(string scenePath, string scriptPath, List<string> errors)
+        {
+            if (!File.Exists(scenePath) || !File.Exists(scriptPath)) return;
+            string scriptGuid = AssetDatabase.AssetPathToGUID(scriptPath);
+            if (string.IsNullOrEmpty(scriptGuid))
+            {
+                errors.Add("Unity не смог определить GUID скрипта: " + scriptPath);
+                return;
+            }
+
+            string sceneText = File.ReadAllText(scenePath);
+            if (!sceneText.Contains("guid: " + scriptGuid))
+                errors.Add("Сцена " + scenePath + " не ссылается на ожидаемый скрипт " + scriptPath + ".");
+        }
+
+        private static void CheckTrainingScenarioReference(List<string> errors)
+        {
+            if (!File.Exists(TrainingScenePath) || !File.Exists(ScenariosPath)) return;
+            string scenarioGuid = AssetDatabase.AssetPathToGUID(ScenariosPath);
+            if (string.IsNullOrEmpty(scenarioGuid))
+            {
+                errors.Add("Unity не смог определить GUID TextAsset сценариев.");
+                return;
+            }
+
+            string sceneText = File.ReadAllText(TrainingScenePath);
+            if (!sceneText.Contains("scenarioDatabase: {fileID: 4900000, guid: " + scenarioGuid))
+                errors.Add("ProfessionTraining.unity не содержит ссылку на Assets/Data/mvp_shift_scenarios.json.");
         }
 
         private static void CheckPackage(string path, string packageName, string version, List<string> errors)
@@ -107,7 +233,7 @@ namespace FirstDay.EditorTools
 
         private static bool IsSceneInBuild(string path)
         {
-            var scenes = EditorBuildSettings.scenes;
+            EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
             for (int i = 0; i < scenes.Length; i++)
                 if (scenes[i].enabled && scenes[i].path == path) return true;
             return false;
