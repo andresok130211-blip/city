@@ -14,6 +14,7 @@ namespace FirstDay.Shifts
 
         private Font font;
         private ProfessionShiftRunner runner;
+        private ProfessionWorkspaceBuilder workspace;
         private GameObject selectionPanel, taskPanel, resultPanel;
         private Text selectionSummary, taskName, taskDescription, taskProgress;
         private Text puzzlePrompt, feedbackText, resultSummary;
@@ -43,6 +44,8 @@ namespace FirstDay.Shifts
             font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             runner = gameObject.AddComponent<ProfessionShiftRunner>();
             runner.TaskChanged += OnTaskChanged;
+            workspace = gameObject.AddComponent<ProfessionWorkspaceBuilder>();
+            workspace.Build("training_hub");
             BuildInterface();
             ShowSelection();
         }
@@ -77,7 +80,7 @@ namespace FirstDay.Shifts
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
             MakePanel(safe.transform, "Фон", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
-                new Color(.035f, .07f, .11f, 1f));
+                new Color(.035f, .07f, .11f, .30f));
             MakeText(safe.transform, "Название", "УЧЕБНЫЙ ЦЕНТР ПРОФЕССИЙ", 42,
                 new Vector2(.5f, .94f), new Vector2(.5f, .94f), new Vector2(1250, 75), Vector2.zero,
                 Color.white, TextAnchor.MiddleCenter);
@@ -106,7 +109,7 @@ namespace FirstDay.Shifts
                 "Общение, рецепты и проверка заказа", "barista", new Vector2(.72f, .33f));
 
             taskPanel = MakePanel(safe.transform, "Экран задания", Vector2.zero, Vector2.one,
-                Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, 1f)).gameObject;
+                Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, .58f)).gameObject;
             taskName = MakeText(taskPanel.transform, "Название задания", "", 35,
                 new Vector2(.5f, .84f), new Vector2(.5f, .84f), new Vector2(1400, 70), Vector2.zero,
                 Color.white, TextAnchor.MiddleCenter);
@@ -167,6 +170,7 @@ namespace FirstDay.Shifts
             }
 
             selectionPanel.SetActive(false);
+            if (workspace != null) workspace.Build(professionId);
             taskPanel.SetActive(true);
             resultPanel.SetActive(false);
             feedbackText.text = "";
@@ -408,6 +412,7 @@ namespace FirstDay.Shifts
 
         private void ShowSelection()
         {
+            if (workspace != null) workspace.Build("training_hub");
             taskPanel.SetActive(false);
             resultPanel.SetActive(false);
             selectionPanel.SetActive(true);
