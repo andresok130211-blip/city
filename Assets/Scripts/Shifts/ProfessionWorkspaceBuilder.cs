@@ -229,7 +229,7 @@ namespace FirstDay.Shifts
             GameObject go = new GameObject("Надпись — " + value);
             go.transform.SetParent(workspaceRoot, false);
             go.transform.localPosition = position;
-            go.transform.localRotation = Quaternion.Euler(0, 0, 0);
+            go.transform.localRotation = Quaternion.Euler(0, 180f, 0f);
             TextMesh mesh = go.AddComponent<TextMesh>();
             mesh.text = value;
             mesh.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
