@@ -322,11 +322,18 @@ namespace FirstDay.EditorTools
             if (!npcCode.Contains("BuildCharacter") || !npcCode.Contains("Quaternion.Slerp") ||
                 !npcCode.Contains("Vector3.MoveTowards") || !npcCode.Contains("TextMesh"))
                 errors.Add("NPC не содержит модель персонажа, движение по маршруту или подпись роли.");
+            string trainingCode = File.Exists(TrainingScriptPath)
+                ? File.ReadAllText(TrainingScriptPath) : string.Empty;
             if (!workspaceCode.Contains("SpawnWorkplaceNpcs") ||
                 !workspaceCode.Contains("Помощник бариста") ||
                 !workspaceCode.Contains("Комплектовщик") ||
                 !workspaceCode.Contains("Инструктор"))
                 errors.Add("NPC не подключены к рабочим местам четырёх профессий.");
+            if (!npcCode.Contains("BuildDialogue") || !npcCode.Contains("GetNextDialogue") ||
+                !workspaceCode.Contains("TryGetNearbyNpc") ||
+                !trainingCode.Contains("TalkToNearbyNpc") ||
+                !trainingCode.Contains("talkButton.onClick.AddListener"))
+                errors.Add("Не настроены диалоги NPC или кнопка разговора по близости.");
         }
 
         private static void CheckCareerProgression(List<string> errors)
