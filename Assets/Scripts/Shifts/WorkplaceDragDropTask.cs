@@ -123,7 +123,7 @@ namespace FirstDay.Shifts
 
             draggedIndex = index;
             draggedItem = items[index];
-            dragPlane = new Plane(Vector3.up, new Vector3(0f, startPositions[index].y, 0f));
+            dragPlane = new Plane(Vector3.up, startPositions[index]);
             UpdateDrag(screenPosition);
         }
 
