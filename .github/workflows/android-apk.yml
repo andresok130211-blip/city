@@ -40,9 +40,9 @@ jobs:
           profession_count = sum(len(category.get("professions", [])) for category in professions.get("categories", []))
           assert profession_count == 50, f"Expected 50 professions, got {profession_count}"
           entries = scenarios.get("professions", [])
-          assert len(entries) == 9, f"Expected 9 MVP scenarios, got {len(entries)}"
+          assert len(entries) == 12, f"Expected 12 MVP scenarios, got {len(entries)}"
           assert all(len(p.get("tasks", [])) == 3 for p in entries), "Each MVP scenario must contain 3 tasks"
-          print("Preflight OK: Unity version, scenes, 50 professions, 9 scenarios.")
+          print("Preflight OK: Unity version, scenes, 50 professions, 12 scenarios.")
           PY
 
       - name: Cache Unity Library
