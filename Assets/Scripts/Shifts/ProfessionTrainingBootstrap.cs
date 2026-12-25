@@ -63,6 +63,7 @@ namespace FirstDay.Shifts
             runner.MistakesChanged += OnMistakesChanged;
             workspace = gameObject.AddComponent<ProfessionWorkspaceBuilder>();
             workspace.DragDropMistake += RegisterCurrentMistake;
+            workspace.CarryPlacementCompleted += OnCarryPlacementCompleted;
             BuildInterface();
             ShowSelection();
         }
@@ -74,7 +75,11 @@ namespace FirstDay.Shifts
                 runner.TaskChanged -= OnTaskChanged;
                 runner.MistakesChanged -= OnMistakesChanged;
             }
-            if (workspace != null) workspace.DragDropMistake -= RegisterCurrentMistake;
+            if (workspace != null)
+            {
+                workspace.DragDropMistake -= RegisterCurrentMistake;
+                workspace.CarryPlacementCompleted -= OnCarryPlacementCompleted;
+            }
             Time.timeScale = 1f;
         }
 
@@ -535,6 +540,22 @@ namespace FirstDay.Shifts
             if (interactButton != null) interactButton.interactable = false;
 
             string taskType = runner.CurrentTask.type;
+            bool logisticsCarryTask = taskType == "load_cart" && runner.ActiveProfession != null &&
+                runner.ActiveProfession.id == "logistician";
+            if (logisticsCarryTask)
+            {
+                if (interactButton != null) interactButton.gameObject.SetActive(false);
+                if (useButton != null)
+                {
+                    useButton.gameObject.SetActive(true);
+                    useButton.interactable = true;
+                    Text label = useButton.GetComponentInChildren<Text>();
+                    if (label != null) label.text = "ВЗЯТЬ КОРОБКУ";
+                }
+                puzzlePrompt.text = "ПОГРУЗИ КОРОБКУ НА ПЛАТФОРМУ ТЕЛЕЖКИ";
+                feedbackText.text = "Подойди к большой коробке, наведи на неё камеру и нажми «ВЗЯТЬ КОРОБКУ». Затем наведи камеру на платформу тележки и положи груз.";
+                return;
+            }
             if (UsesDragDropTask(taskType))
             {
                 puzzlePrompt.text = "РАЗМЕСТИ ПРЕДМЕТЫ ПО ПОДПИСАННЫМ ЗОНАМ";
@@ -595,6 +616,17 @@ namespace FirstDay.Shifts
             }
         }
 
+        private void OnCarryPlacementCompleted()
+        {
+            if (runner == null || runner.CurrentTask == null || runner.ActiveProfession == null) return;
+            if (runner.ActiveProfession.id != "logistician" || runner.CurrentTask.type != "load_cart") return;
+
+            if (workspace != null)
+                workspace.NotifyNpcShiftProgress(true, "Груз погружен на тележку");
+            if (runner.CompleteCurrentTask())
+                feedbackText.text = "Отлично! Коробка закреплена на платформе. Сотрудник склада принял груз.";
+        }
+
         private void UseWorkplaceObject()
         {
             if (runner == null || runner.CurrentTask == null || workspace == null || activePlayer == null)
@@ -606,6 +638,13 @@ namespace FirstDay.Shifts
                 Text useLabel = useButton != null ? useButton.GetComponentInChildren<Text>() : null;
                 if (useLabel != null) useLabel.text = workspace.IsCarryingObject ? "ПОЛОЖИТЬ ПРЕДМЕТ" : "ИСПОЛЬЗОВАТЬ ОБЪЕКТ";
                 feedbackText.text = message;
+                return;
+            }
+
+            if (runner.CurrentTask.type == "load_cart" && runner.ActiveProfession != null &&
+                runner.ActiveProfession.id == "logistician")
+            {
+                feedbackText.text = "Сначала возьми большую коробку со склада. Поставить её нужно именно на платформу тележки.";
                 return;
             }
 
