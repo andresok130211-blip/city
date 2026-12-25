@@ -73,9 +73,9 @@ namespace FirstDay.Shifts
             if (dragDropTask != null) dragDropTask.Stop();
         }
 
-        public bool TryInteract(string taskType)
+        public bool TryInteract(string taskType, Transform player)
         {
-            if (workspaceCamera == null || interactionTarget == null ||
+            if (workspaceCamera == null || interactionTarget == null || player == null ||
                 !interactionTarget.Matches(taskType)) return false;
 
             Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
@@ -84,7 +84,10 @@ namespace FirstDay.Shifts
                 return false;
 
             WorkplaceInteractionTarget target = hit.collider.GetComponentInParent<WorkplaceInteractionTarget>();
-            return target != null && target == interactionTarget && target.Matches(taskType);
+            if (target == null || target != interactionTarget || !target.Matches(taskType))
+                return false;
+
+            return Vector3.Distance(player.position, target.transform.position) <= 3.5f;
         }
 
         private void CreateTaskStations(string professionId)
