@@ -114,9 +114,11 @@ namespace FirstDay.UI
         {
             var data = CareerProgression.Data;
             if (careerText == null) return;
+            ProfessionCareerProgress doctorProgress = CareerProgression.GetProfessionProgress("doctor");
             careerText.text = "ТВОЙ ПРОГРЕСС\n" +
                 "Монеты: " + data.coins + "     Опыт: " + data.experience +
-                "     Завершено смен: " + data.completedShifts + "\n\n" +
+                "     Завершено смен: " + data.completedShifts + "\n" +
+                "Врач — уровень " + doctorProgress.level + "\n\n" +
                 CareerProgression.BuildProfileSummary();
         }
 
