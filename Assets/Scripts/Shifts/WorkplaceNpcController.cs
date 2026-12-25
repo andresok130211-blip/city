@@ -28,6 +28,10 @@ namespace FirstDay.Shifts
         private float reactionTimer;
         private string baseLabel;
         private bool reacting;
+        private string[] workActivities;
+        private int workActivityIndex;
+        private float activityTimer;
+        private string activityLabel;
 
         public void Configure(string displayName, string role, Color uniformColor,
             Vector3[] localWaypoints, float moveSpeed, Camera cameraToFace)
@@ -36,6 +40,9 @@ namespace FirstDay.Shifts
             this.displayName = displayName;
             this.role = role;
             dialogueLines = BuildDialogue(role);
+            workActivities = BuildWorkActivities(role);
+            activityTimer = 4f;
+            activityLabel = workActivities != null && workActivities.Length > 0 ? workActivities[0] : "На рабочем месте";
             speed = Mathf.Clamp(moveSpeed, 0.25f, 1.2f);
             moving = localWaypoints != null && localWaypoints.Length > 1;
             baseScale = transform.localScale;
@@ -85,6 +92,23 @@ namespace FirstDay.Shifts
         public string DisplayName => displayName;
         public string Role => role;
 
+        private string[] BuildWorkActivities(string npcRole)
+        {
+            if (npcRole.Contains("Разработчик") || npcRole.Contains("команде"))
+                return new[] { "Печатает код", "Проверяет интерфейс", "Изучает задачу" };
+            if (npcRole.Contains("Учебный стенд"))
+                return new[] { "Объясняет задание", "Проверяет стенд", "Готовит следующий этап" };
+            if (npcRole.Contains("склада") || npcRole.Contains("Складская"))
+                return new[] { "Сканирует отправления", "Сверяет маркировку", "Готовит посылки" };
+            if (npcRole.Contains("Приём"))
+                return new[] { "Принимает отправления", "Проверяет накладные", "Распределяет посылки" };
+            if (npcRole.Contains("Ожидает"))
+                return new[] { "Выбирает напиток", "Ожидает заказ", "Осматривает меню" };
+            if (npcRole.Contains("бариста"))
+                return new[] { "Готовит заказ", "Проверяет чашки", "Убирает стойку" };
+            return new[] { "Выполняет рабочую задачу", "Проверяет результат" };
+        }
+
         private void BuildCharacter(string displayName, string role, Color uniformColor)
         {
             Part("Корпус", PrimitiveType.Capsule, new Vector3(0f, 1.05f, 0f),
@@ -115,7 +139,7 @@ namespace FirstDay.Shifts
             text.color = Color.white;
             label = textObject.transform;
             nameText = text;
-            baseLabel = text.text;
+            baseLabel = displayName + "\\n" + role;
             Transform[] parts = GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < parts.Length; i++)
             {
@@ -167,6 +191,14 @@ namespace FirstDay.Shifts
         {
             float delta = Time.deltaTime;
             idlePhase += delta;
+            activityTimer -= delta;
+            if (activityTimer <= 0f && workActivities != null && workActivities.Length > 0)
+            {
+                workActivityIndex = (workActivityIndex + 1) % workActivities.Length;
+                activityLabel = workActivities[workActivityIndex];
+                activityTimer = 5f + Mathf.Abs(Mathf.Sin(idlePhase * .41f)) * 2f;
+                if (!reacting && nameText != null) nameText.text = baseLabel + "\\n" + activityLabel;
+            }
             workPhase += delta;
 
             if (reacting)
@@ -208,8 +240,39 @@ namespace FirstDay.Shifts
 
             float gesture = reacting ? Mathf.Sin(reactionTimer * 8f) * .48f :
                 (walking ? Mathf.Sin(workPhase * 5f) * .22f : Mathf.Sin(workPhase * 2.2f) * .12f);
-            if (leftArm != null) leftArm.localRotation = Quaternion.Euler(0f, 0f, gesture);
-            if (rightArm != null) rightArm.localRotation = Quaternion.Euler(0f, 0f, -gesture);
+            float leftWork = 0f;
+            float rightWork = 0f;
+            if (!walking && !reacting)
+            {
+                float cycle = Mathf.Sin(workPhase * 3.2f);
+                if (role.Contains("Разработчик") || role.Contains("команде"))
+                {
+                    leftWork = 28f + cycle * 13f;
+                    rightWork = -28f - Mathf.Sin(workPhase * 3.2f + 1.1f) * 13f;
+                }
+                else if (role.Contains("склада") || role.Contains("Приём"))
+                {
+                    leftWork = 18f + cycle * 24f;
+                    rightWork = -18f - Mathf.Sin(workPhase * 2.4f + 1.2f) * 28f;
+                }
+                else if (role.Contains("бариста"))
+                {
+                    leftWork = 22f + cycle * 18f;
+                    rightWork = -35f - Mathf.Sin(workPhase * 2.7f) * 20f;
+                }
+                else if (role.Contains("Учебный стенд"))
+                {
+                    leftWork = 12f + cycle * 10f;
+                    rightWork = -12f - cycle * 10f;
+                }
+                else
+                {
+                    leftWork = gesture * 18f;
+                    rightWork = -gesture * 18f;
+                }
+            }
+            if (leftArm != null) leftArm.localRotation = Quaternion.Euler(0f, 0f, leftWork + gesture * 12f);
+            if (rightArm != null) rightArm.localRotation = Quaternion.Euler(0f, 0f, rightWork - gesture * 12f);
             if (head != null)
             {
                 float look = reacting ? -.16f : Mathf.Sin(idlePhase * 1.25f) * .035f;
