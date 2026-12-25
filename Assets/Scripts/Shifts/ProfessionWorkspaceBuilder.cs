@@ -45,6 +45,10 @@ namespace FirstDay.Shifts
                 case "electrician": BuildElectricianWorkplace(); break;
                 case "logistician": BuildLogisticianWorkplace(); break;
                 case "barista": BuildBaristaWorkplace(); break;
+                case "nurse": BuildNurseWorkplace(); break;
+                case "architect": BuildArchitectWorkplace(); break;
+                case "pharmacist": BuildPharmacistWorkplace(); break;
+                case "chef": BuildChefWorkplace(); break;
                 default: BuildTrainingCenter(); break;
             }
 
@@ -301,6 +305,18 @@ namespace FirstDay.Shifts
                 case "barista":
                     taskTypes = new[] { "customer_dialogue", "recipe_sequence", "order_delivery" };
                     break;
+                case "nurse":
+                    taskTypes = new[] { "diagnostics", "read_diagram", "customer_dialogue" };
+                    break;
+                case "architect":
+                    taskTypes = new[] { "read_diagram", "flowchart_build", "test_checklist" };
+                    break;
+                case "pharmacist":
+                    taskTypes = new[] { "parcel_sort", "diagnostics", "test_checklist" };
+                    break;
+                case "chef":
+                    taskTypes = new[] { "customer_dialogue", "recipe_sequence", "order_delivery" };
+                    break;
                 default:
                     return;
             }
@@ -464,6 +480,30 @@ namespace FirstDay.Shifts
                 CreateStationPart(station, "Лента этикетки",
                     new Vector3(-.42f, .25f, -.24f), new Vector3(.38f, .23f, .025f),
                     new Color(.93f, .91f, .82f));
+            }
+            else if (professionId == "nurse")
+            {
+                SpawnNpc("Старшая медсестра","Наставник учебной палаты",new Color(.35f,.66f,.68f),
+                    new[] { new Vector3(4.2f,0f,-1.2f),new Vector3(4.2f,0f,1.6f) },.38f);
+                SpawnNpc("Пациент-манекен","Учебный пациент",new Color(.72f,.76f,.79f),
+                    new[] { new Vector3(-2.25f,0f,1.25f) },0f);
+            }
+            else if (professionId == "architect")
+            {
+                SpawnNpc("Ведущий архитектор","Проверка проекта",new Color(.38f,.48f,.62f),
+                    new[] { new Vector3(4.1f,0f,-1.5f),new Vector3(4.1f,0f,1.5f) },.42f);
+            }
+            else if (professionId == "pharmacist")
+            {
+                SpawnNpc("Наставник аптеки","Проверка каталога",new Color(.32f,.62f,.58f),
+                    new[] { new Vector3(4.3f,0f,-1.4f),new Vector3(4.3f,0f,1.5f) },.36f);
+            }
+            else if (professionId == "chef")
+            {
+                SpawnNpc("Шеф-повар","Наставник кухни",new Color(.72f,.48f,.32f),
+                    new[] { new Vector3(4.2f,0f,-1.4f),new Vector3(4.2f,0f,1.5f) },.4f);
+                SpawnNpc("Помощник кухни","Подготовка ингредиентов",new Color(.38f,.56f,.43f),
+                    new[] { new Vector3(-2.7f,0f,-1.4f),new Vector3(-2.7f,0f,1.5f) },.34f);
             }
             else if (professionId == "barista")
             {
@@ -691,6 +731,63 @@ namespace FirstDay.Shifts
             Counter(new Vector3(3.1f, 0, -2.15f));
             CoffeeMachine(new Vector3(3.2f, 1.05f, -1.15f));
             Label("КАФЕ", new Vector3(3.1f, 2.55f, -1.0f), 24, new Color(1f, .82f, .56f));
+        }
+
+        private void BuildNurseWorkplace()
+        {
+            Label("УЧЕБНАЯ ПАЛАТА", new Vector3(0, 3.15f, 5.95f), 38, Color.white);
+            Cube("Учебная кровать", new Vector3(-2.25f, .48f, 1.25f), new Vector3(3.1f, .42f, 1.25f), new Color(.72f, .79f, .84f));
+            Cube("Изголовье", new Vector3(-3.75f, .9f, 1.25f), new Vector3(.16f, 1.15f, 1.3f), new Color(.42f, .55f, .65f));
+            CreateRoomCollider("Коллайдер учебной кровати", new Vector3(-2.25f, .48f, 1.25f), new Vector3(3.1f, .42f, 1.25f));
+            Workbench(new Vector3(2.5f, 0f, 1.4f), new Color(.68f, .75f, .78f));
+            Cube("Монитор показателей манекена", new Vector3(2.5f, 1.65f, 1.75f), new Vector3(1.4f, .95f, .12f), new Color(.08f, .22f, .28f));
+            for(int i=0;i<3;i++) Sphere("Индикатор учебного монитора "+i,new Vector3(2.05f+i*.42f,1.68f,1.65f),.12f,new Color(.25f,.78f,.65f));
+            Cube("Шкаф карточек ухода",new Vector3(4.5f,1.2f,2.5f),new Vector3(.9f,2.4f,.65f),new Color(.78f,.83f,.85f));
+            Label("ТОЛЬКО УЧЕБНЫЙ МАНЕКЕН",new Vector3(0,2.9f,2.7f),18,new Color(.35f,.82f,.75f));
+        }
+
+        private void BuildArchitectWorkplace()
+        {
+            Label("АРХИТЕКТУРНОЕ БЮРО",new Vector3(0,3.15f,5.95f),36,Color.white);
+            BuildDesk(new Vector3(0,0,.8f),new Color(.42f,.39f,.34f));
+            Cube("Большой чертёж",new Vector3(0,1.02f,.55f),new Vector3(2.65f,.035f,1.25f),new Color(.9f,.91f,.84f));
+            for(int i=0;i<5;i++) Cube("Линия плана "+i,new Vector3(-.85f+i*.42f,1.045f,.25f),new Vector3(.035f,.012f,.72f),new Color(.18f,.42f,.58f));
+            Cube("Архитектурный макет",new Vector3(3.15f,.95f,1.55f),new Vector3(1.65f,1.8f,1.35f),new Color(.72f,.78f,.8f));
+            for(int i=0;i<4;i++) Cube("Окно макета "+i,new Vector3(2.45f+(i%2)*.7f, .7f+(i/2)*.55f,.84f),new Vector3(.28f,.3f,.035f),new Color(.22f,.55f,.72f));
+            CreateRoomCollider("Коллайдер архитектурного стола",new Vector3(0,.95f,.8f),new Vector3(3.8f,.18f,1.7f));
+            Label("ПЛАНИРОВАНИЕ • МАКЕТ • ПРОВЕРКА",new Vector3(0,2.8f,2.9f),18,new Color(.45f,.78f,.92f));
+        }
+
+        private void BuildPharmacistWorkplace()
+        {
+            Label("УЧЕБНАЯ АПТЕКА",new Vector3(0,3.15f,5.95f),38,Color.white);
+            Counter(new Vector3(0,0,.8f));
+            CreateRoomCollider("Коллайдер аптечной стойки",new Vector3(0,.58f,1.45f),new Vector3(4.8f,1.15f,1.2f));
+            for(int row=0;row<2;row++)
+            for(int col=0;col<4;col++)
+            {
+                Vector3 pos=new Vector3(-3.6f+col*2.4f,1.35f+row*1.15f,3.25f);
+                Cube("Полка каталога "+row+"-"+col,pos,new Vector3(1.95f,.12f,.48f),new Color(.72f,.78f,.81f));
+                Cube("Учебный муляж упаковки "+row+"-"+col,pos+new Vector3(0,.32f,-.12f),new Vector3(.42f,.55f,.3f),new Color(.42f+.08f*row,.68f,.76f));
+            }
+            Cube("Экран каталога",new Vector3(0,1.65f,.55f),new Vector3(1.4f,.9f,.08f),new Color(.08f,.22f,.28f));
+            Label("КАТАЛОГ • ЭТИКЕТКИ • СВЕРКА",new Vector3(0,2.8f,2.7f),18,new Color(.42f,.84f,.8f));
+            Label("ТОЛЬКО ПУСТЫЕ УЧЕБНЫЕ МУЛЯЖИ",new Vector3(0,2.45f,2.7f),14,new Color(.85f,.82f,.62f));
+        }
+
+        private void BuildChefWorkplace()
+        {
+            Label("УЧЕБНАЯ КУХНЯ",new Vector3(0,3.15f,5.95f),38,Color.white);
+            Counter(Vector3.zero);
+            CreateRoomCollider("Коллайдер кухонной стойки",new Vector3(0,.58f,.7f),new Vector3(5.2f,1.15f,1.25f));
+            Cube("Холодильный шкаф",new Vector3(-3.5f,1.25f,2.4f),new Vector3(1.1f,2.5f,.85f),new Color(.65f,.75f,.8f));
+            CreateRoomCollider("Коллайдер холодильного шкафа",new Vector3(-3.5f,1.25f,2.4f),new Vector3(1.1f,2.5f,.85f));
+            Cube("Учебная плита — муляж",new Vector3(0,1.12f,.65f),new Vector3(1.35f,.22f,.85f),new Color(.18f,.2f,.22f));
+            for(int i=0;i<4;i++) Cylinder("Конфорка — декор "+i,new Vector3(-.42f+(i%2)*.84f,1.25f,.35f+(i/2)*.58f),new Vector3(.27f,.035f,.27f),new Color(.35f,.38f,.4f));
+            Cube("Полка ингредиентов-муляжей",new Vector3(3.45f,1.45f,2.4f),new Vector3(1.15f,2.9f,.75f),new Color(.58f,.49f,.36f));
+            for(int i=0;i<4;i++) Sphere("Ингредиент-муляж "+i,new Vector3(3.15f+(i%2)*.55f,.8f+(i/2)*.65f,1.98f),.18f,new Color(.75f,.48f,.32f));
+            Label("РЕЦЕПТ • ПОРЯДОК • ПОДАЧА",new Vector3(0,2.8f,2.9f),18,new Color(1f,.82f,.56f));
+            Label("ВСЁ ОБОРУДОВАНИЕ — ИГРОВЫЕ МАКЕТЫ",new Vector3(0,2.45f,2.9f),14,new Color(.8f,.84f,.82f));
         }
 
         private void BuildProgrammerWorkplace()
