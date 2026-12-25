@@ -25,7 +25,7 @@ namespace FirstDay.Shifts
         {
             public readonly string prompt;
             public readonly string[] options;
-            public readonly int correctIndex;
+            public int correctIndex;
 
             public PuzzleStep(string prompt, string[] options, int correct)
             {
@@ -188,11 +188,37 @@ namespace FirstDay.Shifts
 
             puzzleIndex = 0;
             puzzleSteps = BuildPuzzle(task.type);
+            ShufflePuzzleOptions();
             taskName.text = runner.ActiveProfession.name + " — " + task.title;
             taskDescription.text = task.description + "\n" + task.interaction;
             taskProgress.text = "ЗАДАНИЕ " + (completed + 1) + " ИЗ " + total;
             feedbackText.text = "Выбери правильный вариант. Ошибки можно исправлять без штрафа.";
             RenderPuzzleStep();
+        }
+
+        private void ShufflePuzzleOptions()
+        {
+            if (puzzleSteps == null) return;
+            for (int stepIndex = 0; stepIndex < puzzleSteps.Length; stepIndex++)
+            {
+                PuzzleStep step = puzzleSteps[stepIndex];
+                string answer = step.options[step.correctIndex];
+                for (int i = step.options.Length - 1; i > 0; i--)
+                {
+                    int swapIndex = UnityEngine.Random.Range(0, i + 1);
+                    string temporary = step.options[i];
+                    step.options[i] = step.options[swapIndex];
+                    step.options[swapIndex] = temporary;
+                }
+                for (int i = 0; i < step.options.Length; i++)
+                {
+                    if (step.options[i] == answer)
+                    {
+                        step.correctIndex = i;
+                        break;
+                    }
+                }
+            }
         }
 
         private void RenderPuzzleStep()
