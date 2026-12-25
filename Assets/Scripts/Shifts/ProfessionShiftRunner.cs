@@ -53,6 +53,8 @@ namespace FirstDay.Shifts
         public int CompletedTasks => completedTasks;
         public int TotalTasks => activeProfession == null || activeProfession.tasks == null ? 0 : activeProfession.tasks.Length;
         public bool IsRunning => isRunning;
+        public int RewardCoins => rewardCoins;
+        public int RewardExperience => rewardExperience;
         public bool IsComplete => activeProfession != null && TotalTasks > 0 && completedTasks >= TotalTasks;
 
         public bool BeginShift(TextAsset scenarioJson, string professionId)
