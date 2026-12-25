@@ -278,7 +278,8 @@ namespace FirstDay.Shifts
             reactionTimer = completed ? 2.8f : 1.4f;
             if (nameText != null)
             {
-                bool servedCustomer = completed && role.Contains("Ожидает");
+                bool servedCustomer = completed && role.Contains("Ожидает") &&
+                    !string.IsNullOrEmpty(taskTitle) && taskTitle.ToLowerInvariant().Contains("заказ");
                 nameText.text = baseLabel + (servedCustomer ? "\nСпасибо за заказ!" :
                     (completed ? "\n✓ Этап выполнен" : "\nНовая задача"));
             }
@@ -314,7 +315,7 @@ namespace FirstDay.Shifts
                 collaborator.BeginCollaboration();
                 CreateHandoffProp();
             }
-            if (activityTimer <= 0f && !collaborating && workActivities != null && workActivities.Length > 0)
+            if (activityTimer <= 0f && !collaborating && !isQueueCustomer && workActivities != null && workActivities.Length > 0)
             {
                 workActivityIndex = (workActivityIndex + 1) % workActivities.Length;
                 activityLabel = workActivities[workActivityIndex];
