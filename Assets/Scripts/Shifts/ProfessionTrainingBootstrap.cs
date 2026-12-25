@@ -20,6 +20,7 @@ namespace FirstDay.Shifts
         private Text selectionSummary, taskName, taskDescription, taskProgress;
         private Text puzzlePrompt, feedbackText, resultSummary;
         private Transform optionRoot;
+        private Button interactButton;
         private int puzzleIndex;
         private PuzzleStep[] puzzleSteps;
         private readonly Dictionary<string, Text> professionCardLabels = new Dictionary<string, Text>();
@@ -134,8 +135,12 @@ namespace FirstDay.Shifts
             feedbackText = MakeText(taskPanel.transform, "Обратная связь", "", 20,
                 new Vector2(.5f, .13f), new Vector2(.5f, .13f), new Vector2(1300, 65), Vector2.zero,
                 new Color(.55f, .87f, .77f), TextAnchor.MiddleCenter);
+            interactButton = MakeButton(taskPanel.transform, "Осмотреть объект", "ОСМОТРЕТЬ ОБЪЕКТ",
+                new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(460, 76), new Vector2(0, 150));
+            interactButton.onClick.AddListener(InteractWithWorkplace);
+
             Button leave = MakeButton(taskPanel.transform, "Отмена смены", "К ВЫБОРУ ПРОФЕССИЙ",
-                new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(390, 68), new Vector2(0, 58));
+                new Vector2(0, 0), new Vector2(0, 0), new Vector2(340, 68), new Vector2(180, 58));
             leave.onClick.AddListener(ReturnToSelection);
 
             resultPanel = MakePanel(safe.transform, "Итоги смены", Vector2.zero, Vector2.one,
@@ -207,7 +212,26 @@ namespace FirstDay.Shifts
             taskName.text = runner.ActiveProfession.name + " — " + task.title;
             taskDescription.text = task.description + "\n" + task.interaction;
             taskProgress.text = "ЗАДАНИЕ " + (completed + 1) + " ИЗ " + total;
-            feedbackText.text = "Выбери правильный вариант. Ошибки можно исправлять без штрафа.";
+            if (workspace != null) workspace.SetTaskTarget(task.type);
+            if (interactButton != null) interactButton.interactable = true;
+            optionRoot.gameObject.SetActive(false);
+            puzzlePrompt.text = "Сначала найди и осмотри объект в 3D рабочем месте.";
+            feedbackText.text = "Нажми «ОСМОТРЕТЬ ОБЪЕКТ», когда объект окажется в центре камеры.";
+        }
+
+        private void InteractWithWorkplace()
+        {
+            if (runner == null || runner.CurrentTask == null || workspace == null) return;
+
+            if (!workspace.TryInteract(runner.CurrentTask.type))
+            {
+                feedbackText.text = "Объект не найден. Наведи центр камеры на подсвеченную панель и повтори.";
+                return;
+            }
+
+            if (interactButton != null) interactButton.interactable = false;
+            optionRoot.gameObject.SetActive(true);
+            feedbackText.text = "Объект осмотрен. Теперь выполни проверку задания.";
             RenderPuzzleStep();
         }
 
@@ -423,6 +447,7 @@ namespace FirstDay.Shifts
             if (runner != null) runner.CancelShift();
             taskPanel.SetActive(false);
             resultPanel.SetActive(false);
+            optionRoot.gameObject.SetActive(false);
             ShowSelection();
         }
 
