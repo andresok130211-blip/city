@@ -215,8 +215,8 @@ namespace FirstDay.Shifts
             if (workspace != null) workspace.SetTaskTarget(task.type);
             if (interactButton != null) interactButton.interactable = true;
             optionRoot.gameObject.SetActive(false);
-            puzzlePrompt.text = "Сначала найди и осмотри объект в 3D рабочем месте.";
-            feedbackText.text = "Нажми «ОСМОТРЕТЬ ОБЪЕКТ», когда объект окажется в центре камеры.";
+            puzzlePrompt.text = "Камера наведена на нужную 3D-станцию. Осмотри её, чтобы открыть задание.";
+            feedbackText.text = "Нажми «ОСМОТРЕТЬ ОБЪЕКТ», чтобы подтвердить осмотр станции.";
         }
 
         private void InteractWithWorkplace()
@@ -225,13 +225,13 @@ namespace FirstDay.Shifts
 
             if (!workspace.TryInteract(runner.CurrentTask.type))
             {
-                feedbackText.text = "Объект не найден. Наведи центр камеры на подсвеченную панель и повтори.";
+                feedbackText.text = "Станция не попала под центральный луч камеры. Попробуй осмотреть её ещё раз.";
                 return;
             }
 
             if (interactButton != null) interactButton.interactable = false;
             optionRoot.gameObject.SetActive(true);
-            feedbackText.text = "Объект осмотрен. Теперь выполни проверку задания.";
+            feedbackText.text = "3D-станция осмотрена. Теперь выполни проверку задания.";
             RenderPuzzleStep();
         }
 
