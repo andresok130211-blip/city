@@ -39,11 +39,16 @@ namespace FirstDay.Shifts
 
         private ProfessionShiftData activeProfession;
         private int completedTasks;
+        private int mistakeCount;
+        private int shiftStars;
+        private int bonusCoins;
+        private int bonusExperience;
         private bool isRunning;
         private bool rewardGranted;
 
         public event Action<ShiftTaskData, int, int> TaskChanged;
         public event Action<ProfessionShiftData> ShiftCompleted;
+        public event Action<int> MistakesChanged;
 
         public ProfessionShiftData ActiveProfession => activeProfession;
         public ShiftTaskData CurrentTask =>
@@ -52,6 +57,10 @@ namespace FirstDay.Shifts
                 ? activeProfession.tasks[completedTasks] : null;
         public int CompletedTasks => completedTasks;
         public int TotalTasks => activeProfession == null || activeProfession.tasks == null ? 0 : activeProfession.tasks.Length;
+        public int MistakeCount => mistakeCount;
+        public int ShiftStars => shiftStars;
+        public int BonusCoins => bonusCoins;
+        public int BonusExperience => bonusExperience;
         public bool IsRunning => isRunning;
         public int RewardCoins => rewardCoins;
         public int RewardExperience => rewardExperience;
@@ -89,11 +98,30 @@ namespace FirstDay.Shifts
 
             activeProfession = selected;
             completedTasks = 0;
+            mistakeCount = 0;
+            shiftStars = 0;
+            bonusCoins = 0;
+            bonusExperience = 0;
             rewardGranted = false;
             isRunning = true;
             CareerProgression.Load();
+            MistakesChanged?.Invoke(mistakeCount);
             TaskChanged?.Invoke(CurrentTask, completedTasks, TotalTasks);
             return true;
+        }
+
+        public void RegisterMistake()
+        {
+            if (!isRunning || IsComplete) return;
+            mistakeCount++;
+            MistakesChanged?.Invoke(mistakeCount);
+        }
+
+        private void CalculateShiftQuality()
+        {
+            shiftStars = mistakeCount == 0 ? 3 : (mistakeCount <= 2 ? 2 : 1);
+            bonusCoins = shiftStars == 3 ? 60 : (shiftStars == 2 ? 25 : 0);
+            bonusExperience = shiftStars == 3 ? 20 : (shiftStars == 2 ? 10 : 0);
         }
 
         /// <summary>Вызывайте только после успешной проверки мини-игры.</summary>
@@ -113,7 +141,9 @@ namespace FirstDay.Shifts
                 if (!rewardGranted)
                 {
                     rewardGranted = true;
-                    CareerProgression.CompleteProfessionShift(activeProfession.id, rewardCoins, rewardExperience);
+                    CalculateShiftQuality();
+                    CareerProgression.CompleteProfessionShift(activeProfession.id, rewardCoins,
+                        rewardExperience, shiftStars, bonusCoins, bonusExperience);
                 }
                 TaskChanged?.Invoke(null, completedTasks, TotalTasks);
                 ShiftCompleted?.Invoke(activeProfession);
@@ -128,6 +158,10 @@ namespace FirstDay.Shifts
             isRunning = false;
             activeProfession = null;
             completedTasks = 0;
+            mistakeCount = 0;
+            shiftStars = 0;
+            bonusCoins = 0;
+            bonusExperience = 0;
             rewardGranted = false;
         }
     }
