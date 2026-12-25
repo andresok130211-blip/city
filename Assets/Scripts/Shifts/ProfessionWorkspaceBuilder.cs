@@ -13,6 +13,7 @@ namespace FirstDay.Shifts
         private WorkplaceDragDropTask dragDropTask;
         private readonly Dictionary<string, WorkplaceInteractionTarget> taskStations = new Dictionary<string, WorkplaceInteractionTarget>();
         private readonly Dictionary<int, Material> materials = new Dictionary<int, Material>();
+        private readonly List<WorkplaceNpcController> baristaQueue = new List<WorkplaceNpcController>();
 
         private void Awake()
         {
@@ -22,6 +23,7 @@ namespace FirstDay.Shifts
         public void Build(string professionId)
         {
             StopDragDropTask();
+            baristaQueue.Clear();
             if (workspaceRoot != null) Destroy(workspaceRoot.gameObject);
             workspaceRoot = new GameObject("3D рабочее место — " + professionId).transform;
             BuildRoomShell();
@@ -84,6 +86,30 @@ namespace FirstDay.Shifts
             WorkplaceNpcController[] npcs = workspaceRoot.GetComponentsInChildren<WorkplaceNpcController>(true);
             for (int i = 0; i < npcs.Length; i++)
                 if (npcs[i] != null) npcs[i].NotifyShiftProgress(completed, taskTitle);
+        }
+
+        public string GetCurrentCustomerOrder()
+        {
+            return baristaQueue.Count > 0 && baristaQueue[0] != null
+                ? baristaQueue[0].CurrentCustomerOrder : string.Empty;
+        }
+
+        public bool ServeCurrentCustomer()
+        {
+            if (baristaQueue.Count == 0 || baristaQueue[0] == null) return false;
+            WorkplaceNpcController served = baristaQueue[0];
+            served.MarkOrderServed();
+            baristaQueue.RemoveAt(0);
+            Vector3[] queueSlots =
+            {
+                new Vector3(0f, 0f, -2.2f),
+                new Vector3(-.85f, 0f, -2.85f),
+                new Vector3(-1.7f, 0f, -3.5f)
+            };
+            for (int i = 0; i < baristaQueue.Count; i++)
+                if (baristaQueue[i] != null)
+                    baristaQueue[i].SetQueueSlot(i, queueSlots[Mathf.Min(i, queueSlots.Length - 1)]);
+            return true;
         }
 
         public Camera WorkspaceCamera => workspaceCamera;
@@ -804,12 +830,15 @@ namespace FirstDay.Shifts
                 WorkplaceNpcController visitor = SpawnNpc("Посетитель 1", "Ожидает заказ", new Color(.38f, .43f, .58f),
                     new[] { new Vector3(0f, 0f, -2.2f) }, .35f);
                 visitor.ConfigureQueueCustomer("капучино", 0, 68f);
+                baristaQueue.Add(visitor);
                 WorkplaceNpcController visitorTwo = SpawnNpc("Посетитель 2", "Очередь посетителей", new Color(.48f, .39f, .55f),
                     new[] { new Vector3(-.85f, 0f, -2.85f) }, .32f);
                 visitorTwo.ConfigureQueueCustomer("чай с лимоном", 1, 82f);
+                baristaQueue.Add(visitorTwo);
                 WorkplaceNpcController visitorThree = SpawnNpc("Посетитель 3", "Очередь посетителей", new Color(.58f, .45f, .32f),
                     new[] { new Vector3(-1.7f, 0f, -3.5f) }, .3f);
                 visitorThree.ConfigureQueueCustomer("какао", 2, 96f);
+                baristaQueue.Add(visitorThree);
                 WorkplaceNpcController assistant = SpawnNpc("Сотрудник", "Помощник бариста", new Color(.32f, .57f, .43f),
                     new[] { new Vector3(1.5f, 0f, -1.3f), new Vector3(1.5f, 0f, 1.4f) }, .4f);
                 assistant.LinkCollaborator(visitor, false);
