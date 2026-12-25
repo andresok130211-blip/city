@@ -78,6 +78,7 @@ namespace FirstDay.EditorTools
             CheckWorkplaceInteraction(errors);
             CheckExpandedProfessionWorkplaces(errors);
             CheckWorkplaceNpcs(errors);
+            CheckWorkplaceCarryAndNpcHints(errors);
 
             bool menuInBuild = IsSceneInBuild(MenuScenePath);
             bool clinicInBuild = IsSceneInBuild(ClinicScenePath);
@@ -388,6 +389,31 @@ namespace FirstDay.EditorTools
                 !trainingCode.Contains("UsesDragDropTask") ||
                 !trainingCode.Contains("РАЗМЕСТИ ПРЕДМЕТЫ ПО ПОДПИСАННЫМ ЗОНАМ"))
                 errors.Add("3D drag-and-drop не подключён к запуску смены или не сообщает цель задания.");
+        }
+
+        private static void CheckWorkplaceCarryAndNpcHints(List<string> errors)
+        {
+            const string propPath = "Assets/Scripts/Shifts/WorkplacePropInteractable.cs";
+            string prop = File.Exists(propPath) ? File.ReadAllText(propPath) : string.Empty;
+            string workspace = File.Exists(WorkspaceScriptPath) ? File.ReadAllText(WorkspaceScriptPath) : string.Empty;
+            const string npcPath = "Assets/Scripts/Shifts/WorkplaceNpcController.cs";
+            string npc = File.Exists(npcPath) ? File.ReadAllText(npcPath) : string.Empty;
+            string training = File.Exists(TrainingScriptPath) ? File.ReadAllText(TrainingScriptPath) : string.Empty;
+
+            if (!prop.Contains("TryCarryOrPlace") || !prop.Contains("Physics.RaycastAll") ||
+                !prop.Contains("RestoreCarryColliders") || !prop.Contains("CancelCarry"))
+                errors.Add("Перенос предметов не содержит размещение по лучу или восстановление коллайдеров.");
+            if (!workspace.Contains("carryAnchor") || !workspace.Contains("carriedProp") ||
+                !workspace.Contains("TryCarryOrPlace") || !workspace.Contains("CancelCarry") ||
+                !workspace.Contains("IsCarryingObject"))
+                errors.Add("Система переноса предметов не подключена к камере и жизненному циклу рабочего места.");
+            if (!npc.Contains("GetNextDialogue(string taskType)") || !npc.Contains("GetTaskHint") ||
+                !npc.Contains("parcel_sort") || !npc.Contains("field_log") || !npc.Contains("audio_sync"))
+                errors.Add("NPC не предоставляют контекстные подсказки по основным типам заданий.");
+            if (!training.Contains("nearbyNpc.GetNextDialogue(taskType)") ||
+                !training.Contains("workspace.IsCarryingObject") ||
+                !training.Contains("СПРОСИТЬ СОВЕТ"))
+                errors.Add("Контекстные советы NPC или состояние кнопки переноса не подключены к интерфейсу.");
         }
 
         private static void CheckWorkplaceNpcs(List<string> errors)
