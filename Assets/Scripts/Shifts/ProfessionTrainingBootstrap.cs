@@ -159,7 +159,7 @@ namespace FirstDay.Shifts
         {
             ProfessionCareerProgress progress = CareerProgression.GetProfessionProgress(professionId);
             string careerLine = progress == null ? "" :
-                "\nУРОВЕНЬ " + progress.level + " · СМЕН: " + progress.completedShifts;
+                "\nУРОВЕНЬ " + progress.level + " · XP: " + (progress.experience % 100) + "/100 · СМЕН: " + progress.completedShifts;
             string baseText = title.ToUpperInvariant() + "\n" + subtitle;
             Button button = MakeButton(parent, "Профессия " + title,
                 baseText + careerLine, anchor, anchor, new Vector2(720, 175), Vector2.zero);
@@ -409,7 +409,8 @@ namespace FirstDay.Shifts
                 CareerProgression.GetProfessionProgress(runner.ActiveProfession.id);
             resultSummary.text = "Профессия: " + runner.ActiveProfession.name + "\n" +
                 "Уровень: " + (professionProgress == null ? 1 : professionProgress.level) +
-                " · Смен по профессии: " + (professionProgress == null ? 0 : professionProgress.completedShifts) + "\n" +
+                " · Опыт уровня: " + (professionProgress == null ? 0 : professionProgress.experience % 100) + "/100" +
+                " · Смен по профессии:  + (professionProgress == null ? 0 : professionProgress.completedShifts) + "\n" +
                 "Выполнено заданий: " + runner.CompletedTasks + " из " + runner.TotalTasks + "\n" +
                 "Награда за смену: +" + runner.RewardCoins + " монет и +" + runner.RewardExperience + " опыта\n\n" +
                 "Всего монет: " + save.coins + "    Опыт: " + save.experience + "\n" +
@@ -446,7 +447,7 @@ namespace FirstDay.Shifts
                 ProfessionCareerProgress progress = CareerProgression.GetProfessionProgress(item.Key);
                 string baseText = professionCardBaseText[item.Key];
                 item.Value.text = baseText + (progress == null ? "" :
-                    "\nУРОВЕНЬ " + progress.level + " · СМЕН: " + progress.completedShifts);
+                    "\nУРОВЕНЬ " + progress.level + " · XP: " + (progress.experience % 100) + "/100 · СМЕН: " + progress.completedShifts);
             }
         }
 
