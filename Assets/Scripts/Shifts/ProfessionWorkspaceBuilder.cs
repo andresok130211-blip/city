@@ -8,6 +8,7 @@ namespace FirstDay.Shifts
     {
         private Transform workspaceRoot;
         private Camera workspaceCamera;
+        private WorkplaceInteractionTarget interactionTarget;
         private readonly Dictionary<int, Material> materials = new Dictionary<int, Material>();
 
         private void Awake()
@@ -29,6 +30,77 @@ namespace FirstDay.Shifts
                 case "barista": BuildBaristaWorkplace(); break;
                 default: BuildTrainingCenter(); break;
             }
+
+            if (professionId != "training_hub")
+                CreateInteractionTarget();
+        }
+
+        public void SetTaskTarget(string taskType)
+        {
+            if (interactionTarget == null) return;
+            interactionTarget.Configure(taskType, GetTaskTargetLabel(taskType));
+        }
+
+        public bool TryInteract(string taskType)
+        {
+            if (workspaceCamera == null || interactionTarget == null) return false;
+            Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
+            RaycastHit hit;
+            if (!Physics.Raycast(ray, out hit, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return false;
+
+            WorkplaceInteractionTarget target = hit.collider.GetComponentInParent<WorkplaceInteractionTarget>();
+            return target != null && target == interactionTarget && target.Matches(taskType);
+        }
+
+        private string GetTaskTargetLabel(string taskType)
+        {
+            switch (taskType)
+            {
+                case "logic_debug": return "РАБОЧАЯ СТАНЦИЯ";
+                case "flowchart_build": return "ЭКРАН АЛГОРИТМА";
+                case "test_checklist": return "ТЕСТОВЫЙ МОНИТОР";
+                case "read_diagram": return "УЧЕБНАЯ СХЕМА";
+                case "safe_circuit_assembly": return "МОДУЛЬНЫЙ СТЕНД";
+                case "diagnostics": return "ДИАГНОСТИКА";
+                case "parcel_sort": return "ЗОНА ПОСЫЛОК";
+                case "route_planning": return "ПАНЕЛЬ МАРШРУТОВ";
+                case "load_cart": return "ТЕЛЕЖКА";
+                case "customer_dialogue": return "СТОЙКА ЗАКАЗОВ";
+                case "recipe_sequence": return "КОФЕМАШИНА";
+                case "order_delivery": return "ЗОНА ВЫДАЧИ";
+                default: return "ОБЪЕКТ ЗАДАНИЯ";
+            }
+        }
+
+        private void CreateInteractionTarget()
+        {
+            GameObject targetObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            targetObject.name = "Интерактивный объект задания";
+            targetObject.transform.SetParent(workspaceRoot, false);
+            targetObject.transform.localPosition = new Vector3(0f, 1.49f, -1.1f);
+            targetObject.transform.localScale = new Vector3(1.7f, .78f, .18f);
+            ApplyMaterial(targetObject, new Color(.12f, .43f, .55f));
+
+            BoxCollider oldCollider = targetObject.GetComponent<BoxCollider>();
+            if (oldCollider != null) Destroy(oldCollider);
+            BoxCollider collider = targetObject.AddComponent<BoxCollider>();
+            collider.size = Vector3.one;
+
+            interactionTarget = targetObject.AddComponent<WorkplaceInteractionTarget>();
+            interactionTarget.Configure(string.Empty, "ОБЪЕКТ ЗАДАНИЯ");
+
+            GameObject labelObject = new GameObject("Маркировка интерактивного объекта");
+            labelObject.transform.SetParent(targetObject.transform, false);
+            labelObject.transform.localPosition = new Vector3(0f, 0f, -.53f);
+            labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            TextMesh label = labelObject.AddComponent<TextMesh>();
+            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            label.fontSize = 34;
+            label.characterSize = .035f;
+            label.anchor = TextAnchor.MiddleCenter;
+            label.alignment = TextAlignment.Center;
+            label.color = Color.white;
         }
 
         private void CreateCameraAndLight()
