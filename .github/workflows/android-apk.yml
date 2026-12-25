@@ -78,7 +78,15 @@ jobs:
               assert f'"{task_type}"' in drag_code, f"No 3D drag-drop content for {task_type}"
               assert f'case "{task_type}"' in training_code, f"No drag-drop interaction route for {task_type}"
           assert "expectedTargetIndices" in drag_code and "occupiedTargetIndices" in drag_code, "3D target validation is missing"
-          print("Preflight OK: Unity version, 50 professions, 15 scenarios, 3D stations, scroll grid and 16 drag-drop tasks.")
+          prop_code = Path("Assets/Scripts/Shifts/WorkplacePropInteractable.cs").read_text(encoding="utf-8")
+          prop_actions = {"HingedDoor", "SlideDrawer", "PressButton", "RotateLever", "MoveObject"}
+          for action in prop_actions:
+              assert action in prop_code, f"Missing interactive prop action: {action}"
+          workspace_code = Path("Assets/Scripts/Shifts/ProfessionWorkspaceBuilder.cs").read_text(encoding="utf-8")
+          assert "CreateInteractiveProp" in workspace_code and "TryUseFocusedProp" in workspace_code, "Interactive props are not wired in workspace"
+          assert "workspace.TryUseFocusedProp" in training_code, "Interactive props are not wired to mobile UI"
+          assert "Коробка на тележку" in workspace_code, "Movable training crate is missing"
+          print("Preflight OK: 50 professions, 15 scenarios, 16 drag-drop tasks and five interactive prop actions.")
           PY
 
       - name: Cache Unity Library
