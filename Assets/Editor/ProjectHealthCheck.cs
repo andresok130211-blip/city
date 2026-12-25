@@ -414,6 +414,10 @@ namespace FirstDay.EditorTools
                 !training.Contains("workspace.IsCarryingObject") ||
                 !training.Contains("СПРОСИТЬ СОВЕТ"))
                 errors.Add("Контекстные советы NPC или состояние кнопки переноса не подключены к интерфейсу.");
+            if (!npc.Contains("SetShiftProgress") || !npc.Contains("Статус смены: завершено") ||
+                !npc.Contains("Следующий этап:") || !workspace.Contains("UpdateNpcShiftProgress") ||
+                !training.Contains("workspace.UpdateNpcShiftProgress(completed, total"))
+                errors.Add("NPC не получают точный прогресс смены и название следующего этапа.");
             if (!prop.Contains("requiredPlacementSurface") || !prop.Contains("hitCollider != requiredPlacementSurface") ||
                 !prop.Contains("placedSuccessfully = true"))
                 errors.Add("Коробка логиста может быть засчитана без попадания на специальную зону тележки.");
