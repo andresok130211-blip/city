@@ -113,7 +113,7 @@ namespace FirstDay.Shifts
                 if (!rewardGranted)
                 {
                     rewardGranted = true;
-                    CareerProgression.CompleteShift(rewardCoins, rewardExperience);
+                    CareerProgression.CompleteProfessionShift(activeProfession.id, rewardCoins, rewardExperience);
                 }
                 TaskChanged?.Invoke(null, completedTasks, TotalTasks);
                 ShiftCompleted?.Invoke(activeProfession);
