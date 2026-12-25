@@ -761,21 +761,21 @@ namespace FirstDay.Shifts
             else if (professionId == "electrician")
             {
                 SpawnNpc("Инструктор", "Учебный стенд", new Color(.76f, .55f, .22f),
-                    new[] { new Vector3(-3.7f, 0f, -1.3f) }, .4f);
+                    new[] { new Vector3(-5.05f, 0f, -1.3f) }, .4f);
             }
             else if (professionId == "logistician")
             {
                 SpawnNpc("Сотрудник склада", "Приём отправлений", new Color(.22f, .48f, .58f),
-                    new[] { new Vector3(4.15f, 0f, -3.1f), new Vector3(4.15f, 0f, 2.8f) }, .82f);
+                    new[] { new Vector3(5.05f, 0f, -3.1f), new Vector3(5.05f, 0f, 2.8f) }, .82f);
                 SpawnNpc("Комплектовщик", "Складская зона", new Color(.65f, .43f, .25f),
-                    new[] { new Vector3(-4.15f, 0f, 2.8f), new Vector3(-4.15f, 0f, -2.8f) }, .72f);
+                    new[] { new Vector3(-5.05f, 0f, 2.8f), new Vector3(-5.05f, 0f, -2.8f) }, .72f);
             }
             else if (professionId == "barista")
             {
                 SpawnNpc("Посетитель", "Ожидает заказ", new Color(.38f, .43f, .58f),
                     new[] { new Vector3(0f, 0f, -2.2f) }, .35f);
                 SpawnNpc("Сотрудник", "Помощник бариста", new Color(.32f, .57f, .43f),
-                    new[] { new Vector3(3.8f, 0f, -1.3f), new Vector3(3.8f, 0f, 1.4f) }, .45f);
+                    new[] { new Vector3(5.05f, 0f, -1.3f), new Vector3(5.05f, 0f, 1.4f) }, .45f);
             }
         }
 
