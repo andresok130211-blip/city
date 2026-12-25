@@ -60,14 +60,21 @@ namespace FirstDay.Shifts
             font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             runner = gameObject.AddComponent<ProfessionShiftRunner>();
             runner.TaskChanged += OnTaskChanged;
+            runner.MistakesChanged += OnMistakesChanged;
             workspace = gameObject.AddComponent<ProfessionWorkspaceBuilder>();
+            workspace.DragDropMistake += RegisterCurrentMistake;
             BuildInterface();
             ShowSelection();
         }
 
         private void OnDestroy()
         {
-            if (runner != null) runner.TaskChanged -= OnTaskChanged;
+            if (runner != null)
+            {
+                runner.TaskChanged -= OnTaskChanged;
+                runner.MistakesChanged -= OnMistakesChanged;
+            }
+            if (workspace != null) workspace.DragDropMistake -= RegisterCurrentMistake;
             Time.timeScale = 1f;
         }
 
@@ -88,6 +95,18 @@ namespace FirstDay.Shifts
                 if (talkButton.gameObject.activeSelf != show)
                     talkButton.gameObject.SetActive(show);
             }
+        }
+
+        private void RegisterCurrentMistake()
+        {
+            if (runner != null) runner.RegisterMistake();
+        }
+
+        private void OnMistakesChanged(int count)
+        {
+            if (taskProgress == null || runner == null || runner.CurrentTask == null) return;
+            taskProgress.text = "ЗАДАНИЕ " + (runner.CompletedTasks + 1) + " ИЗ " +
+                runner.TotalTasks + " · ОШИБКИ: " + count;
         }
 
         private void TalkToNearbyNpc()
@@ -353,7 +372,11 @@ namespace FirstDay.Shifts
         {
             ProfessionCareerProgress progress = CareerProgression.GetProfessionProgress(professionId);
             string careerLine = progress == null ? "" :
-                "\nУРОВЕНЬ " + progress.level + " · XP: " + (progress.experience % 100) + "/100 · СМЕН: " + progress.completedShifts;
+                "\nУРОВЕНЬ " + progress.level + " · XP: " + (progress.experience % 100) +
+                "/100 · СМЕН: " + progress.completedShifts +
+                "\nРЕКОРД: " + (progress.bestStars > 0
+                    ? new string('★', progress.bestStars) + new string('☆', 3 - progress.bestStars)
+                    : "ещё не установлен");
             string baseText = title.ToUpperInvariant() + "\n" + subtitle;
             Button button = MakeButton(parent, "Профессия " + title,
                 baseText + careerLine, anchor, anchor, new Vector2(690, 145), Vector2.zero);
@@ -415,7 +438,8 @@ namespace FirstDay.Shifts
                 (!string.IsNullOrEmpty(activeOrder) &&
                  (task.type == "customer_dialogue" || task.type == "recipe_sequence" || task.type == "order_delivery")
                     ? (runner.ActiveProfession.id == "chef" ? "\nЗАКАЗ КУХНИ: " : "\nТЕКУЩИЙ ЗАКАЗ ПОСЕТИТЕЛЯ: ") + activeOrder : string.Empty);
-            taskProgress.text = "ЗАДАНИЕ " + (completed + 1) + " ИЗ " + total;
+            taskProgress.text = "ЗАДАНИЕ " + (completed + 1) + " ИЗ " + total +
+                " · ОШИБКИ: " + (runner == null ? 0 : runner.MistakeCount);
             if (workspace != null) workspace.SetTaskTarget(task.type);
             if (interactButton != null)
             {
@@ -561,7 +585,9 @@ namespace FirstDay.Shifts
             PuzzleStep step = puzzleSteps[puzzleIndex];
             if (choice != step.correctIndex)
             {
-                feedbackText.text = "Пока неверно. Перечитай условие и попробуй ещё раз.";
+                if (runner != null) runner.RegisterMistake();
+                feedbackText.text = "Это неверный вариант. Перечитай условие и попробуй ещё раз. Ошибок: " +
+                    (runner == null ? 0 : runner.MistakeCount);
                 return;
             }
 
@@ -739,14 +765,17 @@ namespace FirstDay.Shifts
             CareerSaveData save = CareerProgression.Data;
             ProfessionCareerProgress professionProgress =
                 CareerProgression.GetProfessionProgress(runner.ActiveProfession.id);
+            string stars = new string('★', runner.ShiftStars) + new string('☆', 3 - runner.ShiftStars);
             resultSummary.text = "Профессия: " + runner.ActiveProfession.name + "\n" +
+                "ОЦЕНКА СМЕНЫ: " + stars + " · Ошибок: " + runner.MistakeCount + "\n" +
                 "Уровень: " + (professionProgress == null ? 1 : professionProgress.level) +
                 " · Опыт уровня: " + (professionProgress == null ? 0 : professionProgress.experience % 100) + "/100" +
                 " · Смен по профессии: " + (professionProgress == null ? 0 : professionProgress.completedShifts) + "\n" +
-                "Выполнено заданий: " + runner.CompletedTasks + " из " + runner.TotalTasks + "\n" +
-                "Награда за смену: +" + runner.RewardCoins + " монет и +" + runner.RewardExperience + " опыта\n\n" +
-                "Всего монет: " + save.coins + "    Опыт: " + save.experience + "\n" +
-                "Завершено смен: " + save.completedShifts + "\n\n" +
+                "Награда: +" + runner.RewardCoins + " монет и +" + runner.RewardExperience + " опыта" +
+                " · Бонус: +" + runner.BonusCoins + " монет, +" + runner.BonusExperience + " опыта\n" +
+                "Всего: " + save.coins + " монет · " + save.experience + " опыта · " +
+                save.completedShifts + " смен\n" +
+                "Всего звёзд: " + save.totalStars + " · Идеальных смен: " + save.perfectShifts + "\n\n" +
                 CareerProgression.BuildProfileSummary();
         }
 
@@ -773,7 +802,8 @@ namespace FirstDay.Shifts
             RefreshProfessionCards();
             CareerSaveData save = CareerProgression.Data;
             selectionSummary.text = "Монеты: " + save.coins + "   Опыт: " + save.experience +
-                "   Завершено смен: " + save.completedShifts + "\n" +
+                "   Смен: " + save.completedShifts + "   Звёзды: " + save.totalStars +
+                "   Идеальных: " + save.perfectShifts + "\n" +
                 CareerProgression.BuildProfileSummary();
         }
 
@@ -785,7 +815,11 @@ namespace FirstDay.Shifts
                 ProfessionCareerProgress progress = CareerProgression.GetProfessionProgress(item.Key);
                 string baseText = professionCardBaseText[item.Key];
                 item.Value.text = baseText + (progress == null ? "" :
-                    "\nУРОВЕНЬ " + progress.level + " · XP: " + (progress.experience % 100) + "/100 · СМЕН: " + progress.completedShifts);
+                    "\nУРОВЕНЬ " + progress.level + " · XP: " + (progress.experience % 100) +
+                    "/100 · СМЕН: " + progress.completedShifts +
+                    "\nРЕКОРД: " + (progress.bestStars > 0
+                        ? new string('★', progress.bestStars) + new string('☆', 3 - progress.bestStars)
+                        : "ещё не установлен"));
             }
         }
 
