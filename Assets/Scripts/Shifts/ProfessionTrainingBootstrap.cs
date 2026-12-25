@@ -87,8 +87,21 @@ namespace FirstDay.Shifts
             safeRect.offsetMax = Vector2.zero;
             safe.AddComponent<ClinicSafeArea>();
 
-            if (FindObjectOfType<EventSystem>() == null)
+            EventSystem eventSystem = FindObjectOfType<EventSystem>();
+            if (eventSystem == null)
+            {
                 new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            }
+            else if (eventSystem.GetComponent<InputSystemUIInputModule>() == null)
+            {
+                StandaloneInputModule legacyModule = eventSystem.GetComponent<StandaloneInputModule>();
+                if (legacyModule != null)
+                {
+                    legacyModule.enabled = false;
+                    Destroy(legacyModule);
+                }
+                eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+            }
 
             MakePanel(safe.transform, "Фон", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
                 new Color(.035f, .07f, .11f, .30f));
