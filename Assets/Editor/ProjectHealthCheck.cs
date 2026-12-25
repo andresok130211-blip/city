@@ -147,8 +147,8 @@ namespace FirstDay.EditorTools
             {
                 ScenarioDatabase database = JsonUtility.FromJson<ScenarioDatabase>(File.ReadAllText(ScenariosPath));
                 int count = database == null || database.professions == null ? 0 : database.professions.Length;
-                if (count != 12)
-                    errors.Add("В учебных сценариях ожидается 12 профессий; найдено: " + count + ".");
+                if (count != 15)
+                    errors.Add("В учебных сценариях ожидается 15 профессий; найдено: " + count + ".");
 
                 if (database == null || database.professions == null) return;
                 for (int i = 0; i < database.professions.Length; i++)
@@ -205,9 +205,9 @@ namespace FirstDay.EditorTools
             string scenario = File.ReadAllText(ScenariosPath);
             string workspace = File.ReadAllText(WorkspaceScriptPath);
             string selection = File.ReadAllText(TrainingScriptPath);
-            string[] ids = { "nurse", "architect", "pharmacist", "chef", "photographer", "accountant", "graphic_designer" };
-            string[] builders = { "BuildNurseWorkplace", "BuildArchitectWorkplace", "BuildPharmacistWorkplace", "BuildChefWorkplace", "BuildPhotographerWorkplace", "BuildAccountantWorkplace", "BuildGraphicDesignerWorkplace" };
-            string[] names = { "Медсестра", "Архитектор", "Фармацевт", "Повар", "Фотограф", "Бухгалтер", "Графический дизайнер" };
+            string[] ids = { "nurse", "architect", "pharmacist", "chef", "photographer", "accountant", "graphic_designer", "lab_technician", "biologist", "video_editor" };
+            string[] builders = { "BuildNurseWorkplace", "BuildArchitectWorkplace", "BuildPharmacistWorkplace", "BuildChefWorkplace", "BuildPhotographerWorkplace", "BuildAccountantWorkplace", "BuildGraphicDesignerWorkplace", "BuildLabTechnicianWorkplace", "BuildBiologistWorkplace", "BuildVideoEditorWorkplace" };
+            string[] names = { "Медсестра", "Архитектор", "Фармацевт", "Повар", "Фотограф", "Бухгалтер", "Графический дизайнер", "Лаборант", "Биолог", "Видеомонтажёр" };
             for (int i = 0; i < ids.Length; i++)
             {
                 if (!scenario.Contains("\"id\": \"" + ids[i] + "\""))
@@ -245,6 +245,12 @@ namespace FirstDay.EditorTools
                 !workspaceCode.Contains("AddComponent<WorkplaceActionTarget>"))
                 errors.Add("В ProfessionWorkspaceBuilder отсутствует рабочая система 3D-взаимодействия.");
 
+            if (!trainingCode.Contains("CreateProfessionScroll") ||
+                !trainingCode.Contains("ScrollRect") ||
+                !trainingCode.Contains("GridLayoutGroup") ||
+                !trainingCode.Contains("Mask"))
+                errors.Add("Список профессий должен поддерживать прокрутку и сетку карточек.");
+
             if (!workspaceCode.Contains("CreateTaskStations") ||
                 !workspaceCode.Contains("taskStations.TryGetValue") ||
                 !workspaceCode.Contains("station.SetActive(false)") ||
@@ -264,7 +270,10 @@ namespace FirstDay.EditorTools
                 "customer_dialogue", "recipe_sequence", "order_delivery",
                 "camera_setup", "composition", "shot_selection",
                 "record_check", "number_compare", "report",
-                "layout_design", "color_matching", "design_review"
+                "layout_design", "color_matching", "design_review",
+                "sample_label", "lab_sequence", "quality_control",
+                "species_sort", "habitat_match", "field_log",
+                "clip_order", "audio_sync", "export_review"
             };
             for (int i = 0; i < stationTaskTypes.Length; i++)
                 if (!workspaceCode.Contains("\"" + stationTaskTypes[i] + "\""))
