@@ -400,7 +400,11 @@ namespace FirstDay.Shifts
             puzzleSteps = BuildPuzzle(task.type);
             ShufflePuzzleOptions();
             taskName.text = runner.ActiveProfession.name + " — " + task.title;
-            taskDescription.text = task.description + "\n" + task.interaction;
+            string activeOrder = workspace != null ? workspace.GetCurrentCustomerOrder() : string.Empty;
+            taskDescription.text = task.description + "\n" + task.interaction +
+                (!string.IsNullOrEmpty(activeOrder) &&
+                 (task.type == "customer_dialogue" || task.type == "recipe_sequence" || task.type == "order_delivery")
+                    ? "\nТЕКУЩИЙ ЗАКАЗ ПОСЕТИТЕЛЯ: " + activeOrder : string.Empty);
             taskProgress.text = "ЗАДАНИЕ " + (completed + 1) + " ИЗ " + total;
             if (workspace != null) workspace.SetTaskTarget(task.type);
             if (interactButton != null)
@@ -559,8 +563,13 @@ namespace FirstDay.Shifts
                 return;
             }
 
+            bool servedCustomer = runner.CurrentTask != null &&
+                runner.CurrentTask.type == "order_delivery" && workspace != null &&
+                workspace.ServeCurrentCustomer();
             if (!runner.CompleteCurrentTask())
                 feedbackText.text = "Не удалось засчитать задачу. Проверь состояние смены.";
+            else if (servedCustomer)
+                feedbackText.text = "Заказ передан посетителю. Следующий клиент подошёл к стойке.";
         }
 
         private PuzzleStep[] BuildPuzzle(string type)
