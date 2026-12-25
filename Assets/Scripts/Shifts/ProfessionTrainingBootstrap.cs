@@ -389,6 +389,7 @@ namespace FirstDay.Shifts
             Text label = button.GetComponentInChildren<Text>();
             if (label != null)
             {
+                label.fontSize = 18;
                 professionCardLabels[professionId] = label;
                 professionCardBaseText[professionId] = baseText;
             }
