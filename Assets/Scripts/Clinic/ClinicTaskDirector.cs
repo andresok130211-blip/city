@@ -57,7 +57,7 @@ namespace FirstDay.Clinic
             if (IsComplete && !rewardGranted)
             {
                 rewardGranted = true;
-                CareerProgression.CompleteShift(120, 35);
+                CareerProgression.CompleteProfessionShift("doctor", 120, 35);
                 var save = CareerProgression.Data;
                 string profile = CareerProgression.BuildProfileSummary();
                 if (taskText != null) taskText.text = "Смена завершена!";
