@@ -534,12 +534,10 @@ namespace FirstDay.Shifts
             if (interactButton != null) interactButton.interactable = false;
 
             string taskType = runner.CurrentTask.type;
-            if (taskType == "parcel_sort" || taskType == "safe_circuit_assembly" ||
-                taskType == "recipe_sequence" || taskType == "flowchart_build" ||
-                taskType == "load_cart")
+            if (UsesDragDropTask(taskType))
             {
-                puzzlePrompt.text = "ПЕРЕТАЩИ ПРЕДМЕТЫ В ПОДХОДЯЩИЕ ЗОНЫ";
-                feedbackText.text = "Зажми предмет и перемести его в соответствующую 3D-зону.";
+                puzzlePrompt.text = "РАЗМЕСТИ ПРЕДМЕТЫ ПО ПОДПИСАННЫМ ЗОНАМ";
+                feedbackText.text = "Зажми каждый 3D-предмет и перетащи его в правильную зону. За неверное размещение начисляется ошибка.";
                 if (cameraLook != null) cameraLook.enabled = false;
                 bool started = workspace.BeginDragDropTask(taskType, () =>
                 {
@@ -568,6 +566,32 @@ namespace FirstDay.Shifts
             }
             puzzlePrompt.text = "СТАНЦИЯ ОСМОТРЕНА. ПОДОЙДИ К ОБЪЕКТУ И ИСПОЛЬЗУЙ ЕГО.";
             feedbackText.text = "Наведи центр камеры на станцию и нажми «ИСПОЛЬЗОВАТЬ ОБЪЕКТ».";
+        }
+
+        private bool UsesDragDropTask(string taskType)
+        {
+            switch (taskType)
+            {
+                case "parcel_sort":
+                case "safe_circuit_assembly":
+                case "recipe_sequence":
+                case "flowchart_build":
+                case "load_cart":
+                case "sample_label":
+                case "lab_sequence":
+                case "quality_control":
+                case "species_sort":
+                case "habitat_match":
+                case "field_log":
+                case "clip_order":
+                case "audio_sync":
+                case "layout_design":
+                case "composition":
+                case "shot_selection":
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private void UseWorkplaceObject()
