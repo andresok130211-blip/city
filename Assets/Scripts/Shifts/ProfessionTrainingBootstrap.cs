@@ -91,6 +91,7 @@ namespace FirstDay.Shifts
 
             selectionPanel = MakePanel(safe.transform, "Выбор профессии", Vector2.zero, Vector2.one,
                 Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, 0f)).gameObject;
+            selectionPanel.GetComponent<Image>().raycastTarget = false;
             selectionSummary = MakeText(selectionPanel.transform, "Сводка карьеры", "", 20,
                 new Vector2(.5f, .77f), new Vector2(.5f, .77f), new Vector2(1250, 65), Vector2.zero,
                 new Color(.75f, .86f, .92f), TextAnchor.MiddleCenter);
