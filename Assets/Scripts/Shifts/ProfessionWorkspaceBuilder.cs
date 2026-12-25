@@ -801,8 +801,15 @@ namespace FirstDay.Shifts
             }
             else if (professionId == "barista")
             {
-                WorkplaceNpcController visitor = SpawnNpc("Посетитель", "Ожидает заказ", new Color(.38f, .43f, .58f),
+                WorkplaceNpcController visitor = SpawnNpc("Посетитель 1", "Ожидает заказ", new Color(.38f, .43f, .58f),
                     new[] { new Vector3(0f, 0f, -2.2f) }, .35f);
+                visitor.ConfigureQueueCustomer("капучино", 0, 68f);
+                WorkplaceNpcController visitorTwo = SpawnNpc("Посетитель 2", "Очередь посетителей", new Color(.48f, .39f, .55f),
+                    new[] { new Vector3(-.85f, 0f, -2.85f) }, .32f);
+                visitorTwo.ConfigureQueueCustomer("чай с лимоном", 1, 82f);
+                WorkplaceNpcController visitorThree = SpawnNpc("Посетитель 3", "Очередь посетителей", new Color(.58f, .45f, .32f),
+                    new[] { new Vector3(-1.7f, 0f, -3.5f) }, .3f);
+                visitorThree.ConfigureQueueCustomer("какао", 2, 96f);
                 WorkplaceNpcController assistant = SpawnNpc("Сотрудник", "Помощник бариста", new Color(.32f, .57f, .43f),
                     new[] { new Vector3(1.5f, 0f, -1.3f), new Vector3(1.5f, 0f, 1.4f) }, .4f);
                 assistant.LinkCollaborator(visitor, false);
