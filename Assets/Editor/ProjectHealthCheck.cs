@@ -326,6 +326,38 @@ namespace FirstDay.EditorTools
                     errors.Add("Кнопка использования физического объекта не подключена к заданию.");
             }
 
+            string propPath = "Assets/Scripts/Shifts/WorkplacePropInteractable.cs";
+            if (!File.Exists(propPath))
+            {
+                errors.Add("Не найден контроллер интерактивного оборудования WorkplacePropInteractable.");
+            }
+            else
+            {
+                string propCode = File.ReadAllText(propPath);
+                string[] propActions =
+                {
+                    "HingedDoor", "SlideDrawer", "PressButton", "RotateLever", "MoveObject"
+                };
+                if (!propCode.Contains("TryInteract") || !propCode.Contains("Vector3.MoveTowards") ||
+                    !propCode.Contains("Quaternion.RotateTowards") || !propCode.Contains("SetVisualColor"))
+                    errors.Add("Контроллер интерактивного оборудования не содержит обработку действий и плавное движение.");
+                for (int i = 0; i < propActions.Length; i++)
+                    if (!propCode.Contains(propActions[i]))
+                        errors.Add("Не настроен тип интерактивного оборудования: " + propActions[i] + ".");
+                if (!workspaceCode.Contains("CreateInteractiveProp") ||
+                    !workspaceCode.Contains("TryUseFocusedProp") ||
+                    !trainingCode.Contains("workspace.TryUseFocusedProp"))
+                    errors.Add("Интерактивные дверцы, ящики и кнопки не подключены к мобильному действию.");
+                string[] propExamples =
+                {
+                    "Дверца учебного холодильника", "Выдвижной ящик документов",
+                    "Коробка на тележку", "Кнопка воспроизведения"
+                };
+                for (int i = 0; i < propExamples.Length; i++)
+                    if (!workspaceCode.Contains(propExamples[i]))
+                        errors.Add("Не найден пример интерактивного оборудования: " + propExamples[i] + ".");
+            }
+
             string dragPath = "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs";
             if (File.Exists(dragPath))
             {
