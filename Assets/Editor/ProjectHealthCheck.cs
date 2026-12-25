@@ -239,7 +239,8 @@ namespace FirstDay.EditorTools
                 !trainingCode.Contains("cameraLook.Bind(activePlayer)") ||
                 !trainingCode.Contains("activePlayer.Initialize(movementJoystick, workspace.WorkspaceCamera)") ||
                 !trainingCode.Contains("SpawnProfessionPlayer()") ||
-                !trainingCode.Contains("activePlayer.ToggleView()"))
+                !trainingCode.Contains("activePlayer.ToggleView()") ||
+                !trainingCode.Contains("InputSystemUIInputModule"))
                 errors.Add("Мобильное управление перемещением и камерой не подключено к смене.");
 
             string playerCode = File.Exists("Assets/Scripts/Player/ThirdPersonPlayer.cs")
