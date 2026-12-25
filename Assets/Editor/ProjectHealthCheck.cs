@@ -145,8 +145,8 @@ namespace FirstDay.EditorTools
             {
                 ScenarioDatabase database = JsonUtility.FromJson<ScenarioDatabase>(File.ReadAllText(ScenariosPath));
                 int count = database == null || database.professions == null ? 0 : database.professions.Length;
-                if (count != 5)
-                    errors.Add("В MVP-сценариях ожидается ровно 5 профессий; найдено: " + count + ".");
+                if (count != 9)
+                    errors.Add("В учебных сценариях ожидается 9 профессий; найдено: " + count + ".");
 
                 if (database == null || database.professions == null) return;
                 for (int i = 0; i < database.professions.Length; i++)
