@@ -334,6 +334,11 @@ namespace FirstDay.EditorTools
                 !trainingCode.Contains("TalkToNearbyNpc") ||
                 !trainingCode.Contains("talkButton.onClick.AddListener"))
                 errors.Add("Не настроены диалоги NPC или кнопка разговора по близости.");
+            if (!npcCode.Contains("NotifyShiftProgress") || !npcCode.Contains("stopTimer") ||
+                !npcCode.Contains("leftArm.localRotation") || !npcCode.Contains("rightArm.localRotation") ||
+                !workspaceCode.Contains("NotifyNpcShiftProgress") ||
+                !trainingCode.Contains("workspace.NotifyNpcShiftProgress"))
+                errors.Add("NPC не реагируют на прогресс смены или не выполняют автономные рабочие действия.");
         }
 
         private static void CheckCareerProgression(List<string> errors)
