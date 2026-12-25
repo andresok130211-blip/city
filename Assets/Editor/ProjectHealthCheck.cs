@@ -206,6 +206,23 @@ namespace FirstDay.EditorTools
                 !workspaceCode.Contains("AddComponent<WorkplaceInteractionTarget>"))
                 errors.Add("В ProfessionWorkspaceBuilder отсутствует рабочая система 3D-взаимодействия.");
 
+            if (!workspaceCode.Contains("CreateTaskStations") ||
+                !workspaceCode.Contains("taskStations.TryGetValue") ||
+                !workspaceCode.Contains("workspaceCamera.transform.LookAt") ||
+                !workspaceCode.Contains("station.SetActive(false)"))
+                errors.Add("Не найдена система отдельных станций заданий с выбором активной станции и наведением камеры.");
+
+            string[] stationTaskTypes =
+            {
+                "logic_debug", "flowchart_build", "test_checklist",
+                "read_diagram", "safe_circuit_assembly", "diagnostics",
+                "parcel_sort", "route_planning", "load_cart",
+                "customer_dialogue", "recipe_sequence", "order_delivery"
+            };
+            for (int i = 0; i < stationTaskTypes.Length; i++)
+                if (!workspaceCode.Contains("\"" + stationTaskTypes[i] + "\""))
+                    errors.Add("Не найдена 3D-станция для типа задания: " + stationTaskTypes[i] + ".");
+
             if (!trainingCode.Contains("workspace.TryInteract(runner.CurrentTask.type)") ||
                 !trainingCode.Contains("optionRoot.gameObject.SetActive(false)") ||
                 !trainingCode.Contains("optionRoot.gameObject.SetActive(true)"))
