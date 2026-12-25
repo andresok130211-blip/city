@@ -19,6 +19,7 @@ namespace FirstDay.Shifts
         private Renderer coffeeMachineIndicator;
         private GameObject preparedDrinkCup;
         private bool coffeeMachineBusy;
+        private string activeProfessionId;
 
         private void Awake()
         {
@@ -28,6 +29,7 @@ namespace FirstDay.Shifts
         public void Build(string professionId)
         {
             StopAllCoroutines();
+            activeProfessionId = professionId;
             if (preparedDrinkCup != null) Destroy(preparedDrinkCup);
             preparedDrinkCup = null;
             coffeeMachineBusy = false;
@@ -151,6 +153,47 @@ namespace FirstDay.Shifts
             if (coffeeMachineLever != null)
                 coffeeMachineLever.localRotation = Quaternion.Euler(-38f, 0f, 0f);
             yield return new WaitForSeconds(.65f);
+
+            if (activeProfessionId == "chef")
+            {
+                GameObject plate = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                plate.name = "Учебная подача — " + order;
+                plate.transform.SetParent(workspaceRoot, false);
+                plate.transform.localPosition = new Vector3(-1.8f, .62f, .1f);
+                plate.transform.localScale = new Vector3(.62f, .07f, .62f);
+                ApplyMaterial(plate, new Color(.91f, .92f, .88f));
+                GameObject meal = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                meal.name = "Условное блюдо — муляж";
+                meal.transform.SetParent(plate.transform, false);
+                meal.transform.localPosition = new Vector3(0f, .9f, 0f);
+                meal.transform.localScale = new Vector3(.72f, .18f, .72f);
+                ApplyMaterial(meal, new Color(.58f, .36f, .2f));
+                for (int i = 0; i < 3; i++)
+                {
+                    GameObject garnish = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    garnish.name = "Декор блюда " + i;
+                    garnish.transform.SetParent(plate.transform, false);
+                    garnish.transform.localPosition = new Vector3(-.22f + i * .22f, 1.05f, .08f);
+                    garnish.transform.localScale = Vector3.one * .12f;
+                    ApplyMaterial(garnish, new Color(.35f, .62f, .3f));
+                }
+                Vector3 plateStart = plate.transform.localPosition;
+                Vector3 plateFinish = new Vector3(.25f, 1.08f, .45f);
+                float plateTime = 0f;
+                while (plateTime < .9f)
+                {
+                    plateTime += Time.deltaTime;
+                    float blend = Mathf.Clamp01(plateTime / .9f);
+                    plate.transform.localPosition = Vector3.Lerp(plateStart, plateFinish, blend * blend * (3f - 2f * blend));
+                    yield return null;
+                }
+                plate.transform.localPosition = plateFinish;
+                preparedDrinkCup = plate;
+                if (coffeeMachineLever != null) coffeeMachineLever.localRotation = leverStart;
+                SetMachineIndicator(new Color(.28f, .82f, .55f));
+                coffeeMachineBusy = false;
+                yield break;
+            }
 
             Color drinkColor = order.Contains("чай") ? new Color(.65f, .42f, .16f) :
                 (order.Contains("какао") ? new Color(.3f, .16f, .1f) : new Color(.48f, .27f, .16f));
