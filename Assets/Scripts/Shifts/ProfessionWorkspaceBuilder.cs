@@ -162,9 +162,11 @@ namespace FirstDay.Shifts
                     Vector3.zero, new Vector3(1.65f, 1.15f, .28f), accent);
                 BoxCollider collider = body.AddComponent<BoxCollider>();
                 collider.size = Vector3.one;
+                GameObject statusLight = SpherePart(station.transform, "Индикатор состояния",
+                    new Vector3(.69f, .43f, -.25f), .095f, new Color(.95f, .68f, .2f));
                 WorkplaceActionTarget actionTarget = station.AddComponent<WorkplaceActionTarget>();
                 actionTarget.Configure(taskType, GetTaskActionLabel(taskType),
-                    GetTaskActionSuccessMessage(taskType), body.GetComponent<Renderer>());
+                    GetTaskActionSuccessMessage(taskType), statusLight.GetComponent<Renderer>());
 
                 if (professionId == "programmer")
                 {
@@ -322,6 +324,18 @@ namespace FirstDay.Shifts
                     new Vector3(-.18f, -.57f, -.42f), new Vector3(.82f, .07f, .34f),
                     new Color(.45f, .5f, .53f));
             }
+        }
+
+        private GameObject SpherePart(Transform parent, string partName,
+            Vector3 localPosition, float size, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            part.name = partName;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = Vector3.one * size;
+            ApplyMaterial(part, color);
+            return part;
         }
 
         private void CylinderPart(Transform parent, string partName, Vector3 localPosition,
