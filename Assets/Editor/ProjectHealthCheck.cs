@@ -414,6 +414,18 @@ namespace FirstDay.EditorTools
                 !training.Contains("workspace.IsCarryingObject") ||
                 !training.Contains("СПРОСИТЬ СОВЕТ"))
                 errors.Add("Контекстные советы NPC или состояние кнопки переноса не подключены к интерфейсу.");
+            if (!prop.Contains("requiredPlacementSurface") || !prop.Contains("hitCollider != requiredPlacementSurface") ||
+                !prop.Contains("placedSuccessfully = true"))
+                errors.Add("Коробка логиста может быть засчитана без попадания на специальную зону тележки.");
+            if (!workspace.Contains("Коллайдер платформы тележки") ||
+                !workspace.Contains("CarryPlacementCompleted?.Invoke()"))
+                errors.Add("Платформа тележки или событие успешной погрузки не подключены.");
+            if (!training.Contains("logisticsCarryTask") ||
+                !training.Contains("runner.CompleteCurrentTask()") ||
+                !training.Contains("Сначала возьми большую коробку"))
+                errors.Add("Физическая погрузка не подключена к реальному завершению задания логиста.");
+            if (!npc.Contains("cargoAccepted") || !npc.Contains("Груз принят! Тележка готова к отправке."))
+                errors.Add("Сотрудник приёмки не подтверждает доставку груза.");
         }
 
         private static void CheckWorkplaceNpcs(List<string> errors)
