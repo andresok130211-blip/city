@@ -54,6 +54,9 @@ namespace FirstDay.EditorTools
                 "Assets/Scripts/Shifts/WorkplaceInteractionTarget.cs.meta",
                 "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs",
                 "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs.meta",
+                "Assets/Scripts/Player/VirtualJoystick.cs",
+                "Assets/Scripts/Player/TouchCameraLook.cs",
+                "Assets/Scripts/Player/ThirdPersonPlayer.cs",
                 MenuScenePath, ClinicScenePath, TrainingScenePath,
                 "ProjectSettings/EditorBuildSettings.asset"
             };
@@ -210,9 +213,10 @@ namespace FirstDay.EditorTools
 
             if (!workspaceCode.Contains("CreateTaskStations") ||
                 !workspaceCode.Contains("taskStations.TryGetValue") ||
-                !workspaceCode.Contains("workspaceCamera.transform.LookAt") ||
-                !workspaceCode.Contains("station.SetActive(false)"))
-                errors.Add("Не найдена система отдельных станций заданий с выбором активной станции и наведением камеры.");
+                !workspaceCode.Contains("station.SetActive(false)") ||
+                !workspaceCode.Contains("Vector3.Distance(player.position") ||
+                !workspaceCode.Contains("CreateRoomCollider"))
+                errors.Add("Не найдена система отдельных станций, границ помещения и проверки близости игрока.");
 
             string[] stationTaskTypes =
             {
@@ -225,10 +229,25 @@ namespace FirstDay.EditorTools
                 if (!workspaceCode.Contains("\"" + stationTaskTypes[i] + "\""))
                     errors.Add("Не найдена 3D-станция для типа задания: " + stationTaskTypes[i] + ".");
 
-            if (!trainingCode.Contains("workspace.TryInteract(runner.CurrentTask.type)") ||
+            if (!trainingCode.Contains("workspace.TryInteract(runner.CurrentTask.type, activePlayer.transform)") ||
                 !trainingCode.Contains("optionRoot.gameObject.SetActive(false)") ||
                 !trainingCode.Contains("optionRoot.gameObject.SetActive(true)"))
-                errors.Add("Учебный интерфейс не требует осмотра объекта перед мини-задачей.");
+                errors.Add("Учебный интерфейс не требует осмотра станции рядом с игроком перед мини-задачей.");
+
+            if (!trainingCode.Contains("BuildMobileControls") ||
+                !trainingCode.Contains("movementJoystick.Configure") ||
+                !trainingCode.Contains("cameraLook.Bind(activePlayer)") ||
+                !trainingCode.Contains("activePlayer.Initialize(movementJoystick, workspace.WorkspaceCamera)") ||
+                !trainingCode.Contains("SpawnProfessionPlayer()") ||
+                !trainingCode.Contains("activePlayer.ToggleView()"))
+                errors.Add("Мобильное управление перемещением и камерой не подключено к смене.");
+
+            string playerCode = File.Exists("Assets/Scripts/Player/ThirdPersonPlayer.cs")
+                ? File.ReadAllText("Assets/Scripts/Player/ThirdPersonPlayer.cs") : string.Empty;
+            if (!playerCode.Contains("controller.SimpleMove") ||
+                !playerCode.Contains("public bool IsFirstPerson") ||
+                !playerCode.Contains("Physics.SphereCast"))
+                errors.Add("В контроллере игрока отсутствует перемещение CharacterController, режим камеры или защита камеры от стен.");
 
             if (!targetCode.Contains("public bool Matches"))
                 errors.Add("WorkplaceInteractionTarget не проверяет соответствие текущему заданию.");
