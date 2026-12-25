@@ -12,8 +12,8 @@ namespace FirstDay.Shifts
     }
 
     /// <summary>
-    /// Простое сенсорное взаимодействие с дверцами, ящиками, кнопками,
-    /// рычагами и крупными учебными предметами.
+    /// Сенсорное взаимодействие с оборудованием рабочего места.
+    /// Для MoveObject используется перенос перед камерой и размещение на поверхности.
     /// </summary>
     public sealed class WorkplacePropInteractable : MonoBehaviour
     {
@@ -25,6 +25,8 @@ namespace FirstDay.Shifts
         private Quaternion targetRotation;
         private Vector3 desiredPosition;
         private Quaternion desiredRotation;
+        private Vector3 homeScale;
+        private Transform homeParent;
         private Renderer visual;
         private MaterialPropertyBlock propertyBlock;
         private Color originalColor = Color.white;
@@ -32,16 +34,30 @@ namespace FirstDay.Shifts
         private bool moving;
         private float buttonPulseTimer;
 
+        private bool isCarried;
+        private Transform carryOriginalParent;
+        private Vector3 carryOriginalScale;
+        private Quaternion carryOriginalRotation;
+        private Collider[] carryColliders;
+        private bool[] carryColliderStates;
+
         private const float MoveSpeed = 2.8f;
         private const float RotateSpeed = 210f;
+        private const float CarryDistance = 4.2f;
+        private const float PlacementDistance = 7f;
+
+        public bool IsCarryable => action == WorkplacePropAction.MoveObject;
+        public bool IsCarried => isCarried;
 
         public void Configure(WorkplacePropAction propAction, string label,
             Vector3 positionOffset, Vector3 rotationOffset, Renderer renderer)
         {
             action = propAction;
             displayName = string.IsNullOrEmpty(label) ? "Объект" : label;
+            homeParent = transform.parent;
             homePosition = transform.localPosition;
             homeRotation = transform.localRotation;
+            homeScale = transform.localScale;
             targetPosition = homePosition + positionOffset;
             targetRotation = homeRotation * Quaternion.Euler(rotationOffset);
             desiredPosition = homePosition;
@@ -55,6 +71,130 @@ namespace FirstDay.Shifts
                 else if (visual.sharedMaterial.HasProperty("_Color"))
                     originalColor = visual.sharedMaterial.color;
             }
+        }
+
+        public bool TryCarryOrPlace(Transform player, Camera viewCamera,
+            Transform carryAnchor, out string message)
+        {
+            message = "Не удалось взаимодействовать с предметом.";
+            if (!IsCarryable) return false;
+            if (player == null || viewCamera == null || carryAnchor == null)
+            {
+                message = "Камера или точка переноса ещё не готовы.";
+                return false;
+            }
+
+            if (isCarried)
+                return TryPlaceOnFocusedSurface(player, viewCamera, out message);
+
+            if (Vector3.Distance(player.position, transform.position) > CarryDistance)
+            {
+                message = "Подойди ближе к " + displayName.ToLowerInvariant() + ", чтобы взять его.";
+                return false;
+            }
+            if (moving)
+            {
+                message = "Дождись завершения движения предмета.";
+                return false;
+            }
+
+            carryOriginalParent = transform.parent;
+            carryOriginalScale = transform.localScale;
+            carryOriginalRotation = transform.rotation;
+            carryColliders = GetComponentsInChildren<Collider>(true);
+            carryColliderStates = new bool[carryColliders.Length];
+            for (int i = 0; i < carryColliders.Length; i++)
+            {
+                carryColliderStates[i] = carryColliders[i] != null && carryColliders[i].enabled;
+                if (carryColliders[i] != null) carryColliders[i].enabled = false;
+            }
+
+            transform.SetParent(carryAnchor, false);
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
+            Vector3 parentScale = carryAnchor.lossyScale;
+            transform.localScale = new Vector3(
+                carryOriginalScale.x / Mathf.Max(.001f, parentScale.x),
+                carryOriginalScale.y / Mathf.Max(.001f, parentScale.y),
+                carryOriginalScale.z / Mathf.Max(.001f, parentScale.z));
+            isCarried = true;
+            message = displayName + " взят. Наведи камеру на полку, тележку или другую поверхность и нажми «ПОЛОЖИТЬ ПРЕДМЕТ».";
+            return true;
+        }
+
+        private bool TryPlaceOnFocusedSurface(Transform player, Camera viewCamera, out string message)
+        {
+            message = "Наведи центр камеры на верхнюю поверхность и нажми ещё раз.";
+            RaycastHit[] hits = Physics.RaycastAll(viewCamera.transform.position,
+                viewCamera.transform.forward, PlacementDistance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+            RaycastHit bestHit = new RaycastHit();
+            bool found = false;
+            float nearest = PlacementDistance;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider hitCollider = hits[i].collider;
+                if (hitCollider == null || hits[i].distance >= nearest) continue;
+                Transform hitTransform = hitCollider.transform;
+                if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
+                if (hitTransform == player || hitTransform.IsChildOf(player)) continue;
+                if (hitCollider.GetComponentInParent<WorkplacePropInteractable>() != null) continue;
+                if (hitCollider.GetComponentInParent<WorkplaceNpcController>() != null) continue;
+                if (hits[i].normal.y < .45f) continue;
+                if (Vector3.Distance(player.position, hits[i].point) > PlacementDistance) continue;
+                bestHit = hits[i];
+                nearest = hits[i].distance;
+                found = true;
+            }
+
+            if (!found)
+            {
+                message = "Не вижу подходящую поверхность. Наведи камеру на пол, стол или платформу тележки.";
+                return false;
+            }
+
+            float verticalExtent = .22f;
+            if (visual != null)
+            {
+                Bounds bounds = visual.bounds;
+                Vector3 extents = bounds.extents;
+                verticalExtent = Mathf.Abs(bestHit.normal.x) * extents.x +
+                    Mathf.Abs(bestHit.normal.y) * extents.y +
+                    Mathf.Abs(bestHit.normal.z) * extents.z;
+            }
+
+            Vector3 placedPosition = bestHit.point + bestHit.normal * (verticalExtent + .025f);
+            transform.SetParent(carryOriginalParent, false);
+            transform.localScale = carryOriginalScale;
+            transform.SetPositionAndRotation(placedPosition, carryOriginalRotation);
+            RestoreCarryColliders();
+            isCarried = false;
+            carryOriginalParent = null;
+            message = displayName + " размещён на поверхности.";
+            return true;
+        }
+
+        public void CancelCarry()
+        {
+            if (!isCarried) return;
+            transform.SetParent(homeParent, false);
+            transform.localPosition = homePosition;
+            transform.localRotation = homeRotation;
+            transform.localScale = homeScale;
+            RestoreCarryColliders();
+            isCarried = false;
+            carryOriginalParent = null;
+        }
+
+        private void RestoreCarryColliders()
+        {
+            if (carryColliders == null || carryColliderStates == null) return;
+            for (int i = 0; i < carryColliders.Length; i++)
+                if (carryColliders[i] != null)
+                    carryColliders[i].enabled = carryColliderStates[i];
+            carryColliders = null;
+            carryColliderStates = null;
         }
 
         public bool TryInteract(Transform player, out string message)
@@ -79,13 +219,11 @@ namespace FirstDay.Shifts
                     desiredRotation = activated ? targetRotation : homeRotation;
                     message = activated ? displayName + " открыта." : displayName + " закрыта.";
                     break;
-
                 case WorkplacePropAction.SlideDrawer:
                     activated = !activated;
                     desiredPosition = activated ? targetPosition : homePosition;
                     message = activated ? displayName + " выдвинут." : displayName + " задвинут.";
                     break;
-
                 case WorkplacePropAction.PressButton:
                     activated = true;
                     desiredPosition = homePosition + new Vector3(0f, -.065f, 0f);
@@ -93,21 +231,15 @@ namespace FirstDay.Shifts
                     message = displayName + " нажата. Индикатор обновлён.";
                     SetVisualColor(new Color(.18f, .78f, .52f));
                     break;
-
                 case WorkplacePropAction.RotateLever:
                     activated = !activated;
                     desiredRotation = activated ? targetRotation : homeRotation;
                     message = activated ? displayName + " переведён в рабочее положение." :
                         displayName + " возвращён в исходное положение.";
                     break;
-
                 case WorkplacePropAction.MoveObject:
-                    activated = !activated;
-                    desiredPosition = activated ? targetPosition : homePosition;
-                    message = activated ? displayName + " перемещён на подготовленное место." :
-                        displayName + " возвращён на исходное место.";
-                    break;
-
+                    message = "Возьми предмет кнопкой взаимодействия, затем наведи камеру на поверхность для размещения.";
+                    return false;
                 default:
                     message = "Это оборудование пока недоступно.";
                     return false;
@@ -131,7 +263,7 @@ namespace FirstDay.Shifts
                 }
             }
 
-            if (!moving) return;
+            if (!moving || isCarried) return;
 
             transform.localPosition = Vector3.MoveTowards(
                 transform.localPosition, desiredPosition, MoveSpeed * Time.deltaTime);
