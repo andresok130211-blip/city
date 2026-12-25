@@ -9,6 +9,7 @@ namespace FirstDay.Shifts
         private Transform workspaceRoot;
         private Camera workspaceCamera;
         private WorkplaceInteractionTarget interactionTarget;
+        private readonly Dictionary<string, WorkplaceInteractionTarget> taskStations = new Dictionary<string, WorkplaceInteractionTarget>();
         private readonly Dictionary<int, Material> materials = new Dictionary<int, Material>();
 
         private void Awake()
@@ -31,19 +32,30 @@ namespace FirstDay.Shifts
                 default: BuildTrainingCenter(); break;
             }
 
+            taskStations.Clear();
+            interactionTarget = null;
             if (professionId != "training_hub")
-                CreateInteractionTarget();
+                CreateTaskStations(professionId);
         }
 
         public void SetTaskTarget(string taskType)
         {
-            if (interactionTarget == null) return;
-            interactionTarget.Configure(taskType, GetTaskTargetLabel(taskType));
+            interactionTarget = null;
+            foreach (KeyValuePair<string, WorkplaceInteractionTarget> item in taskStations)
+                if (item.Value != null) item.Value.gameObject.SetActive(item.Key == taskType);
+
+            WorkplaceInteractionTarget station;
+            if (!taskStations.TryGetValue(taskType, out station) || station == null) return;
+            interactionTarget = station;
+            if (workspaceCamera != null)
+                workspaceCamera.transform.LookAt(station.transform.position + Vector3.up * .12f);
         }
 
         public bool TryInteract(string taskType)
         {
-            if (workspaceCamera == null || interactionTarget == null) return false;
+            if (workspaceCamera == null || interactionTarget == null ||
+                !interactionTarget.Matches(taskType)) return false;
+
             Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
             RaycastHit hit;
             if (!Physics.Raycast(ray, out hit, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -51,6 +63,142 @@ namespace FirstDay.Shifts
 
             WorkplaceInteractionTarget target = hit.collider.GetComponentInParent<WorkplaceInteractionTarget>();
             return target != null && target == interactionTarget && target.Matches(taskType);
+        }
+
+        private void CreateTaskStations(string professionId)
+        {
+            string[] taskTypes;
+            switch (professionId)
+            {
+                case "programmer":
+                    taskTypes = new[] { "logic_debug", "flowchart_build", "test_checklist" };
+                    break;
+                case "electrician":
+                    taskTypes = new[] { "read_diagram", "safe_circuit_assembly", "diagnostics" };
+                    break;
+                case "logistician":
+                    taskTypes = new[] { "parcel_sort", "route_planning", "load_cart" };
+                    break;
+                case "barista":
+                    taskTypes = new[] { "customer_dialogue", "recipe_sequence", "order_delivery" };
+                    break;
+                default:
+                    return;
+            }
+
+            Vector3[] positions =
+            {
+                new Vector3(-2.45f, 1.05f, 2.1f),
+                new Vector3(0f, 1.05f, 2.1f),
+                new Vector3(2.45f, 1.05f, 2.1f)
+            };
+
+            for (int i = 0; i < taskTypes.Length; i++)
+            {
+                string taskType = taskTypes[i];
+                GameObject station = new GameObject("Станция задания — " + taskType);
+                station.transform.SetParent(workspaceRoot, false);
+                station.transform.localPosition = positions[i];
+
+                Color accent = GetStationAccent(professionId, i);
+                GameObject body = CreateStationPart(station.transform, "Основной корпус",
+                    Vector3.zero, new Vector3(1.65f, 1.15f, .28f), accent);
+                BoxCollider collider = body.AddComponent<BoxCollider>();
+                collider.size = Vector3.one;
+
+                if (professionId == "programmer")
+                {
+                    CreateStationPart(station.transform, "Экран монитора", new Vector3(0f, .08f, -.17f),
+                        new Vector3(1.38f, .78f, .035f), new Color(.07f, .16f, .22f));
+                    for (int k = 0; k < 3; k++)
+                        CreateStationPart(station.transform, "Строка кода " + k,
+                            new Vector3(-.38f, .24f - k * .2f, -.2f),
+                            new Vector3(.72f, .035f, .018f), k == i ? new Color(.3f, .9f, .75f) : new Color(.25f, .55f, .8f));
+                    CreateStationPart(station.transform, "Подставка", new Vector3(0f, -.68f, .02f),
+                        new Vector3(.24f, .22f, .28f), new Color(.17f, .21f, .25f));
+                }
+                else if (professionId == "electrician")
+                {
+                    for (int k = 0; k < 4; k++)
+                        CreateStationPart(station.transform, "Индикатор макета " + k,
+                            new Vector3(-.55f + k * .36f, .08f, -.18f),
+                            new Vector3(.17f, .17f, .06f),
+                            k == i ? new Color(.25f, .9f, .63f) : new Color(.25f, .48f, .62f));
+                    CreateStationPart(station.transform, "Карточка условной схемы",
+                        new Vector3(0f, -.38f, -.18f), new Vector3(1.05f, .25f, .035f),
+                        new Color(.82f, .88f, .89f));
+                }
+                else if (professionId == "logistician")
+                {
+                    CreateStationPart(station.transform, "Посылка",
+                        new Vector3(0f, .04f, -.23f), new Vector3(.78f, .65f, .42f),
+                        new Color(.72f, .48f, .27f));
+                    CreateStationPart(station.transform, "Этикетка отправления",
+                        new Vector3(0f, .06f, -.455f), new Vector3(.42f, .2f, .025f),
+                        new Color(.94f, .91f, .8f));
+                    if (i == 1)
+                        CreateStationPart(station.transform, "Экран маршрута",
+                            new Vector3(0f, -.43f, -.2f), new Vector3(.9f, .24f, .035f),
+                            new Color(.15f, .62f, .7f));
+                    else
+                        CreateStationPart(station.transform, "Опорная полка",
+                            new Vector3(0f, -.68f, .05f), new Vector3(1.35f, .12f, .5f),
+                            new Color(.22f, .31f, .38f));
+                }
+                else
+                {
+                    CreateStationPart(station.transform, "Панель кофемашины",
+                        new Vector3(0f, .15f, -.18f), new Vector3(.75f, .46f, .045f),
+                        new Color(.11f, .19f, .22f));
+                    CreateStationPart(station.transform, "Дисплей заказа",
+                        new Vector3(0f, -.3f, -.19f), new Vector3(.9f, .24f, .035f),
+                        new Color(.28f, .7f, .72f));
+                    CreateStationPart(station.transform, "Чашка",
+                        new Vector3(.52f, -.63f, -.1f), new Vector3(.28f, .35f, .28f),
+                        new Color(.91f, .94f, .95f));
+                }
+
+                GameObject labelObject = new GameObject("Название станции");
+                labelObject.transform.SetParent(station.transform, false);
+                labelObject.transform.localPosition = new Vector3(0f, .78f, -.22f);
+                labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                TextMesh label = labelObject.AddComponent<TextMesh>();
+                label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                label.text = GetTaskTargetLabel(taskType);
+                label.fontSize = 25;
+                label.characterSize = .032f;
+                label.anchor = TextAnchor.MiddleCenter;
+                label.alignment = TextAlignment.Center;
+                label.color = Color.white;
+
+                WorkplaceInteractionTarget target = station.AddComponent<WorkplaceInteractionTarget>();
+                target.Configure(taskType, GetTaskTargetLabel(taskType));
+                station.SetActive(false);
+                taskStations[taskType] = target;
+            }
+        }
+
+        private GameObject CreateStationPart(Transform parent, string partName,
+            Vector3 localPosition, Vector3 localScale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = partName;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = localScale;
+            ApplyMaterial(part, color);
+            return part;
+        }
+
+        private Color GetStationAccent(string professionId, int index)
+        {
+            if (professionId == "programmer")
+                return new[] { new Color(.13f, .43f, .57f), new Color(.12f, .36f, .65f), new Color(.16f, .48f, .58f) }[index];
+            if (professionId == "electrician")
+                return new[] { new Color(.34f, .43f, .47f), new Color(.27f, .39f, .45f), new Color(.24f, .36f, .42f) }[index];
+            if (professionId == "logistician")
+                return new[] { new Color(.49f, .34f, .22f), new Color(.28f, .43f, .5f), new Color(.2f, .4f, .53f) }[index];
+            return new[] { new Color(.39f, .28f, .22f), new Color(.29f, .34f, .36f), new Color(.45f, .33f, .24f) }[index];
         }
 
         private string GetTaskTargetLabel(string taskType)
