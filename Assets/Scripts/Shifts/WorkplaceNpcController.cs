@@ -24,6 +24,8 @@ namespace FirstDay.Shifts
             moving = localWaypoints != null && localWaypoints.Length > 1;
             baseScale = transform.localScale;
             BuildCharacter(displayName, role, uniformColor);
+            if (localWaypoints != null && localWaypoints.Length > 0)
+                transform.localPosition = localWaypoints[0];
             if (moving)
             {
                 waypoints = new Transform[localWaypoints.Length];
@@ -34,7 +36,6 @@ namespace FirstDay.Shifts
                     marker.transform.localPosition = localWaypoints[i];
                     waypoints[i] = marker.transform;
                 }
-                transform.localPosition = localWaypoints[0];
                 waypointIndex = 1;
             }
         }
