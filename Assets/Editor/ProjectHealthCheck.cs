@@ -52,6 +52,8 @@ namespace FirstDay.EditorTools
                 RunnerScriptPath, WorkspaceScriptPath,
                 "Assets/Scripts/Shifts/WorkplaceInteractionTarget.cs",
                 "Assets/Scripts/Shifts/WorkplaceInteractionTarget.cs.meta",
+                "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs",
+                "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs.meta",
                 MenuScenePath, ClinicScenePath, TrainingScenePath,
                 "ProjectSettings/EditorBuildSettings.asset"
             };
@@ -230,6 +232,28 @@ namespace FirstDay.EditorTools
 
             if (!targetCode.Contains("public bool Matches"))
                 errors.Add("WorkplaceInteractionTarget не проверяет соответствие текущему заданию.");
+
+            string dragPath = "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs";
+            if (File.Exists(dragPath))
+            {
+                string dragCode = File.ReadAllText(dragPath);
+                string[] dragTaskTypes =
+                {
+                    "parcel_sort", "safe_circuit_assembly", "recipe_sequence",
+                    "flowchart_build", "load_cart"
+                };
+                if (!dragCode.Contains("Pointer.current") || !dragCode.Contains("Physics.Raycast") ||
+                    !dragCode.Contains("FinishDrag") || !dragCode.Contains("completedItems"))
+                    errors.Add("В 3D drag-and-drop отсутствует обработка указателя, физический выбор или проверка завершения.");
+
+                for (int i = 0; i < dragTaskTypes.Length; i++)
+                    if (!dragCode.Contains("\"" + dragTaskTypes[i] + "\""))
+                        errors.Add("Для задания " + dragTaskTypes[i] + " не настроена 3D-механика перетаскивания.");
+            }
+
+            if (!workspaceCode.Contains("BeginDragDropTask") ||
+                !trainingCode.Contains("workspace.BeginDragDropTask(taskType"))
+                errors.Add("3D drag-and-drop не подключён к запуску смены.");
         }
 
         private static void CheckCareerProgression(List<string> errors)
