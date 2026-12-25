@@ -9,7 +9,7 @@ using FirstDay.Mobile;
 
 namespace FirstDay.Shifts
 {
-    /// <summary>Интерактивный мобильный тренажёр четырёх профессий MVP.</summary>
+    /// <summary>Мобильный тренажёр профессий с прокручиваемым каталогом смен.</summary>
     public sealed class ProfessionTrainingBootstrap : MonoBehaviour
     {
         [SerializeField] private TextAsset scenarioDatabase;
@@ -168,7 +168,7 @@ namespace FirstDay.Shifts
             MakeText(safe.transform, "Название", "УЧЕБНЫЙ ЦЕНТР ПРОФЕССИЙ", 42,
                 new Vector2(.5f, .94f), new Vector2(.5f, .94f), new Vector2(1250, 75), Vector2.zero,
                 Color.white, TextAnchor.MiddleCenter);
-            MakeText(safe.transform, "Подзаголовок", "Выбери направление и выполни задания своей смены", 23,
+            MakeText(safe.transform, "Подзаголовок", "Выбери профессию в прокручиваемом списке и выполни три задания смены", 23,
                 new Vector2(.5f, .875f), new Vector2(.5f, .875f), new Vector2(1250, 55), Vector2.zero,
                 new Color(.68f, .82f, .9f), TextAnchor.MiddleCenter);
 
@@ -183,28 +183,21 @@ namespace FirstDay.Shifts
                 new Vector2(.5f, .775f), new Vector2(.5f, .775f), new Vector2(1450, 105), Vector2.zero,
                 new Color(.75f, .86f, .92f), TextAnchor.MiddleCenter);
 
-            CreateProfessionButton(selectionPanel.transform, "Программист",
-                "Логика, алгоритмы и тестирование", "programmer", new Vector2(.17f, .66f));
-            CreateProfessionButton(selectionPanel.transform, "Электромонтажник",
-                "Безопасный учебный стенд", "electrician", new Vector2(.5f, .66f));
-            CreateProfessionButton(selectionPanel.transform, "Логист",
-                "Сортировка и маршруты", "logistician", new Vector2(.83f, .66f));
-            CreateProfessionButton(selectionPanel.transform, "Бариста",
-                "Общение и кофейня", "barista", new Vector2(.17f, .49f));
-            CreateProfessionButton(selectionPanel.transform, "Медсестра",
-                "Учебная палата", "nurse", new Vector2(.5f, .49f));
-            CreateProfessionButton(selectionPanel.transform, "Архитектор",
-                "Чертежи и макет здания", "architect", new Vector2(.83f, .49f));
-            CreateProfessionButton(selectionPanel.transform, "Фармацевт",
-                "Каталог учебных упаковок", "pharmacist", new Vector2(.17f, .32f));
-            CreateProfessionButton(selectionPanel.transform, "Повар",
-                "Учебная кухня", "chef", new Vector2(.5f, .32f));
-            CreateProfessionButton(selectionPanel.transform, "Фотограф",
-                "Свет, композиция и кадр", "photographer", new Vector2(.83f, .32f));
-            CreateProfessionButton(selectionPanel.transform, "Бухгалтер",
-                "Документы, расчёты и отчёты", "accountant", new Vector2(.17f, .15f));
-            CreateProfessionButton(selectionPanel.transform, "Графический дизайнер",
-                "Макет, цвет и проверка", "graphic_designer", new Vector2(.5f, .15f));
+            Transform professionContent = CreateProfessionScroll(selectionPanel.transform);
+            CreateProfessionButton(professionContent, "Программист", "Логика, алгоритмы и тестирование", "programmer");
+            CreateProfessionButton(professionContent, "Электромонтажник", "Безопасный учебный стенд", "electrician");
+            CreateProfessionButton(professionContent, "Логист", "Сортировка и маршруты", "logistician");
+            CreateProfessionButton(professionContent, "Бариста", "Общение и кофейня", "barista");
+            CreateProfessionButton(professionContent, "Медсестра", "Учебная палата", "nurse");
+            CreateProfessionButton(professionContent, "Архитектор", "Чертежи и макет здания", "architect");
+            CreateProfessionButton(professionContent, "Фармацевт", "Каталог учебных упаковок", "pharmacist");
+            CreateProfessionButton(professionContent, "Повар", "Учебная кухня", "chef");
+            CreateProfessionButton(professionContent, "Фотограф", "Свет, композиция и кадр", "photographer");
+            CreateProfessionButton(professionContent, "Бухгалтер", "Документы, расчёты и отчёты", "accountant");
+            CreateProfessionButton(professionContent, "Графический дизайнер", "Макет, цвет и проверка", "graphic_designer");
+            CreateProfessionButton(professionContent, "Лаборант", "Учебные образцы и контроль качества", "lab_technician");
+            CreateProfessionButton(professionContent, "Биолог", "Природа, экосистемы и наблюдения", "biologist");
+            CreateProfessionButton(professionContent, "Видеомонтажёр", "Монтаж, звук и финальная проверка", "video_editor");
 
             taskPanel = MakePanel(safe.transform, "Экран задания", Vector2.zero, Vector2.one,
                 Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, .58f)).gameObject;
@@ -373,8 +366,71 @@ namespace FirstDay.Shifts
             }
         }
 
+        private Transform CreateProfessionScroll(Transform parent)
+        {
+            GameObject root = new GameObject("Прокручиваемый список профессий",
+                typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            root.transform.SetParent(parent, false);
+            RectTransform rootRect = root.GetComponent<RectTransform>();
+            rootRect.anchorMin = new Vector2(.045f, .035f);
+            rootRect.anchorMax = new Vector2(.955f, .70f);
+            rootRect.offsetMin = Vector2.zero;
+            rootRect.offsetMax = Vector2.zero;
+            Image background = root.GetComponent<Image>();
+            background.color = new Color(.035f, .07f, .11f, .16f);
+            background.raycastTarget = true;
+
+            GameObject viewport = new GameObject("Область прокрутки профессий",
+                typeof(RectTransform), typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(root.transform, false);
+            RectTransform viewportRect = viewport.GetComponent<RectTransform>();
+            viewportRect.anchorMin = Vector2.zero;
+            viewportRect.anchorMax = Vector2.one;
+            viewportRect.offsetMin = new Vector2(8f, 8f);
+            viewportRect.offsetMax = new Vector2(-8f, -8f);
+            Image viewportImage = viewport.GetComponent<Image>();
+            viewportImage.color = new Color(1f, 1f, 1f, .01f);
+            viewportImage.raycastTarget = true;
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+
+            GameObject content = new GameObject("Карточки профессий",
+                typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
+            content.transform.SetParent(viewport.transform, false);
+            RectTransform contentRect = content.GetComponent<RectTransform>();
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(.5f, 1f);
+            contentRect.anchoredPosition = Vector2.zero;
+            contentRect.sizeDelta = Vector2.zero;
+
+            GridLayoutGroup grid = content.GetComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(520f, 118f);
+            grid.spacing = new Vector2(16f, 16f);
+            grid.padding = new RectOffset(12, 12, 12, 12);
+            grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            grid.childAlignment = TextAnchor.UpperCenter;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 3;
+
+            ContentSizeFitter fitter = content.GetComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            ScrollRect scroll = root.GetComponent<ScrollRect>();
+            scroll.viewport = viewportRect;
+            scroll.content = contentRect;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.inertia = true;
+            scroll.decelerationRate = .16f;
+            scroll.scrollSensitivity = 42f;
+            return content.transform;
+        }
+
         private void CreateProfessionButton(Transform parent, string title, string subtitle,
-            string professionId, Vector2 anchor)
+            string professionId)
         {
             ProfessionCareerProgress progress = CareerProgression.GetProfessionProgress(professionId);
             string careerLine = progress == null ? "" :
@@ -385,11 +441,11 @@ namespace FirstDay.Shifts
                     : "ещё не установлен");
             string baseText = title.ToUpperInvariant() + "\n" + subtitle;
             Button button = MakeButton(parent, "Профессия " + title,
-                baseText + careerLine, anchor, anchor, new Vector2(520, 125), Vector2.zero);
+                baseText + careerLine, Vector2.zero, Vector2.one, new Vector2(520, 118), Vector2.zero);
             Text label = button.GetComponentInChildren<Text>();
             if (label != null)
             {
-                label.fontSize = 18;
+                label.fontSize = 17;
                 professionCardLabels[professionId] = label;
                 professionCardBaseText[professionId] = baseText;
             }
@@ -824,6 +880,78 @@ namespace FirstDay.Shifts
                             new[] { "Текст, отступы, выравнивание и соответствие заданию", "Только название файла" }, 0),
                         new PuzzleStep("Что сделать после исправлений?",
                             new[] { "Повторно открыть предпросмотр и проверить итог", "Сразу закрыть редактор без проверки" }, 0)
+                    };
+                case "sample_label":
+                    return new[]
+                    {
+                        new PuzzleStep("На учебной пробе код L-204. Какую карточку выбрать?",
+                            new[] { "L-204", "L-240", "L-024" }, 0),
+                        new PuzzleStep("Что делать, если маркировка на контейнере не совпадает с журналом?",
+                            new[] { "Отложить запись и запросить повторную сверку", "Самостоятельно угадать правильный код" }, 0)
+                    };
+                case "lab_sequence":
+                    return new[]
+                    {
+                        new PuzzleStep("Какой порядок описывает безопасную учебную работу с макетами?",
+                            new[] { "Прочитать инструкцию тренажёра, сверить карточку, записать результат", "Сначала смешать неизвестные материалы" }, 0),
+                        new PuzzleStep("Что делать после завершения учебной серии?",
+                            new[] { "Проверить журнал и отметить пропущенные поля", "Оставить журнал пустым" }, 0)
+                    };
+                case "quality_control":
+                    return new[]
+                    {
+                        new PuzzleStep("В контрольном листе не заполнено обязательное поле. Что верно?",
+                            new[] { "Отметить запись как неполную до уточнения", "Считать проверку успешной без данных" }, 0),
+                        new PuzzleStep("Как подтвердить качество учебной записи?",
+                            new[] { "Сопоставить её с исходной карточкой и журналом", "Выбрать результат наугад" }, 0)
+                    };
+                case "species_sort":
+                    return new[]
+                    {
+                        new PuzzleStep("У образца широкие листья и зелёная окраска. Что лучше сделать?",
+                            new[] { "Сравнить все признаки с учебным справочником", "Определить вид только по одному признаку" }, 0),
+                        new PuzzleStep("Два образца похожи. Как действовать?",
+                            new[] { "Сверить дополнительные признаки и оставить сомнение отмеченным", "Выбрать любой вариант без проверки" }, 0)
+                    };
+                case "habitat_match":
+                    return new[]
+                    {
+                        new PuzzleStep("Для какого участка в тренажёре характерны влажная почва и тенистая среда?",
+                            new[] { "Лесная опушка у ручья", "Сухая каменистая площадка" }, 0),
+                        new PuzzleStep("Что важно учитывать при сравнении местообитаний?",
+                            new[] { "Набор условий среды, а не один отдельный признак", "Только цвет макета" }, 0)
+                    };
+                case "field_log":
+                    return new[]
+                    {
+                        new PuzzleStep("Как записывать наблюдение, если вид определить не удалось?",
+                            new[] { "Записать видимые признаки и отметить неопределённость", "Придумать название вида" }, 0),
+                        new PuzzleStep("Какая запись полезнее для дальнейшего анализа?",
+                            new[] { "Дата, место и конкретные наблюдаемые признаки", "Только фраза «что-то видел»" }, 0)
+                    };
+                case "clip_order":
+                    return new[]
+                    {
+                        new PuzzleStep("Какой фрагмент обычно открывает короткий учебный ролик?",
+                            new[] { "Вступление, которое знакомит с темой", "Финальные титры" }, 0),
+                        new PuzzleStep("Что проверить при сборке последовательности?",
+                            new[] { "Логические переходы между соседними сценами", "Только номера файлов" }, 0)
+                    };
+                case "audio_sync":
+                    return new[]
+                    {
+                        new PuzzleStep("Что помогает проверить синхронизацию речи и видео?",
+                            new[] { "Совпадение заметных звуковых событий с движением в кадре", "Цвет дорожки на таймлайне" }, 0),
+                        new PuzzleStep("Если звук начинается раньше нужного момента, что сделать?",
+                            new[] { "Скорректировать положение клипа на временной шкале", "Увеличить громкость вместо сдвига" }, 0)
+                    };
+                case "export_review":
+                    return new[]
+                    {
+                        new PuzzleStep("Что проверить перед условным экспортом проекта?",
+                            new[] { "Формат, размер кадра, длительность и наличие нужных дорожек", "Только название папки" }, 0),
+                        new PuzzleStep("Как понять, что финальный файл готов?",
+                            new[] { "Открыть предпросмотр и проверить начало, середину и конец", "Считать готовым сразу после нажатия кнопки" }, 0)
                     };
                 default:
                     return new[]
