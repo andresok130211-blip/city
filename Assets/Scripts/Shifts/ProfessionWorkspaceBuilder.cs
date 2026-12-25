@@ -162,7 +162,7 @@ namespace FirstDay.Shifts
                     Vector3.zero, new Vector3(1.65f, 1.15f, .28f), accent);
                 BoxCollider collider = body.AddComponent<BoxCollider>();
                 collider.size = Vector3.one;
-                WorkplaceActionTarget actionTarget = body.AddComponent<WorkplaceActionTarget>();
+                WorkplaceActionTarget actionTarget = station.AddComponent<WorkplaceActionTarget>();
                 actionTarget.Configure(taskType, GetTaskActionLabel(taskType),
                     GetTaskActionSuccessMessage(taskType), body.GetComponent<Renderer>());
 
@@ -218,6 +218,8 @@ namespace FirstDay.Shifts
                         new Color(.91f, .94f, .95f));
                 }
 
+                AddDetailedEquipment(station.transform, professionId, taskType, i);
+
                 GameObject labelObject = new GameObject("Название станции");
                 labelObject.transform.SetParent(station.transform, false);
                 labelObject.transform.localPosition = new Vector3(0f, .78f, -.22f);
@@ -236,6 +238,101 @@ namespace FirstDay.Shifts
                 station.SetActive(false);
                 taskStations[taskType] = target;
             }
+        }
+
+        private void AddDetailedEquipment(Transform station, string professionId, string taskType, int index)
+        {
+            if (professionId == "programmer")
+            {
+                CreateStationPart(station, "Клавиатура — корпус", new Vector3(0f, -.55f, -.34f),
+                    new Vector3(1.08f, .075f, .34f), new Color(.12f, .15f, .18f));
+                for (int row = 0; row < 3; row++)
+                    for (int key = 0; key < 10; key++)
+                        CreateStationPart(station, "Клавиша " + row + "-" + key,
+                            new Vector3(-.46f + key * .102f, -.5f, -.47f + row * .095f),
+                            new Vector3(.075f, .035f, .065f),
+                            (row == 0 && key == 0) ? new Color(.22f, .72f, .68f) : new Color(.43f, .49f, .55f));
+                CreateStationPart(station, "Мышь", new Vector3(.72f, -.53f, -.38f),
+                    new Vector3(.18f, .09f, .28f), new Color(.24f, .29f, .34f));
+                CreateStationPart(station, "Индикатор питания", new Vector3(.66f, .42f, -.22f),
+                    new Vector3(.09f, .09f, .035f), new Color(.2f, .92f, .66f));
+            }
+            else if (professionId == "electrician")
+            {
+                CreateStationPart(station, "Изолированная панель учебного стенда",
+                    new Vector3(0f, -.48f, -.2f), new Vector3(1.35f, .36f, .1f),
+                    new Color(.17f, .22f, .26f));
+                for (int k = 0; k < 4; k++)
+                {
+                    float x = -.48f + k * .32f;
+                    CreateStationPart(station, "Защищённый модуль " + k,
+                        new Vector3(x, -.48f, -.27f), new Vector3(.22f, .23f, .1f),
+                        new Color(.35f, .42f, .47f));
+                    CreateStationPart(station, "Метка модуля " + k,
+                        new Vector3(x, -.48f, -.33f), new Vector3(.08f, .055f, .025f),
+                        k == index ? new Color(.25f, .92f, .64f) : new Color(.8f, .78f, .56f));
+                }
+                CreateStationPart(station, "Кнопка проверки учебного макета",
+                    new Vector3(.63f, -.48f, -.27f), new Vector3(.16f, .16f, .1f),
+                    new Color(.2f, .7f, .55f));
+            }
+            else if (professionId == "logistician")
+            {
+                CreateStationPart(station, "Основание сортировочной ленты",
+                    new Vector3(0f, -.56f, -.28f), new Vector3(1.5f, .13f, .42f),
+                    new Color(.19f, .24f, .28f));
+                for (int roller = 0; roller < 7; roller++)
+                {
+                    GameObject roll = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    roll.name = "Ролик сортировочной ленты " + roller;
+                    roll.transform.SetParent(station, false);
+                    roll.transform.localPosition = new Vector3(-.62f + roller * .205f, -.47f, -.3f);
+                    roll.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    roll.transform.localScale = new Vector3(.075f, .09f, .075f);
+                    ApplyMaterial(roll, new Color(.47f, .54f, .59f));
+                }
+                CreateStationPart(station, "Корпус ручного сканера",
+                    new Vector3(.68f, -.12f, -.42f), new Vector3(.2f, .32f, .12f),
+                    new Color(.12f, .17f, .2f));
+                CreateStationPart(station, "Окно сканера",
+                    new Vector3(.68f, -.18f, -.49f), new Vector3(.13f, .07f, .025f),
+                    new Color(.22f, .86f, .76f));
+                CreateStationPart(station, "Лента этикетки",
+                    new Vector3(-.42f, .25f, -.24f), new Vector3(.38f, .23f, .025f),
+                    new Color(.93f, .91f, .82f));
+            }
+            else if (professionId == "barista")
+            {
+                CreateStationPart(station, "Корпус кофемашины",
+                    new Vector3(-.2f, -.12f, -.28f), new Vector3(.88f, .75f, .4f),
+                    new Color(.19f, .22f, .24f));
+                CreateStationPart(station, "Передняя панель кофемашины",
+                    new Vector3(-.2f, -.08f, -.5f), new Vector3(.72f, .38f, .035f),
+                    new Color(.1f, .15f, .18f));
+                for (int button = 0; button < 3; button++)
+                    CreateStationPart(station, "Кнопка кофемашины " + button,
+                        new Vector3(-.43f + button * .22f, -.08f, -.53f),
+                        new Vector3(.11f, .1f, .035f),
+                        button == index ? new Color(.28f, .86f, .67f) : new Color(.67f, .73f, .76f));
+                CylinderPart(station, "Кофемолка", new Vector3(.58f, -.13f, -.3f),
+                    new Vector3(.2f, .34f, .2f), new Color(.3f, .34f, .37f));
+                CylinderPart(station, "Чашка для эспрессо", new Vector3(.4f, -.52f, -.38f),
+                    new Vector3(.16f, .18f, .16f), new Color(.91f, .93f, .9f));
+                CreateStationPart(station, "Поддон кофемашины",
+                    new Vector3(-.18f, -.57f, -.42f), new Vector3(.82f, .07f, .34f),
+                    new Color(.45f, .5f, .53f));
+            }
+        }
+
+        private void CylinderPart(Transform parent, string partName, Vector3 localPosition,
+            Vector3 localScale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            part.name = partName;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = localScale;
+            ApplyMaterial(part, color);
         }
 
         private GameObject CreateStationPart(Transform parent, string partName,
