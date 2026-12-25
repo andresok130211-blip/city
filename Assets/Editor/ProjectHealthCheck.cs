@@ -214,6 +214,9 @@ namespace FirstDay.EditorTools
                     errors.Add("Нет отдельного 3D-рабочего места для профессии: " + ids[i]);
                 if (!selection.Contains("\"" + ids[i] + "\""))
                     errors.Add("Нет карточки выбора профессии: " + names[i]);
+                if (!workspace.Contains("case \"" + ids[i] + "\"") ||
+                    !workspace.Contains("taskTypes = new[]"))
+                    errors.Add("Не настроены станции заданий профессии: " + ids[i]);
             }
         }
 
