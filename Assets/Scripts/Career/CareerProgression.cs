@@ -105,8 +105,9 @@ namespace FirstDay.Career
             }
         }
 
-        private static ProfessionCareerProgress FindOrCreateProfessionProgress(string professionId)
+        private static ProfessionCareerProgress FindOrCreateProfessionProgress(string professionId, out bool created)
         {
+            created = false;
             if (string.IsNullOrEmpty(professionId)) return null;
 
             CareerSaveData save = Data;
@@ -120,19 +121,21 @@ namespace FirstDay.Career
                     return existing;
             }
 
-            ProfessionCareerProgress created = new ProfessionCareerProgress();
-            created.professionId = professionId;
+            ProfessionCareerProgress newProgress = new ProfessionCareerProgress();
+            newProgress.professionId = professionId;
             ProfessionCareerProgress[] expanded = new ProfessionCareerProgress[save.professionProgress.Length + 1];
             Array.Copy(save.professionProgress, expanded, save.professionProgress.Length);
-            expanded[expanded.Length - 1] = created;
+            expanded[expanded.Length - 1] = newProgress;
             save.professionProgress = expanded;
-            return created;
+            created = true;
+            return newProgress;
         }
 
         public static ProfessionCareerProgress GetProfessionProgress(string professionId)
         {
-            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId);
-            if (progress != null) Save();
+            bool created;
+            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out created);
+            if (created) Save();
             return progress;
         }
 
@@ -169,7 +172,8 @@ namespace FirstDay.Career
             CareerSaveData save = Data;
             int safeCoins = Mathf.Max(0, coins);
             int safeExperience = Mathf.Max(0, experience);
-            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId);
+            bool created;
+            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out created);
 
             save.coins += safeCoins;
             save.experience += safeExperience;
