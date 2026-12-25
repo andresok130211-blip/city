@@ -115,6 +115,8 @@ namespace FirstDay.Shifts
                 preparedDrinkCup = null;
                 StartCoroutine(DeliverPreparedCup(cupToDeliver, served.transform));
             }
+            else if (coffeeMachineBusy)
+                StartCoroutine(DeliverCupWhenReady(served.transform));
             served.MarkOrderServed();
             baristaQueue.RemoveAt(0);
             Vector3[] queueSlots =
@@ -182,6 +184,16 @@ namespace FirstDay.Shifts
             if (coffeeMachineLever != null) coffeeMachineLever.localRotation = leverStart;
             SetMachineIndicator(new Color(.28f, .82f, .55f));
             coffeeMachineBusy = false;
+        }
+
+        private IEnumerator DeliverCupWhenReady(Transform customer)
+        {
+            while (coffeeMachineBusy && preparedDrinkCup == null)
+                yield return null;
+            if (preparedDrinkCup == null) yield break;
+            GameObject cup = preparedDrinkCup;
+            preparedDrinkCup = null;
+            yield return StartCoroutine(DeliverPreparedCup(cup, customer));
         }
 
         private IEnumerator DeliverPreparedCup(GameObject cup, Transform customer)
