@@ -327,6 +327,28 @@ namespace FirstDay.Shifts
             return Vector3.Distance(player.position, target.transform.position) <= 3.5f;
         }
 
+        private bool TryGetFocusedHit(Transform player, float maxDistance, out RaycastHit selectedHit)
+        {
+            selectedHit = new RaycastHit();
+            if (workspaceCamera == null || player == null) return false;
+            Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
+            RaycastHit[] hits = Physics.RaycastAll(ray, maxDistance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float nearest = maxDistance;
+            bool found = false;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider candidate = hits[i].collider;
+                if (candidate == null || hits[i].distance >= nearest) continue;
+                Transform candidateTransform = candidate.transform;
+                if (candidateTransform == player || candidateTransform.IsChildOf(player)) continue;
+                selectedHit = hits[i];
+                nearest = hits[i].distance;
+                found = true;
+            }
+            return found;
+        }
+
         public bool TryUseFocusedProp(Transform player, out string message)
         {
             message = "Наведи центр камеры на интерактивный предмет.";
@@ -339,10 +361,8 @@ namespace FirstDay.Shifts
                 return true;
             }
 
-            Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
             RaycastHit hit;
-            if (!Physics.Raycast(ray, out hit, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                return false;
+            if (!TryGetFocusedHit(player, 30f, out hit)) return false;
             WorkplacePropInteractable prop = hit.collider.GetComponentInParent<WorkplacePropInteractable>();
             if (prop == null) return false;
 
@@ -363,10 +383,8 @@ namespace FirstDay.Shifts
             if (workspaceCamera == null || currentActionTarget == null || player == null)
                 return false;
 
-            Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
             RaycastHit hit;
-            if (!Physics.Raycast(ray, out hit, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                return false;
+            if (!TryGetFocusedHit(player, 30f, out hit)) return false;
 
             WorkplaceActionTarget target = hit.collider.GetComponentInParent<WorkplaceActionTarget>();
             if (target == null || target != currentActionTarget)
