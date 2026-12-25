@@ -402,7 +402,7 @@ namespace FirstDay.EditorTools
 
         private static void CheckShiftQuality(List<string> errors)
         {
-            string runner = File.Exists(RunnerPath) ? File.ReadAllText(RunnerPath) : string.Empty;
+            string runner = File.Exists(RunnerScriptPath) ? File.ReadAllText(RunnerScriptPath) : string.Empty;
             string training = File.Exists(TrainingScriptPath) ? File.ReadAllText(TrainingScriptPath) : string.Empty;
             string workspace = File.Exists(WorkspaceScriptPath) ? File.ReadAllText(WorkspaceScriptPath) : string.Empty;
             const string dragPath = "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs";
