@@ -15,11 +15,18 @@ namespace FirstDay.Shifts
         private bool moving;
         private Vector3 baseScale;
         private readonly Dictionary<int, Material> npcMaterials = new Dictionary<int, Material>();
+        private string displayName;
+        private string role;
+        private string[] dialogueLines;
+        private int dialogueIndex;
 
         public void Configure(string displayName, string role, Color uniformColor,
             Vector3[] localWaypoints, float moveSpeed, Camera cameraToFace)
         {
             viewCamera = cameraToFace;
+            this.displayName = displayName;
+            this.role = role;
+            dialogueLines = BuildDialogue(role);
             speed = Mathf.Clamp(moveSpeed, 0.25f, 1.2f);
             moving = localWaypoints != null && localWaypoints.Length > 1;
             baseScale = transform.localScale;
@@ -39,6 +46,35 @@ namespace FirstDay.Shifts
                 waypointIndex = 1;
             }
         }
+
+        private string[] BuildDialogue(string npcRole)
+        {
+            if (npcRole.Contains("Разработчик") || npcRole.Contains("команде"))
+                return new[] { "Привет! Я проверяю соседний модуль. Если найдёшь ошибку — сначала воспроизведи её, а потом проверь исправление.", "Совет: разбивай большую задачу на маленькие шаги и проверяй каждый отдельно.", "После исправления не забудь прогнать тесты ещё раз." };
+            if (npcRole.Contains("Учебный стенд"))
+                return new[] { "Добро пожаловать! Здесь всё учебное и виртуальное. Работай только с обозначениями на экране.", "Сначала внимательно изучи условие задания, затем выбери подходящий учебный модуль.", "Не торопись: в этой тренировке важнее аккуратность и проверка результата." };
+            if (npcRole.Contains("склада") || npcRole.Contains("Складская"))
+                return new[] { "Привет! Сверяй маркировку посылок с заданием и не путай зоны отправки.", "Перед перемещением груза проверь, что маршрут свободен и пункт назначения указан верно.", "Хорошая сортировка начинается с внимательной проверки этикетки." };
+            if (npcRole.Contains("Приём"))
+                return new[] { "Здравствуйте! Новые отправления нужно проверить и распределить по направлениям.", "Если маркировка не совпадает с накладной, отложи отправление для повторной проверки.", "После сортировки убедись, что все посылки учтены." };
+            if (npcRole.Contains("Ожидает"))
+                return new[] { "Здравствуйте! Можно, пожалуйста, посмотреть меню? Я пока выбираю напиток.", "Спасибо! Я подожду здесь, пока заказ будет готов.", "У меня всё, спасибо за помощь!" };
+            if (npcRole.Contains("бариста"))
+                return new[] { "Привет! Я помогу подготовить стойку. Следи за порядком этапов рецепта.", "Перед выдачей проверь, что заказ соответствует запросу посетителя.", "Чистая рабочая зона помогает не перепутать заказы." };
+            return new[] { "Привет! Если нужна помощь, внимательно прочитай описание текущего задания.", "Сначала осмотрись, а затем приступай к работе.", "Удачной смены!" };
+        }
+
+        public string GetNextDialogue()
+        {
+            if (dialogueLines == null || dialogueLines.Length == 0)
+                return displayName + ": Привет! Удачной смены.";
+            string line = displayName + ": " + dialogueLines[dialogueIndex];
+            dialogueIndex = (dialogueIndex + 1) % dialogueLines.Length;
+            return line;
+        }
+
+        public string DisplayName => displayName;
+        public string Role => role;
 
         private void BuildCharacter(string displayName, string role, Color uniformColor)
         {
