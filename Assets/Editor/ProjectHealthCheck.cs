@@ -340,6 +340,11 @@ namespace FirstDay.EditorTools
                 errors.Add("Не настроены парные передачи предметов между NPC или реакция посетителя на получение заказа.");
             if (!npcCode.Contains("BuildWorkActivities") || !npcCode.Contains("activityLabel") || !npcCode.Contains("leftWork = 28f") || !npcCode.Contains("rightWork = -35f"))
                 errors.Add("NPC не имеют ролевых рабочих циклов и подписей текущей активности.");
+            if (!npcCode.Contains("ConfigureQueueCustomer") || !npcCode.Contains("customerPatience") ||
+                !npcCode.Contains("patienceExpired") || !npcCode.Contains("Заказ: ") ||
+                !workspaceCode.Contains("Посетитель 2") || !workspaceCode.Contains("Посетитель 3") ||
+                !workspaceCode.Contains("капучино") || !workspaceCode.Contains("чай с лимоном"))
+                errors.Add("В кофейне отсутствует очередь посетителей, индивидуальные заказы или таймер ожидания.");
             if (!npcCode.Contains("NotifyShiftProgress") || !npcCode.Contains("stopTimer") ||
                 !npcCode.Contains("leftArm.localRotation") || !npcCode.Contains("rightArm.localRotation") ||
                 !workspaceCode.Contains("NotifyNpcShiftProgress") ||
