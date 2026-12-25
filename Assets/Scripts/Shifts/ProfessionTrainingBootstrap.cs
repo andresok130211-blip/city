@@ -180,7 +180,7 @@ namespace FirstDay.Shifts
                 Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, 0f)).gameObject;
             selectionPanel.GetComponent<Image>().raycastTarget = false;
             selectionSummary = MakeText(selectionPanel.transform, "Сводка карьеры", "", 20,
-                new Vector2(.5f, .77f), new Vector2(.5f, .77f), new Vector2(1250, 65), Vector2.zero,
+                new Vector2(.5f, .775f), new Vector2(.5f, .775f), new Vector2(1450, 105), Vector2.zero,
                 new Color(.75f, .86f, .92f), TextAnchor.MiddleCenter);
 
             CreateProfessionButton(selectionPanel.transform, "Программист",
@@ -776,7 +776,8 @@ namespace FirstDay.Shifts
                 "Всего: " + save.coins + " монет · " + save.experience + " опыта · " +
                 save.completedShifts + " смен\n" +
                 "Всего звёзд: " + save.totalStars + " · Идеальных смен: " + save.perfectShifts + "\n\n" +
-                CareerProgression.BuildProfileSummary();
+                CareerProgression.BuildProfileSummary() + "\n\n" +
+                CareerProgression.BuildAchievementsSummary();
         }
 
         private void ReturnToSelection()
@@ -804,7 +805,8 @@ namespace FirstDay.Shifts
             selectionSummary.text = "Монеты: " + save.coins + "   Опыт: " + save.experience +
                 "   Смен: " + save.completedShifts + "   Звёзды: " + save.totalStars +
                 "   Идеальных: " + save.perfectShifts + "\n" +
-                CareerProgression.BuildProfileSummary();
+                CareerProgression.BuildProfileSummary() + "\n" +
+                CareerProgression.BuildAchievementsSummary();
         }
 
         private void RefreshProfessionCards()
