@@ -124,7 +124,8 @@ namespace FirstDay.Shifts
                 feedbackText.text = "Подойди к персонажу ближе, чтобы поговорить.";
                 return;
             }
-            feedbackText.text = nearbyNpc.GetNextDialogue();
+            string taskType = runner != null && runner.CurrentTask != null ? runner.CurrentTask.type : string.Empty;
+            feedbackText.text = nearbyNpc.GetNextDialogue(taskType);
         }
 
         private void BuildInterface()
@@ -232,7 +233,7 @@ namespace FirstDay.Shifts
             useButton.onClick.AddListener(UseWorkplaceObject);
             useButton.gameObject.SetActive(false);
 
-            talkButton = MakeButton(taskPanel.transform, "Поговорить с персонажем", "ПОГОВОРИТЬ",
+            talkButton = MakeButton(taskPanel.transform, "Поговорить с персонажем", "СПРОСИТЬ СОВЕТ",
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(340, 76), new Vector2(-210, 145));
             talkButton.onClick.AddListener(TalkToNearbyNpc);
             talkButton.gameObject.SetActive(false);
@@ -602,6 +603,8 @@ namespace FirstDay.Shifts
             string message;
             if (workspace.TryUseFocusedProp(activePlayer.transform, out message))
             {
+                Text useLabel = useButton != null ? useButton.GetComponentInChildren<Text>() : null;
+                if (useLabel != null) useLabel.text = workspace.IsCarryingObject ? "ПОЛОЖИТЬ ПРЕДМЕТ" : "ИСПОЛЬЗОВАТЬ ОБЪЕКТ";
                 feedbackText.text = message;
                 return;
             }
