@@ -1,0 +1,303 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace FirstDay.Shifts
+{
+    /// <summary>Лёгкие 3D-блок-ауты рабочих мест для учебного центра.</summary>
+    public sealed class ProfessionWorkspaceBuilder : MonoBehaviour
+    {
+        private Transform workspaceRoot;
+        private Camera workspaceCamera;
+        private readonly Dictionary<int, Material> materials = new Dictionary<int, Material>();
+
+        private void Awake()
+        {
+            CreateCameraAndLight();
+        }
+
+        public void Build(string professionId)
+        {
+            if (workspaceRoot != null) Destroy(workspaceRoot.gameObject);
+            workspaceRoot = new GameObject("3D рабочее место — " + professionId).transform;
+            BuildRoomShell();
+
+            switch (professionId)
+            {
+                case "programmer": BuildProgrammerWorkplace(); break;
+                case "electrician": BuildElectricianWorkplace(); break;
+                case "logistician": BuildLogisticianWorkplace(); break;
+                case "barista": BuildBaristaWorkplace(); break;
+                default: BuildTrainingCenter(); break;
+            }
+        }
+
+        private void CreateCameraAndLight()
+        {
+            GameObject cameraObject = new GameObject("Камера 3D рабочего места");
+            workspaceCamera = cameraObject.AddComponent<Camera>();
+            workspaceCamera.tag = "MainCamera";
+            workspaceCamera.clearFlags = CameraClearFlags.SolidColor;
+            workspaceCamera.backgroundColor = new Color(.055f, .09f, .13f, 1f);
+            workspaceCamera.fieldOfView = 48f;
+            workspaceCamera.nearClipPlane = .1f;
+            workspaceCamera.farClipPlane = 100f;
+            cameraObject.transform.position = new Vector3(0, 4.7f, -11.5f);
+            cameraObject.transform.LookAt(new Vector3(0, 1.15f, 0));
+
+            GameObject lightObject = new GameObject("Свет учебного центра");
+            Light light = lightObject.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = .9f;
+            light.shadows = LightShadows.Soft;
+            lightObject.transform.rotation = Quaternion.Euler(48f, -28f, 0f);
+            RenderSettings.ambientLight = new Color(.57f, .61f, .66f, 1f);
+        }
+
+        private void BuildRoomShell()
+        {
+            Cube("Пол", new Vector3(0, -.16f, 0), new Vector3(13, .32f, 13), new Color(.28f, .33f, .37f));
+            Cube("Стена задняя", new Vector3(0, 2.2f, 6.35f), new Vector3(13, 4.4f, .25f), new Color(.75f, .8f, .83f));
+            Cube("Стена левая", new Vector3(-6.35f, 2.2f, 0), new Vector3(.25f, 4.4f, 12.5f), new Color(.68f, .74f, .78f));
+            Cube("Стена правая", new Vector3(6.35f, 2.2f, 0), new Vector3(.25f, 4.4f, 12.5f), new Color(.68f, .74f, .78f));
+            Cube("Плинтус задний", new Vector3(0, .13f, 6.18f), new Vector3(12.7f, .22f, .06f), new Color(.19f, .3f, .36f));
+            Cube("Потолочная балка", new Vector3(0, 4.25f, 0), new Vector3(12.7f, .16f, 12.5f), new Color(.87f, .9f, .91f));
+            for (int i = 0; i < 3; i++)
+            {
+                float x = -3.8f + i * 3.8f;
+                Cube("Световая панель " + i, new Vector3(x, 4.12f, 0), new Vector3(1.7f, .035f, .65f), new Color(.95f, .98f, 1f));
+            }
+        }
+
+        private void BuildTrainingCenter()
+        {
+            Label("ЦЕНТР ПРОФЕССИЙ", new Vector3(0, 3.15f, 5.95f), 38, Color.white);
+            BuildDesk(new Vector3(-3.1f, 0, 1.65f), new Color(.18f, .35f, .5f));
+            Monitor(new Vector3(-3.1f, 1.45f, 1.9f), new Color(.15f, .6f, .72f));
+            Label("IT", new Vector3(-3.1f, 2.5f, 2.2f), 26, new Color(.3f, .85f, 1f));
+
+            Workbench(new Vector3(3.1f, 0, 1.65f), new Color(.36f, .42f, .48f));
+            TrainingPanel(new Vector3(3.1f, 1.65f, 2.1f));
+            Label("СТЕНД", new Vector3(3.1f, 2.6f, 2.25f), 22, Color.white);
+
+            Shelf(new Vector3(-3.1f, 0, -2.25f));
+            Label("СКЛАД", new Vector3(-3.1f, 2.7f, -1.5f), 24, new Color(1f, .83f, .45f));
+
+            Counter(new Vector3(3.1f, 0, -2.15f));
+            CoffeeMachine(new Vector3(3.2f, 1.05f, -1.15f));
+            Label("КАФЕ", new Vector3(3.1f, 2.55f, -1.0f), 24, new Color(1f, .82f, .56f));
+        }
+
+        private void BuildProgrammerWorkplace()
+        {
+            Label("IT-ЛАБОРАТОРИЯ", new Vector3(0, 3.15f, 5.95f), 38, Color.white);
+            BuildDesk(Vector3.zero, new Color(.2f, .34f, .48f));
+            Monitor(new Vector3(-1.25f, 1.45f, .25f), new Color(.12f, .72f, .78f));
+            Monitor(new Vector3(1.15f, 1.45f, .25f), new Color(.2f, .48f, .82f));
+            Cube("Клавиатура", new Vector3(0, .92f, -.65f), new Vector3(1.45f, .07f, .42f), new Color(.15f, .18f, .22f));
+            Cube("Системный блок", new Vector3(2.5f, .85f, .65f), new Vector3(.55f, 1.25f, .75f), new Color(.12f, .16f, .2f));
+            for (int i = 0; i < 4; i++)
+                Cube("Индикатор системного блока " + i, new Vector3(2.5f, .55f + i * .17f, .26f),
+                    new Vector3(.08f, .08f, .025f), i % 2 == 0 ? new Color(.2f, .85f, .65f) : new Color(.25f, .55f, .95f));
+            Cube("Стеллаж серверов", new Vector3(-3.2f, 1.3f, 2.4f), new Vector3(1.15f, 2.6f, .8f), new Color(.16f, .21f, .26f));
+            Label("РАБОЧАЯ СТАНЦИЯ", new Vector3(0, 2.8f, 2.9f), 22, new Color(.4f, .85f, 1f));
+        }
+
+        private void BuildElectricianWorkplace()
+        {
+            Label("УЧЕБНАЯ МАСТЕРСКАЯ", new Vector3(0, 3.15f, 5.95f), 36, Color.white);
+            Workbench(new Vector3(0, 0, .7f), new Color(.34f, .39f, .43f));
+            TrainingPanel(new Vector3(0, 1.75f, 1.2f));
+            Cube("Закрытый корпус учебного стенда", new Vector3(0, 1.05f, .35f), new Vector3(2.8f, 1.15f, .35f), new Color(.16f, .2f, .24f));
+            for (int i = 0; i < 4; i++)
+            {
+                Color indicator = i % 2 == 0 ? new Color(.24f, .83f, .63f) : new Color(.26f, .58f, .94f);
+                Sphere("Виртуальный индикатор " + i, new Vector3(-.9f + i * .6f, 1.25f, .14f), .16f, indicator);
+            }
+            Cube("Шкаф учебных модулей", new Vector3(-3.3f, 1.2f, 2.3f), new Vector3(1.1f, 2.4f, .72f), new Color(.48f, .54f, .58f));
+            Label("ТОЛЬКО УЧЕБНЫЙ МАКЕТ", new Vector3(0, 2.95f, 2.15f), 22, new Color(.35f, .82f, .75f));
+        }
+
+        private void BuildLogisticianWorkplace()
+        {
+            Label("СКЛАД ОТПРАВЛЕНИЙ", new Vector3(0, 3.15f, 5.95f), 37, Color.white);
+            Shelf(new Vector3(-3.1f, 0, 1.4f));
+            Shelf(new Vector3(3.1f, 0, 1.4f));
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -2f + i * .85f;
+                Cube("Посылка " + i, new Vector3(x, .48f, -1.4f), new Vector3(.62f, .62f, .62f),
+                    i % 2 == 0 ? new Color(.72f, .48f, .27f) : new Color(.83f, .68f, .42f));
+            }
+            Cube("Основание тележки", new Vector3(0, .55f, -2.75f), new Vector3(1.7f, .15f, .9f), new Color(.2f, .4f, .55f));
+            for (int i = 0; i < 4; i++)
+                Cylinder("Колесо тележки " + i,
+                    new Vector3(i < 2 ? -.65f : .65f, .22f, i % 2 == 0 ? -3.05f : -2.45f),
+                    new Vector3(.14f, .13f, .14f), new Color(.15f, .18f, .2f));
+            Cube("Стойка сканера", new Vector3(0, 1.35f, 1.9f), new Vector3(.75f, 1.8f, .55f), new Color(.28f, .37f, .44f));
+            Cube("Экран сканера", new Vector3(0, 1.75f, 1.59f), new Vector3(.62f, .45f, .035f), new Color(.18f, .65f, .72f));
+        }
+
+        private void BuildBaristaWorkplace()
+        {
+            Label("УЧЕБНАЯ КОФЕЙНЯ", new Vector3(0, 3.15f, 5.95f), 38, Color.white);
+            Counter(Vector3.zero);
+            CoffeeMachine(new Vector3(-1.8f, 1.05f, .55f));
+            for (int i = 0; i < 3; i++)
+            {
+                Cylinder("Чашка " + i, new Vector3(.35f + i * .68f, 1.12f, .5f),
+                    new Vector3(.22f, .28f, .22f), new Color(.92f, .94f, .96f));
+                Cylinder("Блюдце " + i, new Vector3(.35f + i * .68f, .86f, .5f),
+                    new Vector3(.33f, .035f, .33f), new Color(.82f, .87f, .9f));
+            }
+            Cube("Меню на стене", new Vector3(0, 2.45f, 5.95f), new Vector3(3.4f, 1.55f, .12f), new Color(.14f, .2f, .24f));
+            Label("МЕНЮ • ЗАКАЗЫ • ВЫДАЧА", new Vector3(0, 2.5f, 5.85f), 22, new Color(1f, .85f, .62f));
+            Cube("Витрина", new Vector3(3.1f, 1.1f, 1.5f), new Vector3(1.3f, 1.25f, .85f), new Color(.55f, .7f, .75f));
+            Cube("Стеклянная полка витрины", new Vector3(3.1f, 1.78f, 1.5f), new Vector3(1.35f, .06f, .9f), new Color(.78f, .87f, .9f));
+        }
+
+        private void BuildDesk(Vector3 position, Color color)
+        {
+            Cube("Столешница", position + new Vector3(0, .9f, 0), new Vector3(3.8f, .16f, 1.5f), color);
+            for (int i = 0; i < 4; i++)
+                Cube("Опора стола " + i,
+                    position + new Vector3(i < 2 ? -1.65f : 1.65f, .42f, i % 2 == 0 ? -.58f : .58f),
+                    new Vector3(.13f, .85f, .13f), new Color(.18f, .23f, .27f));
+            Cube("Сиденье стула", position + new Vector3(0, .55f, -1.6f), new Vector3(1.05f, .15f, .85f), new Color(.2f, .32f, .42f));
+            Cube("Спинка стула", position + new Vector3(0, 1.05f, -2f), new Vector3(1.05f, .9f, .15f), new Color(.2f, .32f, .42f));
+        }
+
+        private void Workbench(Vector3 position, Color color)
+        {
+            Cube("Верстак", position + new Vector3(0, .92f, 0), new Vector3(4.2f, .2f, 1.45f), color);
+            for (int i = 0; i < 4; i++)
+                Cube("Ножка верстака " + i,
+                    position + new Vector3(i < 2 ? -1.85f : 1.85f, .42f, i % 2 == 0 ? -.58f : .58f),
+                    new Vector3(.15f, .85f, .15f), new Color(.18f, .23f, .27f));
+        }
+
+        private void Monitor(Vector3 position, Color screenColor)
+        {
+            Cube("Монитор корпус", position, new Vector3(1.45f, .95f, .15f), new Color(.1f, .14f, .18f));
+            Cube("Экран монитора", position + new Vector3(0, 0, -.09f), new Vector3(1.28f, .78f, .025f), screenColor);
+            Cube("Подставка монитора", position + new Vector3(0, -.58f, .03f), new Vector3(.18f, .2f, .18f), new Color(.16f, .2f, .24f));
+        }
+
+        private void TrainingPanel(Vector3 position)
+        {
+            Cube("Панель учебных символов", position, new Vector3(3.7f, 1.25f, .18f), new Color(.13f, .19f, .24f));
+            for (int i = 0; i < 4; i++)
+            {
+                Color c = i % 2 == 0 ? new Color(.27f, .82f, .68f) : new Color(.32f, .61f, .91f);
+                Cube("Модуль символа " + i, position + new Vector3(-1.25f + i * .83f, 0, -.13f),
+                    new Vector3(.48f, .55f, .08f), c);
+            }
+        }
+
+        private void Shelf(Vector3 position)
+        {
+            for (int level = 0; level < 3; level++)
+                Cube("Полка склада " + level, position + new Vector3(0, .65f + level * .85f, 0),
+                    new Vector3(2.5f, .12f, .8f), new Color(.24f, .32f, .39f));
+            for (int side = 0; side < 2; side++)
+                Cube("Стойка стеллажа " + side, position + new Vector3(side == 0 ? -1.15f : 1.15f, 1.55f, 0),
+                    new Vector3(.12f, 3.2f, .85f), new Color(.3f, .4f, .46f));
+            for (int i = 0; i < 4; i++)
+                Cube("Коробка на стеллаже " + i,
+                    position + new Vector3(-.72f + (i % 2) * 1.15f, .99f + (i / 2) * .85f, -.02f),
+                    new Vector3(.78f, .55f, .58f), new Color(.74f, .51f, .3f));
+        }
+
+        private void Counter(Vector3 position)
+        {
+            Cube("Стойка обслуживания", position + new Vector3(0, .58f, .65f),
+                new Vector3(5.2f, 1.15f, 1.25f), new Color(.35f, .25f, .2f));
+            Cube("Столешница стойки", position + new Vector3(0, 1.19f, .65f),
+                new Vector3(5.35f, .12f, 1.38f), new Color(.79f, .72f, .62f));
+        }
+
+        private void CoffeeMachine(Vector3 position)
+        {
+            Cube("Корпус учебной кофемашины", position, new Vector3(1.2f, 1.15f, .75f), new Color(.24f, .28f, .31f));
+            Cube("Экран кофемашины", position + new Vector3(0, .2f, -.39f),
+                new Vector3(.48f, .28f, .025f), new Color(.25f, .7f, .74f));
+            Cylinder("Основание чашки", position + new Vector3(0, -.48f, -.4f),
+                new Vector3(.42f, .06f, .32f), new Color(.68f, .72f, .75f));
+        }
+
+        private void Label(string value, Vector3 position, int size, Color color)
+        {
+            GameObject go = new GameObject("Надпись — " + value);
+            go.transform.SetParent(workspaceRoot, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = Quaternion.Euler(0, 0, 0);
+            TextMesh mesh = go.AddComponent<TextMesh>();
+            mesh.text = value;
+            mesh.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            mesh.fontSize = size;
+            mesh.characterSize = .035f;
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.color = color;
+        }
+
+        private void Cube(string name, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(workspaceRoot, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = scale;
+            ApplyMaterial(go, color);
+        }
+
+        private void Cylinder(string name, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = name;
+            go.transform.SetParent(workspaceRoot, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = scale;
+            ApplyMaterial(go, color);
+        }
+
+        private void Sphere(string name, Vector3 position, float scale, Color color)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = name;
+            go.transform.SetParent(workspaceRoot, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = Vector3.one * scale;
+            ApplyMaterial(go, color);
+        }
+
+        private void ApplyMaterial(GameObject go, Color color)
+        {
+            Collider collider = go.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = go.GetComponent<Renderer>();
+            if (renderer == null) return;
+
+            Color32 c = color;
+            int key = (c.r << 24) | (c.g << 16) | (c.b << 8) | c.a;
+            Material material;
+            if (!materials.TryGetValue(key, out material))
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                if (shader == null) shader = Shader.Find("Unlit/Color");
+                material = new Material(shader);
+                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+                else material.color = color;
+                material.enableInstancing = true;
+                materials[key] = material;
+            }
+            renderer.sharedMaterial = material;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Material material in materials.Values)
+                if (material != null) Destroy(material);
+        }
+    }
+}
