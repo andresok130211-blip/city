@@ -600,6 +600,12 @@ namespace FirstDay.Shifts
                 return;
 
             string message;
+            if (workspace.TryUseFocusedProp(activePlayer.transform, out message))
+            {
+                feedbackText.text = message;
+                return;
+            }
+
             if (!workspace.TryUseCurrentTask(runner.CurrentTask.type, activePlayer.transform, out message))
             {
                 feedbackText.text = message;
