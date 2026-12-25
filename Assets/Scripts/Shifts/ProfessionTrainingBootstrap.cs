@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.InputSystem.UI;
 using FirstDay.Career;
 using FirstDay.Mobile;
 
@@ -87,7 +88,7 @@ namespace FirstDay.Shifts
             safe.AddComponent<ClinicSafeArea>();
 
             if (FindObjectOfType<EventSystem>() == null)
-                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
             MakePanel(safe.transform, "Фон", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
                 new Color(.035f, .07f, .11f, .30f));
@@ -148,7 +149,7 @@ namespace FirstDay.Shifts
             interactButton.onClick.AddListener(InteractWithWorkplace);
 
             Button leave = MakeButton(taskPanel.transform, "Отмена смены", "К ВЫБОРУ ПРОФЕССИЙ",
-                new Vector2(0, 0), new Vector2(0, 0), new Vector2(340, 68), new Vector2(180, 58));
+                new Vector2(0, 1), new Vector2(0, 1), new Vector2(340, 68), new Vector2(180, -55));
             leave.onClick.AddListener(ReturnToSelection);
 
             resultPanel = MakePanel(safe.transform, "Итоги смены", Vector2.zero, Vector2.one,
