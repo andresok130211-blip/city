@@ -180,9 +180,12 @@ namespace FirstDay.Shifts
                 handoffMaterial = null;
                 ownsHandoffProp = false;
             }
-            activityLabel = workActivities != null && workActivities.Length > 0
-                ? workActivities[workActivityIndex] : "На рабочем месте";
-            if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
+            activityLabel = isQueueCustomer
+                ? (patienceExpired ? "Ожидание затянулось" : (customerQueuePosition == 0 ? "Ожидает заказ" : "Стоит в очереди"))
+                : (workActivities != null && workActivities.Length > 0
+                    ? workActivities[workActivityIndex] : "На рабочем месте");
+            if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel +
+                (isQueueCustomer ? "\nЗаказ: " + customerOrder : "");
         }
 
         private string[] BuildWorkActivities(string npcRole)
@@ -332,7 +335,8 @@ namespace FirstDay.Shifts
                 if (reactionTimer <= 0f)
                 {
                     reacting = false;
-                    if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
+                    if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel +
+                        (isQueueCustomer ? "\nЗаказ: " + customerOrder : "");
                 }
             }
 
