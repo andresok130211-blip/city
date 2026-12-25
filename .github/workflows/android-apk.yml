@@ -99,6 +99,8 @@ jobs:
               assert hint in npc_code, f"Missing contextual NPC hint: {hint}"
           assert "nearbyNpc.GetNextDialogue(taskType)" in training_code, "Current-task NPC hints are not wired to UI"
           assert "workspace.IsCarryingObject" in training_code, "Carry button label is not state-aware"
+          assert "SetShiftProgress" in npc_code and "Статус смены: завершено" in npc_code, "NPC shift progress dialogue is missing"
+          assert "UpdateNpcShiftProgress" in workspace_code and "workspace.UpdateNpcShiftProgress(completed, total" in training_code, "NPC progress broadcast is not wired"
           assert "requiredPlacementSurface" in prop_code and "hitCollider != requiredPlacementSurface" in prop_code, "Designated destination validation is missing"
           assert "placedSuccessfully = true" in prop_code, "Successful placement signal is missing"
           assert "Коллайдер платформы тележки" in workspace_code, "Cart destination collider is missing"
