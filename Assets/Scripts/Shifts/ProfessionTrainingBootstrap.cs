@@ -1,0 +1,448 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using FirstDay.Career;
+using FirstDay.Mobile;
+
+namespace FirstDay.Shifts
+{
+    /// <summary>Интерактивный мобильный тренажёр четырёх профессий MVP.</summary>
+    public sealed class ProfessionTrainingBootstrap : MonoBehaviour
+    {
+        [SerializeField] private TextAsset scenarioDatabase;
+
+        private Font font;
+        private ProfessionShiftRunner runner;
+        private GameObject selectionPanel, taskPanel, resultPanel;
+        private Text selectionSummary, taskName, taskDescription, taskProgress;
+        private Text puzzlePrompt, feedbackText, resultSummary;
+        private Transform optionRoot;
+        private int puzzleIndex;
+        private PuzzleStep[] puzzleSteps;
+
+        private sealed class PuzzleStep
+        {
+            public readonly string prompt;
+            public readonly string[] options;
+            public readonly int correctIndex;
+
+            public PuzzleStep(string prompt, string[] options, int correct)
+            {
+                this.prompt = prompt;
+                this.options = options;
+                correctIndex = correct;
+            }
+        }
+
+        private void Start()
+        {
+            Time.timeScale = 1f;
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            runner = gameObject.AddComponent<ProfessionShiftRunner>();
+            runner.TaskChanged += OnTaskChanged;
+            BuildInterface();
+            ShowSelection();
+        }
+
+        private void OnDestroy()
+        {
+            if (runner != null) runner.TaskChanged -= OnTaskChanged;
+            Time.timeScale = 1f;
+        }
+
+        private void BuildInterface()
+        {
+            GameObject canvasObject = new GameObject("Интерфейс тренажёра",
+                typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = .5f;
+
+            GameObject safe = new GameObject("Безопасная область", typeof(RectTransform));
+            safe.transform.SetParent(canvas.transform, false);
+            RectTransform safeRect = safe.GetComponent<RectTransform>();
+            safeRect.anchorMin = Vector2.zero;
+            safeRect.anchorMax = Vector2.one;
+            safeRect.offsetMin = Vector2.zero;
+            safeRect.offsetMax = Vector2.zero;
+            safe.AddComponent<ClinicSafeArea>();
+
+            if (FindObjectOfType<EventSystem>() == null)
+                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+            MakePanel(safe.transform, "Фон", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(.035f, .07f, .11f, 1f));
+            MakeText(safe.transform, "Название", "УЧЕБНЫЙ ЦЕНТР ПРОФЕССИЙ", 42,
+                new Vector2(.5f, .94f), new Vector2(.5f, .94f), new Vector2(1250, 75), Vector2.zero,
+                Color.white, TextAnchor.MiddleCenter);
+            MakeText(safe.transform, "Подзаголовок", "Выбери направление и выполни задания своей смены", 23,
+                new Vector2(.5f, .875f), new Vector2(.5f, .875f), new Vector2(1250, 55), Vector2.zero,
+                new Color(.68f, .82f, .9f), TextAnchor.MiddleCenter);
+
+            Button back = MakeButton(safe.transform, "Назад в меню", "В ГЛАВНОЕ МЕНЮ",
+                new Vector2(0, 1), new Vector2(0, 1), new Vector2(250, 64), new Vector2(155, -55));
+            back.onClick.AddListener(() => SceneManager.LoadScene("MainMenu"));
+
+            selectionPanel = MakePanel(safe.transform, "Выбор профессии", Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, 0f)).gameObject;
+            selectionSummary = MakeText(selectionPanel.transform, "Сводка карьеры", "", 20,
+                new Vector2(.5f, .77f), new Vector2(.5f, .77f), new Vector2(1250, 65), Vector2.zero,
+                new Color(.75f, .86f, .92f), TextAnchor.MiddleCenter);
+
+            CreateProfessionButton(selectionPanel.transform, "Программист",
+                "Логика, алгоритмы и тестирование", "programmer", new Vector2(.28f, .57f));
+            CreateProfessionButton(selectionPanel.transform, "Электромонтажник",
+                "Условные схемы и виртуальная диагностика", "electrician", new Vector2(.72f, .57f));
+            CreateProfessionButton(selectionPanel.transform, "Логист",
+                "Сортировка, маршруты и отправления", "logistician", new Vector2(.28f, .33f));
+            CreateProfessionButton(selectionPanel.transform, "Бариста",
+                "Общение, рецепты и проверка заказа", "barista", new Vector2(.72f, .33f));
+
+            taskPanel = MakePanel(safe.transform, "Экран задания", Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, 1f)).gameObject;
+            taskName = MakeText(taskPanel.transform, "Название задания", "", 35,
+                new Vector2(.5f, .84f), new Vector2(.5f, .84f), new Vector2(1400, 70), Vector2.zero,
+                Color.white, TextAnchor.MiddleCenter);
+            taskProgress = MakeText(taskPanel.transform, "Прогресс задания", "", 21,
+                new Vector2(.5f, .775f), new Vector2(.5f, .775f), new Vector2(1100, 48), Vector2.zero,
+                new Color(.35f, .82f, .86f), TextAnchor.MiddleCenter);
+            taskDescription = MakeText(taskPanel.transform, "Описание задания", "", 22,
+                new Vector2(.5f, .69f), new Vector2(.5f, .69f), new Vector2(1350, 90), Vector2.zero,
+                new Color(.76f, .85f, .9f), TextAnchor.MiddleCenter);
+            puzzlePrompt = MakeText(taskPanel.transform, "Вопрос мини игры", "", 27,
+                new Vector2(.5f, .56f), new Vector2(.5f, .56f), new Vector2(1450, 100), Vector2.zero,
+                new Color(.95f, .97f, 1f), TextAnchor.MiddleCenter);
+            optionRoot = new GameObject("Варианты ответа", typeof(RectTransform)).transform;
+            optionRoot.SetParent(taskPanel.transform, false);
+            RectTransform optionRect = optionRoot.GetComponent<RectTransform>();
+            optionRect.anchorMin = new Vector2(.5f, .5f);
+            optionRect.anchorMax = new Vector2(.5f, .5f);
+            optionRect.sizeDelta = new Vector2(1000, 520);
+            optionRect.anchoredPosition = new Vector2(0, -20);
+            feedbackText = MakeText(taskPanel.transform, "Обратная связь", "", 20,
+                new Vector2(.5f, .13f), new Vector2(.5f, .13f), new Vector2(1300, 65), Vector2.zero,
+                new Color(.55f, .87f, .77f), TextAnchor.MiddleCenter);
+            Button leave = MakeButton(taskPanel.transform, "Отмена смены", "К ВЫБОРУ ПРОФЕССИЙ",
+                new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(390, 68), new Vector2(0, 58));
+            leave.onClick.AddListener(ReturnToSelection);
+
+            resultPanel = MakePanel(safe.transform, "Итоги смены", Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, 1f)).gameObject;
+            MakeText(resultPanel.transform, "Заголовок итогов", "СМЕНА ЗАВЕРШЕНА", 44,
+                new Vector2(.5f, .68f), new Vector2(.5f, .68f), new Vector2(1200, 90), Vector2.zero,
+                Color.white, TextAnchor.MiddleCenter);
+            resultSummary = MakeText(resultPanel.transform, "Результат смены", "", 25,
+                new Vector2(.5f, .48f), new Vector2(.5f, .48f), new Vector2(1250, 220), Vector2.zero,
+                new Color(.78f, .88f, .93f), TextAnchor.MiddleCenter);
+            Button again = MakeButton(resultPanel.transform, "Другая профессия", "ВЫБРАТЬ ДРУГУЮ ПРОФЕССИЮ",
+                new Vector2(.5f, .28f), new Vector2(.5f, .28f), new Vector2(620, 90), Vector2.zero);
+            again.onClick.AddListener(ShowSelection);
+
+            taskPanel.SetActive(false);
+            resultPanel.SetActive(false);
+        }
+
+        private void CreateProfessionButton(Transform parent, string title, string subtitle,
+            string professionId, Vector2 anchor)
+        {
+            Button button = MakeButton(parent, "Профессия " + title,
+                title.ToUpperInvariant() + "\n" + subtitle,
+                anchor, anchor, new Vector2(720, 155), Vector2.zero);
+            button.onClick.AddListener(() => StartProfession(professionId));
+        }
+
+        private void StartProfession(string professionId)
+        {
+            if (scenarioDatabase == null)
+            {
+                selectionSummary.text = "Не найден файл сценариев. Пересоздай сцены через меню «Первая смена».";
+                return;
+            }
+
+            selectionPanel.SetActive(false);
+            taskPanel.SetActive(true);
+            resultPanel.SetActive(false);
+            feedbackText.text = "";
+            if (!runner.BeginShift(scenarioDatabase, professionId))
+            {
+                taskPanel.SetActive(false);
+                selectionPanel.SetActive(true);
+                selectionSummary.text = "Не удалось запустить смену. Проверь ID профессии и JSON сценариев.";
+            }
+        }
+
+        private void OnTaskChanged(ShiftTaskData task, int completed, int total)
+        {
+            if (task == null)
+            {
+                if (runner != null && runner.IsComplete) ShowResults();
+                return;
+            }
+
+            puzzleIndex = 0;
+            puzzleSteps = BuildPuzzle(task.type);
+            taskName.text = runner.ActiveProfession.name + " — " + task.title;
+            taskDescription.text = task.description + "\n" + task.interaction;
+            taskProgress.text = "ЗАДАНИЕ " + (completed + 1) + " ИЗ " + total;
+            feedbackText.text = "Выбери правильный вариант. Ошибки можно исправлять без штрафа.";
+            RenderPuzzleStep();
+        }
+
+        private void RenderPuzzleStep()
+        {
+            for (int i = optionRoot.childCount - 1; i >= 0; i--)
+                Destroy(optionRoot.GetChild(i).gameObject);
+
+            if (puzzleSteps == null || puzzleSteps.Length == 0)
+            {
+                feedbackText.text = "Для этого типа задания пока нет учебной механики.";
+                return;
+            }
+
+            PuzzleStep step = puzzleSteps[puzzleIndex];
+            puzzlePrompt.text = step.prompt + "  (" + (puzzleIndex + 1) + "/" + puzzleSteps.Length + ")";
+            float startY = 190f;
+            for (int i = 0; i < step.options.Length; i++)
+            {
+                int choice = i;
+                Button option = MakeButton(optionRoot, "Вариант " + (i + 1), step.options[i],
+                    new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                    new Vector2(960, 100), new Vector2(0, startY - i * 118f));
+                option.onClick.AddListener(() => ChooseOption(choice));
+            }
+        }
+
+        private void ChooseOption(int choice)
+        {
+            if (puzzleSteps == null || puzzleIndex < 0 || puzzleIndex >= puzzleSteps.Length) return;
+            PuzzleStep step = puzzleSteps[puzzleIndex];
+            if (choice != step.correctIndex)
+            {
+                feedbackText.text = "Пока неверно. Перечитай условие и попробуй ещё раз.";
+                return;
+            }
+
+            puzzleIndex++;
+            if (puzzleIndex < puzzleSteps.Length)
+            {
+                feedbackText.text = "Верно! Следующий этап.";
+                RenderPuzzleStep();
+                return;
+            }
+
+            if (!runner.CompleteCurrentTask())
+                feedbackText.text = "Не удалось засчитать задачу. Проверь состояние смены.";
+        }
+
+        private PuzzleStep[] BuildPuzzle(string type)
+        {
+            switch (type)
+            {
+                case "logic_debug":
+                    return new[]
+                    {
+                        new PuzzleStep("Какое правило не пропустит пустую заявку?",
+                            new[] { "Проверить заполнение обязательных полей", "Принимать любую заявку без проверки" }, 0),
+                        new PuzzleStep("Что сделать после исправления логики?",
+                            new[] { "Повторно запустить тесты", "Удалить тесты" }, 0)
+                    };
+                case "flowchart_build":
+                    return new[]
+                    {
+                        new PuzzleStep("Какой блок начинает алгоритм?",
+                            new[] { "Старт", "Условие", "Результат" }, 0),
+                        new PuzzleStep("Какой блок проверяет правило?",
+                            new[] { "Завершение", "Условие", "Старт" }, 1),
+                        new PuzzleStep("Что ставят после проверки, чтобы показать итог?",
+                            new[] { "Результат / конец", "Ещё один старт" }, 0)
+                    };
+                case "test_checklist":
+                    return new[]
+                    {
+                        new PuzzleStep("Какой тест проверяет край допустимого диапазона?",
+                            new[] { "Проверка граничного значения", "Случайный цвет кнопки" }, 0),
+                        new PuzzleStep("Что сравнивают при проверке?",
+                            new[] { "Ожидаемый и фактический результат", "Два случайных названия" }, 0)
+                    };
+                case "read_diagram":
+                    return new[]
+                    {
+                        new PuzzleStep("В условной легенде тренажёра круг с буквой «И» означает…",
+                            new[] { "Индикатор", "Маршрут", "Архив" }, 0),
+                        new PuzzleStep("Что нужно сделать с символом на стенде?",
+                            new[] { "Найти точно такой же символ в легенде", "Выбрать похожий на глаз" }, 0)
+                    };
+                case "safe_circuit_assembly":
+                    return new[]
+                    {
+                        new PuzzleStep("На карточке показан модуль с маркировкой A. Какой игровой элемент выбрать?",
+                            new[] { "Модуль A", "Модуль B", "Модуль C" }, 0),
+                        new PuzzleStep("Второй слот помечен символом ◇. Какой элемент подходит?",
+                            new[] { "Круг ○", "Ромб ◇", "Треугольник △" }, 1),
+                        new PuzzleStep("Что нажать после заполнения всех отмеченных слотов?",
+                            new[] { "Проверить учебный макет", "Сбросить сцену" }, 0)
+                    };
+                case "diagnostics":
+                    return new[]
+                    {
+                        new PuzzleStep("На панели тренажёра написано «Нет сигнала датчика». Что записать в отчёт?",
+                            new[] { "Проверить статус учебного датчика", "Отметить систему исправной" }, 0),
+                        new PuzzleStep("После проверки появился статус «Готово». Как завершить этап?",
+                            new[] { "Сохранить результат проверки", "Изменить схему наугад" }, 0)
+                    };
+                case "parcel_sort":
+                    return new[]
+                    {
+                        new PuzzleStep("На посылке указано направление «СЕВЕР». Куда её поместить?",
+                            new[] { "В зону Севера", "В зону Юга", "В зону Запада" }, 0),
+                        new PuzzleStep("На следующей посылке написано «ВОСТОК». Выбери зону.",
+                            new[] { "Запад", "Восток", "Север" }, 1),
+                        new PuzzleStep("Что проверить перед завершением сортировки?",
+                            new[] { "Все направления совпадают с маркировкой", "Цвет коробки совпадает с формой стола" }, 0)
+                    };
+                case "route_planning":
+                    return new[]
+                    {
+                        new PuzzleStep("Какой учебный маршрут короче: A (4 + 3 условные единицы) или B (5 + 5)?",
+                            new[] { "Маршрут A — 7", "Маршрут B — 10" }, 0),
+                        new PuzzleStep("Что важнее всего проверить перед подтверждением маршрута?",
+                            new[] { "Порядок точек и временные ограничения", "Только цвет линии" }, 0)
+                    };
+                case "load_cart":
+                    return new[]
+                    {
+                        new PuzzleStep("Куда в игровом складе помещают хрупкую коробку?",
+                            new[] { "На отмеченную верхнюю полку", "В случайное место" }, 0),
+                        new PuzzleStep("Что проверить перед отправкой тележки?",
+                            new[] { "Маркировку и список отправлений", "Только внешний цвет тележки" }, 0)
+                    };
+                case "customer_dialogue":
+                    return new[]
+                    {
+                        new PuzzleStep("Посетитель просит вариант без молочных добавок. Как ответить?",
+                            new[] { "Уточнить заказ и выбрать отмеченный вариант без добавок", "Игнорировать просьбу" }, 0),
+                        new PuzzleStep("Как подтвердить заказ?",
+                            new[] { "Повторить выбранные позиции посетителю", "Сразу закрыть диалог" }, 0)
+                    };
+                case "recipe_sequence":
+                    return new[]
+                    {
+                        new PuzzleStep("Первый этап условного рецепта какао в игре?",
+                            new[] { "Подготовить чашку и основу", "Сразу выдать пустой поднос" }, 0),
+                        new PuzzleStep("Что выполнить после добавления ингредиентов?",
+                            new[] { "Перемешать виртуальный напиток", "Убрать карточку рецепта" }, 0),
+                        new PuzzleStep("Что сделать перед выдачей?",
+                            new[] { "Сверить состав с карточкой заказа", "Выбрать случайный заказ" }, 0)
+                    };
+                case "order_delivery":
+                    return new[]
+                    {
+                        new PuzzleStep("В карточке заказа указаны один напиток и салфетка. Какой поднос подходит?",
+                            new[] { "Поднос с напитком и салфеткой", "Поднос только с пустой чашкой" }, 0),
+                        new PuzzleStep("Что сделать после сверки?",
+                            new[] { "Подтвердить выдачу заказа", "Изменить состав без согласования" }, 0)
+                    };
+                default:
+                    return new[]
+                    {
+                        new PuzzleStep("Какой следующий шаг лучше всего подтверждает результат задания?",
+                            new[] { "Проверить результат по условию", "Пропустить проверку" }, 0)
+                    };
+            }
+        }
+
+        private void ShowResults()
+        {
+            selectionPanel.SetActive(false);
+            taskPanel.SetActive(false);
+            resultPanel.SetActive(true);
+            CareerSaveData save = CareerProgression.Data;
+            resultSummary.text = "Профессия: " + runner.ActiveProfession.name + "\n" +
+                "Выполнено заданий: " + runner.CompletedTasks + " из " + runner.TotalTasks + "\n" +
+                "Награда за смену: +" + runner.RewardCoins + " монет и +" + runner.RewardExperience + " опыта\n\n" +
+                "Всего монет: " + save.coins + "    Опыт: " + save.experience + "\n" +
+                "Завершено смен: " + save.completedShifts + "\n\n" +
+                CareerProgression.BuildProfileSummary();
+        }
+
+        private void ReturnToSelection()
+        {
+            if (runner != null) runner.CancelShift();
+            taskPanel.SetActive(false);
+            resultPanel.SetActive(false);
+            ShowSelection();
+        }
+
+        private void ShowSelection()
+        {
+            taskPanel.SetActive(false);
+            resultPanel.SetActive(false);
+            selectionPanel.SetActive(true);
+            CareerSaveData save = CareerProgression.Data;
+            selectionSummary.text = "Монеты: " + save.coins + "   Опыт: " + save.experience +
+                "   Завершено смен: " + save.completedShifts + "\n" +
+                CareerProgression.BuildProfileSummary();
+        }
+
+        private GameObject MakePanel(Transform parent, string name, Vector2 anchorMin,
+            Vector2 anchorMax, Vector2 size, Vector2 position, Color color)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = position;
+            go.GetComponent<Image>().color = color;
+            return go;
+        }
+
+        private Text MakeText(Transform parent, string name, string value, int size,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 dimensions, Vector2 position,
+            Color color, TextAnchor alignment)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.sizeDelta = dimensions;
+            rect.anchoredPosition = position;
+            Text text = go.GetComponent<Text>();
+            text.font = font;
+            text.text = value;
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = alignment;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private Button MakeButton(Transform parent, string name, string caption,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 dimensions, Vector2 position)
+        {
+            GameObject go = MakePanel(parent, name, anchorMin, anchorMax, dimensions,
+                position, new Color(.12f, .48f, .62f, 1f));
+            Button button = go.AddComponent<Button>();
+            ColorBlock colors = button.colors;
+            colors.normalColor = new Color(.12f, .48f, .62f, 1f);
+            colors.highlightedColor = new Color(.17f, .58f, .7f, 1f);
+            colors.pressedColor = new Color(.08f, .34f, .46f, 1f);
+            colors.disabledColor = new Color(.16f, .23f, .28f, 1f);
+            button.colors = colors;
+            Text label = MakeText(go.transform, name + " текст", caption, 23,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Color.white, TextAnchor.MiddleCenter);
+            label.fontStyle = FontStyle.Bold;
+            return button;
+        }
+    }
+}
