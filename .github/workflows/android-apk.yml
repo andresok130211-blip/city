@@ -37,7 +37,8 @@ jobs:
 
           professions = json.loads(Path("Assets/Data/professions.json").read_text(encoding="utf-8"))
           scenarios = json.loads(Path("Assets/Data/mvp_shift_scenarios.json").read_text(encoding="utf-8"))
-          assert len(professions) == 50, f"Expected 50 professions, got {len(professions)}"
+          profession_count = sum(len(category.get("professions", [])) for category in professions.get("categories", []))
+          assert profession_count == 50, f"Expected 50 professions, got {profession_count}"
           entries = scenarios.get("professions", [])
           assert len(entries) == 9, f"Expected 9 MVP scenarios, got {len(entries)}"
           assert all(len(p.get("tasks", [])) == 3 for p in entries), "Each MVP scenario must contain 3 tasks"
