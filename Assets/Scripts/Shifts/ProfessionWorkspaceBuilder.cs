@@ -9,6 +9,7 @@ namespace FirstDay.Shifts
         private Transform workspaceRoot;
         private Camera workspaceCamera;
         private WorkplaceInteractionTarget interactionTarget;
+        private WorkplaceDragDropTask dragDropTask;
         private readonly Dictionary<string, WorkplaceInteractionTarget> taskStations = new Dictionary<string, WorkplaceInteractionTarget>();
         private readonly Dictionary<int, Material> materials = new Dictionary<int, Material>();
 
@@ -19,6 +20,7 @@ namespace FirstDay.Shifts
 
         public void Build(string professionId)
         {
+            StopDragDropTask();
             if (workspaceRoot != null) Destroy(workspaceRoot.gameObject);
             workspaceRoot = new GameObject("3D рабочее место — " + professionId).transform;
             BuildRoomShell();
@@ -40,6 +42,7 @@ namespace FirstDay.Shifts
 
         public void SetTaskTarget(string taskType)
         {
+            StopDragDropTask();
             interactionTarget = null;
             foreach (KeyValuePair<string, WorkplaceInteractionTarget> item in taskStations)
                 if (item.Value != null) item.Value.gameObject.SetActive(item.Key == taskType);
@@ -49,6 +52,24 @@ namespace FirstDay.Shifts
             interactionTarget = station;
             if (workspaceCamera != null)
                 workspaceCamera.transform.LookAt(station.transform.position + Vector3.up * .12f);
+        }
+
+        public bool BeginDragDropTask(string taskType, System.Action onCompleted)
+        {
+            if (workspaceRoot == null || workspaceCamera == null) return false;
+
+            foreach (KeyValuePair<string, WorkplaceInteractionTarget> item in taskStations)
+                if (item.Value != null) item.Value.gameObject.SetActive(false);
+            interactionTarget = null;
+
+            if (dragDropTask == null) dragDropTask = GetComponent<WorkplaceDragDropTask>();
+            if (dragDropTask == null) dragDropTask = gameObject.AddComponent<WorkplaceDragDropTask>();
+            return dragDropTask.Begin(workspaceRoot, workspaceCamera, taskType, onCompleted);
+        }
+
+        public void StopDragDropTask()
+        {
+            if (dragDropTask != null) dragDropTask.Stop();
         }
 
         public bool TryInteract(string taskType)
