@@ -140,7 +140,7 @@ namespace FirstDay.Career
         public static ProfessionCareerProgress GetProfessionProgress(string professionId)
         {
             bool created;
-            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out _);
+            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out created);
             if (created) Save();
             return progress;
         }
@@ -178,8 +178,7 @@ namespace FirstDay.Career
             CareerSaveData save = Data;
             int safeCoins = Mathf.Max(0, coins);
             int safeExperience = Mathf.Max(0, experience);
-            bool created;
-            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out created);
+            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out _);
 
             save.coins += safeCoins;
             save.experience += safeExperience;
