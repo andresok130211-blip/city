@@ -165,13 +165,21 @@ namespace FirstDay.Shifts
                 new Color(.75f, .86f, .92f), TextAnchor.MiddleCenter);
 
             CreateProfessionButton(selectionPanel.transform, "Программист",
-                "Логика, алгоритмы и тестирование", "programmer", new Vector2(.28f, .57f));
+                "Логика, алгоритмы и тестирование", "programmer", new Vector2(.28f, .62f));
             CreateProfessionButton(selectionPanel.transform, "Электромонтажник",
-                "Условные схемы и виртуальная диагностика", "electrician", new Vector2(.72f, .57f));
+                "Безопасный учебный стенд и диагностика", "electrician", new Vector2(.72f, .62f));
             CreateProfessionButton(selectionPanel.transform, "Логист",
-                "Сортировка, маршруты и отправления", "logistician", new Vector2(.28f, .33f));
+                "Сортировка, маршруты и отправления", "logistician", new Vector2(.28f, .44f));
             CreateProfessionButton(selectionPanel.transform, "Бариста",
-                "Общение, рецепты и проверка заказа", "barista", new Vector2(.72f, .33f));
+                "Общение, рецепты и кофемашина", "barista", new Vector2(.72f, .44f));
+            CreateProfessionButton(selectionPanel.transform, "Медсестра",
+                "Учебная палата, показатели и уход", "nurse", new Vector2(.28f, .26f));
+            CreateProfessionButton(selectionPanel.transform, "Архитектор",
+                "Чертежи, макет здания и проект", "architect", new Vector2(.72f, .26f));
+            CreateProfessionButton(selectionPanel.transform, "Фармацевт",
+                "Каталог и проверка учебных упаковок", "pharmacist", new Vector2(.28f, .08f));
+            CreateProfessionButton(selectionPanel.transform, "Повар",
+                "Учебная кухня, рецепты и подача", "chef", new Vector2(.72f, .08f));
 
             taskPanel = MakePanel(safe.transform, "Экран задания", Vector2.zero, Vector2.one,
                 Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, .58f)).gameObject;
@@ -348,7 +356,7 @@ namespace FirstDay.Shifts
                 "\nУРОВЕНЬ " + progress.level + " · XP: " + (progress.experience % 100) + "/100 · СМЕН: " + progress.completedShifts;
             string baseText = title.ToUpperInvariant() + "\n" + subtitle;
             Button button = MakeButton(parent, "Профессия " + title,
-                baseText + careerLine, anchor, anchor, new Vector2(720, 175), Vector2.zero);
+                baseText + careerLine, anchor, anchor, new Vector2(690, 145), Vector2.zero);
             Text label = button.GetComponentInChildren<Text>();
             if (label != null)
             {
