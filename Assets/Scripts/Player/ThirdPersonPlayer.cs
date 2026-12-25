@@ -19,6 +19,7 @@ namespace FirstDay.Mobile
 
         public float MoveSpeed => moveSpeed;
         public float CameraSensitivity => cameraSensitivity;
+        public bool IsFirstPerson => firstPerson;
 
         public void Initialize(VirtualJoystick input, Camera cameraRef)
         {
