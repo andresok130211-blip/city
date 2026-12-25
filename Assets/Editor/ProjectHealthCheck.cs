@@ -215,7 +215,11 @@ namespace FirstDay.EditorTools
                 !workspaceCode.Contains("taskStations.TryGetValue") ||
                 !workspaceCode.Contains("station.SetActive(false)") ||
                 !workspaceCode.Contains("Vector3.Distance(player.position") ||
-                !workspaceCode.Contains("CreateRoomCollider"))
+                !workspaceCode.Contains("CreateRoomCollider") ||
+                !workspaceCode.Contains("Коллайдер рабочего стола") ||
+                !workspaceCode.Contains("Коллайдер учебного верстака") ||
+                !workspaceCode.Contains("Коллайдер тележки") ||
+                !workspaceCode.Contains("Коллайдер стойки кофейни"))
                 errors.Add("Не найдена система отдельных станций, границ помещения и проверки близости игрока.");
 
             string[] stationTaskTypes =
