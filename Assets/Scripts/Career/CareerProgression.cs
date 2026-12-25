@@ -29,7 +29,7 @@ namespace FirstDay.Career
         public ProfessionCareerProgress[] professionProgress = new ProfessionCareerProgress[0];
     }
 
-    /// <summary>Локальное сохранение общего и попрофессиного прогресса карьеры.</summary>
+    /// <summary>Локальное сохранение общего и профессионального прогресса карьеры.</summary>
     public static class CareerProgression
     {
         private const string SaveKey = "firstday_career_save_v1";
@@ -49,6 +49,7 @@ namespace FirstDay.Career
         public static void Load()
         {
             string json = PlayerPrefs.GetString(SaveKey, string.Empty);
+            bool recoveredCorruptSave = false;
             try
             {
                 cached = string.IsNullOrEmpty(json)
@@ -58,9 +59,14 @@ namespace FirstDay.Career
             catch (Exception)
             {
                 cached = new CareerSaveData();
+                recoveredCorruptSave = true;
             }
 
-            if (cached == null) cached = new CareerSaveData();
+            if (cached == null)
+            {
+                cached = new CareerSaveData();
+                recoveredCorruptSave = true;
+            }
             int loadedVersion = cached.schemaVersion;
 
             cached.coins = Mathf.Max(0, cached.coins);
@@ -78,7 +84,7 @@ namespace FirstDay.Career
             cached.schemaVersion = CurrentSchemaVersion;
 
             // Сохраняем миграцию v1 -> v2, не трогая накопленные общие данные.
-            if (loadedVersion < CurrentSchemaVersion || string.IsNullOrEmpty(json))
+            if (loadedVersion < CurrentSchemaVersion || string.IsNullOrEmpty(json) || recoveredCorruptSave)
                 Save();
         }
 
@@ -134,7 +140,7 @@ namespace FirstDay.Career
         public static ProfessionCareerProgress GetProfessionProgress(string professionId)
         {
             bool created;
-            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out created);
+            ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out _);
             if (created) Save();
             return progress;
         }
