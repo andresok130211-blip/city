@@ -338,9 +338,9 @@ namespace FirstDay.Shifts
         {
             if (runner == null || runner.CurrentTask == null || workspace == null) return;
 
-            if (!workspace.TryInteract(runner.CurrentTask.type))
+            if (activePlayer == null || !workspace.TryInteract(runner.CurrentTask.type, activePlayer.transform))
             {
-                feedbackText.text = "Станция не попала под центральный луч камеры. Попробуй осмотреть её ещё раз.";
+                feedbackText.text = "Подойди ближе к станции и наведи на неё центр камеры, затем повтори осмотр.";
                 return;
             }
 
