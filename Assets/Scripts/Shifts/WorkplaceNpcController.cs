@@ -44,6 +44,8 @@ namespace FirstDay.Shifts
         private string customerOrder;
         private int customerQueuePosition;
         private float customerPatience;
+        private float customerPatienceTotal;
+        private bool patienceWarned;
         private bool patienceExpired;
         private bool servedCustomer;
         private int observedCompletedSteps;
@@ -183,9 +185,11 @@ namespace FirstDay.Shifts
             if (isQueueCustomer)
             {
                 if (patienceExpired)
-                    return displayName + ": " + customerOrder + ". Подскажите, пожалуйста, скоро ли будет готово?";
+                    return displayName + ": " + customerOrder + ". Похоже, ожидание слишком затянулось. Уточните, пожалуйста, статус заказа.";
+                if (patienceWarned)
+                    return displayName + ": Я всё ещё жду " + customerOrder + ". Подскажите, пожалуйста, сколько ещё осталось?";
                 if (customerQueuePosition == 0)
-                    return displayName + ": Здравствуйте! Я закажу " + customerOrder + ".";
+                    return displayName + ": Здравствуйте! Я закажу " + customerOrder + ". Пожалуйста, проверьте заказ перед выдачей.";
                 return displayName + ": Я в очереди, хочу " + customerOrder + ". Подожду своей очереди.";
             }
             if (dialogueLines == null || dialogueLines.Length == 0)
@@ -201,6 +205,8 @@ namespace FirstDay.Shifts
             customerOrder = string.IsNullOrEmpty(order) ? "напиток" : order;
             customerQueuePosition = Mathf.Max(0, queuePosition);
             customerPatience = Mathf.Max(20f, patienceSeconds);
+            customerPatienceTotal = customerPatience;
+            patienceWarned = false;
             patienceExpired = false;
             activityLabel = customerQueuePosition == 0 ? "Ожидает заказ" : "Стоит в очереди";
             if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel +
@@ -233,10 +239,13 @@ namespace FirstDay.Shifts
             servedCustomer = true;
             queueMoveActive = false;
             patienceExpired = false;
-            activityLabel = "Заказ выдан — спасибо!";
+            activityLabel = patienceExpired ? "Заказ выдан с задержкой" :
+                (patienceWarned ? "Заказ выдан — спасибо за ожидание!" : "Заказ выдан быстро — отлично!");
             reacting = true;
             reactionTimer = 3.5f;
-            if (nameText != null) nameText.text = baseLabel + "\nСпасибо! Хорошего дня!";
+            if (nameText != null) nameText.text = baseLabel + "\n" +
+                (patienceExpired ? "Спасибо, что всё-таки помогли." :
+                    (patienceWarned ? "Спасибо за заказ и за помощь!" : "Спасибо за быстрое обслуживание!"));
         }
 
         public string CurrentCustomerOrder => isQueueCustomer ? customerOrder : string.Empty;
@@ -428,6 +437,13 @@ namespace FirstDay.Shifts
             if (isQueueCustomer && !patienceExpired)
             {
                 customerPatience -= delta;
+                if (!patienceWarned && customerPatience <= customerPatienceTotal * .5f)
+                {
+                    patienceWarned = true;
+                    activityLabel = "Ожидание затянулось";
+                    if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel +
+                        "\nЗаказ: " + customerOrder;
+                }
                 if (customerPatience <= 0f)
                 {
                     patienceExpired = true;
