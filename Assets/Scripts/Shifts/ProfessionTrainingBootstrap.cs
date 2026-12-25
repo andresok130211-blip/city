@@ -406,13 +406,15 @@ namespace FirstDay.Shifts
 
             puzzleIndex = 0;
             string activeOrder = workspace != null ? workspace.GetCurrentCustomerOrder() : string.Empty;
+            if (runner.ActiveProfession != null && runner.ActiveProfession.id == "chef" && string.IsNullOrEmpty(activeOrder))
+                activeOrder = "овощное рагу";
             puzzleSteps = BuildPuzzle(task.type, activeOrder);
             ShufflePuzzleOptions();
             taskName.text = runner.ActiveProfession.name + " — " + task.title;
             taskDescription.text = task.description + "\n" + task.interaction +
                 (!string.IsNullOrEmpty(activeOrder) &&
                  (task.type == "customer_dialogue" || task.type == "recipe_sequence" || task.type == "order_delivery")
-                    ? "\nТЕКУЩИЙ ЗАКАЗ ПОСЕТИТЕЛЯ: " + activeOrder : string.Empty);
+                    ? (runner.ActiveProfession.id == "chef" ? "\nЗАКАЗ КУХНИ: " : "\nТЕКУЩИЙ ЗАКАЗ ПОСЕТИТЕЛЯ: ") + activeOrder : string.Empty);
             taskProgress.text = "ЗАДАНИЕ " + (completed + 1) + " ИЗ " + total;
             if (workspace != null) workspace.SetTaskTarget(task.type);
             if (interactButton != null)
@@ -573,6 +575,8 @@ namespace FirstDay.Shifts
 
             ShiftTaskData finishedTask = runner.CurrentTask;
             string finishedOrder = workspace != null ? workspace.GetCurrentCustomerOrder() : string.Empty;
+            if (runner.ActiveProfession != null && runner.ActiveProfession.id == "chef" && string.IsNullOrEmpty(finishedOrder))
+                finishedOrder = "овощное рагу";
             if (!runner.CompleteCurrentTask())
             {
                 feedbackText.text = "Не удалось засчитать задачу. Проверь состояние смены.";
@@ -583,6 +587,9 @@ namespace FirstDay.Shifts
                 workspace.PrepareCurrentDrink(finishedOrder);
                 feedbackText.text = "Напиток готовится в кофемашине. Дождись зелёного индикатора и забери чашку.";
             }
+            else if (finishedTask != null && finishedTask.type == "order_delivery" &&
+                runner.ActiveProfession != null && runner.ActiveProfession.id == "chef")
+                feedbackText.text = "Учебная подача сверена с карточкой блюда.";
             else if (finishedTask != null && finishedTask.type == "order_delivery" &&
                 workspace != null && workspace.ServeCurrentCustomer())
                 feedbackText.text = "Чашка передана посетителю. Следующий клиент подходит к стойке.";
@@ -680,9 +687,10 @@ namespace FirstDay.Shifts
                             new[] { "Повторить напиток и особые пожелания посетителю", "Сразу закрыть диалог без проверки" }, 0)
                     };
                 case "recipe_sequence":
-                    string recipeAction = activeOrder.Contains("чай") ? "Заварить чай и добавить лимон" :
+                    string recipeAction = activeOrder.Contains("рагу") ? "Подготовить овощи и собрать рагу" :
+                        (activeOrder.Contains("чай") ? "Заварить чай и добавить лимон" :
                         (activeOrder.Contains("какао") ? "Смешать какао с указанной основой" :
-                            "Приготовить эспрессо и вспенить молоко");
+                            "Приготовить эспрессо и вспенить молоко"));
                     return new[]
                     {
                         new PuzzleStep("Готовим заказ: " + (string.IsNullOrEmpty(activeOrder) ? "напиток" : activeOrder) +
