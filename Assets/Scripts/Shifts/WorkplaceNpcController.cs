@@ -19,6 +19,15 @@ namespace FirstDay.Shifts
         private string role;
         private string[] dialogueLines;
         private int dialogueIndex;
+        private Transform leftArm;
+        private Transform rightArm;
+        private Transform head;
+        private TextMesh nameText;
+        private float stopTimer;
+        private float workPhase;
+        private float reactionTimer;
+        private string baseLabel;
+        private bool reacting;
 
         public void Configure(string displayName, string role, Color uniformColor,
             Vector3[] localWaypoints, float moveSpeed, Camera cameraToFace)
@@ -105,6 +114,15 @@ namespace FirstDay.Shifts
             text.alignment = TextAlignment.Center;
             text.color = Color.white;
             label = textObject.transform;
+            nameText = text;
+            baseLabel = text.text;
+            Transform[] parts = GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i].name == "Левая рука") leftArm = parts[i];
+                else if (parts[i].name == "Правая рука") rightArm = parts[i];
+                else if (parts[i].name == "Голова") head = parts[i];
+            }
         }
 
         private void Part(string partName, PrimitiveType type, Vector3 position, Vector3 scale, Color color)
@@ -137,24 +155,69 @@ namespace FirstDay.Shifts
             }
         }
 
+        public void NotifyShiftProgress(bool completed, string taskTitle)
+        {
+            reacting = completed;
+            reactionTimer = completed ? 2.8f : 1.4f;
+            if (nameText != null)
+                nameText.text = baseLabel + (completed ? "\n✓ Этап выполнен" : "\nНовая задача");
+        }
+
         private void Update()
         {
-            idlePhase += Time.deltaTime;
-            if (moving && waypoints != null && waypoints.Length > 1)
+            float delta = Time.deltaTime;
+            idlePhase += delta;
+            workPhase += delta;
+
+            if (reacting)
             {
-                Vector3 target = waypoints[waypointIndex].position;
-                Vector3 flat = target - transform.position;
-                flat.y = 0f;
-                if (flat.sqrMagnitude < .09f)
-                    waypointIndex = (waypointIndex + 1) % waypoints.Length;
-                else
+                reactionTimer -= delta;
+                if (reactionTimer <= 0f)
                 {
-                    Quaternion desired = Quaternion.LookRotation(flat.normalized, Vector3.up);
-                    transform.rotation = Quaternion.Slerp(transform.rotation, desired, Time.deltaTime * 4f);
-                    transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
+                    reacting = false;
+                    if (nameText != null) nameText.text = baseLabel;
                 }
             }
-            float bob = moving ? Mathf.Abs(Mathf.Sin(idlePhase * 5f)) * .025f :
+
+            bool walking = false;
+            if (moving && waypoints != null && waypoints.Length > 1)
+            {
+                if (stopTimer > 0f)
+                {
+                    stopTimer -= delta;
+                }
+                else
+                {
+                    Vector3 target = waypoints[waypointIndex].position;
+                    Vector3 flat = target - transform.position;
+                    flat.y = 0f;
+                    if (flat.sqrMagnitude < .09f)
+                    {
+                        waypointIndex = (waypointIndex + 1) % waypoints.Length;
+                        stopTimer = 1.8f + Mathf.Abs(Mathf.Sin(idlePhase * .37f)) * 1.7f;
+                    }
+                    else
+                    {
+                        walking = true;
+                        Quaternion desired = Quaternion.LookRotation(flat.normalized, Vector3.up);
+                        transform.rotation = Quaternion.Slerp(transform.rotation, desired, delta * 4f);
+                        transform.position = Vector3.MoveTowards(transform.position, target, speed * delta);
+                    }
+                }
+            }
+
+            float gesture = reacting ? Mathf.Sin(reactionTimer * 8f) * .48f :
+                (walking ? Mathf.Sin(workPhase * 5f) * .22f : Mathf.Sin(workPhase * 2.2f) * .12f);
+            if (leftArm != null) leftArm.localRotation = Quaternion.Euler(0f, 0f, gesture);
+            if (rightArm != null) rightArm.localRotation = Quaternion.Euler(0f, 0f, -gesture);
+            if (head != null)
+            {
+                float look = reacting ? -.16f : Mathf.Sin(idlePhase * 1.25f) * .035f;
+                head.localRotation = Quaternion.Slerp(head.localRotation,
+                    Quaternion.Euler(look * Mathf.Rad2Deg, 0f, 0f), delta * 3f);
+            }
+
+            float bob = walking ? Mathf.Abs(Mathf.Sin(idlePhase * 5f)) * .025f :
                 Mathf.Sin(idlePhase * 1.7f) * .012f;
             Vector3 scale = baseScale;
             scale.y = 1f + bob;
