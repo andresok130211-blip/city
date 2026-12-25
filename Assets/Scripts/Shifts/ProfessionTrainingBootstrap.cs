@@ -23,6 +23,9 @@ namespace FirstDay.Shifts
         private Transform optionRoot;
         private Button interactButton;
         private Button useButton;
+        private Button talkButton;
+        private WorkplaceNpcController nearbyNpc;
+        private float npcCheckTimer;
         private int puzzleIndex;
         private PuzzleStep[] puzzleSteps;
         private readonly Dictionary<string, Text> professionCardLabels = new Dictionary<string, Text>();
@@ -66,6 +69,43 @@ namespace FirstDay.Shifts
         {
             if (runner != null) runner.TaskChanged -= OnTaskChanged;
             Time.timeScale = 1f;
+        }
+
+        private void Update()
+        {
+            npcCheckTimer -= Time.unscaledDeltaTime;
+            if (npcCheckTimer > 0f) return;
+            npcCheckTimer = .2f;
+            WorkplaceNpcController found = null;
+            bool canTalk = taskPanel != null && taskPanel.activeInHierarchy &&
+                activePlayer != null && workspace != null &&
+                (optionRoot == null || !optionRoot.gameObject.activeSelf) &&
+                workspace.TryGetNearbyNpc(activePlayer.transform, out found);
+            nearbyNpc = canTalk ? found : null;
+            if (talkButton != null)
+            {
+                bool show = nearbyNpc != null;
+                if (talkButton.gameObject.activeSelf != show)
+                    talkButton.gameObject.SetActive(show);
+            }
+        }
+
+        private void TalkToNearbyNpc()
+        {
+            if (nearbyNpc == null || activePlayer == null || workspace == null)
+            {
+                if (feedbackText != null) feedbackText.text = "Персонаж уже отошёл. Подойди к нему ближе.";
+                if (talkButton != null) talkButton.gameObject.SetActive(false);
+                return;
+            }
+            if (Vector3.Distance(activePlayer.transform.position, nearbyNpc.transform.position) > 3.2f)
+            {
+                nearbyNpc = null;
+                if (talkButton != null) talkButton.gameObject.SetActive(false);
+                feedbackText.text = "Подойди к персонажу ближе, чтобы поговорить.";
+                return;
+            }
+            feedbackText.text = nearbyNpc.GetNextDialogue();
         }
 
         private void BuildInterface()
@@ -165,6 +205,11 @@ namespace FirstDay.Shifts
                 new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(460, 76), new Vector2(0, 65));
             useButton.onClick.AddListener(UseWorkplaceObject);
             useButton.gameObject.SetActive(false);
+
+            talkButton = MakeButton(taskPanel.transform, "Поговорить с персонажем", "ПОГОВОРИТЬ",
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(340, 76), new Vector2(-210, 145));
+            talkButton.onClick.AddListener(TalkToNearbyNpc);
+            talkButton.gameObject.SetActive(false);
 
             Button leave = MakeButton(taskPanel.transform, "Отмена смены", "К ВЫБОРУ ПРОФЕССИЙ",
                 new Vector2(0, 1), new Vector2(0, 1), new Vector2(340, 68), new Vector2(180, -55));
@@ -356,6 +401,8 @@ namespace FirstDay.Shifts
                 interactButton.gameObject.SetActive(true);
                 interactButton.interactable = true;
             }
+            nearbyNpc = null;
+            if (talkButton != null) talkButton.gameObject.SetActive(false);
             if (useButton != null)
             {
                 useButton.gameObject.SetActive(false);
