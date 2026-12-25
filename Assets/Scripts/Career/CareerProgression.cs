@@ -252,6 +252,51 @@ namespace FirstDay.Career
             return "Твои сильные стороны: " + names[first] + ", " + names[second] + ", " + names[third] + ".";
         }
 
+        public static string BuildAchievementsSummary()
+        {
+            CareerSaveData save = Data;
+            int professionsStarted = 0;
+            if (save.professionProgress != null)
+            {
+                for (int i = 0; i < save.professionProgress.Length; i++)
+                {
+                    ProfessionCareerProgress progress = save.professionProgress[i];
+                    if (progress != null && progress.completedShifts > 0) professionsStarted++;
+                }
+            }
+
+            string[] names =
+            {
+                "Первый рабочий день",
+                "Опытный сотрудник",
+                "Десять смен",
+                "Пробую новое",
+                "Работа без ошибок",
+                "Коллекционер звёзд",
+                "Мастер профессий"
+            };
+            bool[] unlocked =
+            {
+                save.completedShifts >= 1,
+                save.completedShifts >= 5,
+                save.completedShifts >= 10,
+                professionsStarted >= 3,
+                save.perfectShifts >= 1,
+                save.totalStars >= 10,
+                save.perfectShifts >= 5
+            };
+
+            int count = 0;
+            for (int i = 0; i < unlocked.Length; i++) if (unlocked[i]) count++;
+            string summary = "ДОСТИЖЕНИЯ " + count + "/" + unlocked.Length + ": ";
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (i > 0) summary += " · ";
+                summary += (unlocked[i] ? "★ " : "☆ ") + names[i];
+            }
+            return summary;
+        }
+
         public static void ResetProgress()
         {
             cached = new CareerSaveData();
