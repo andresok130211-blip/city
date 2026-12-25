@@ -37,6 +37,9 @@ namespace FirstDay.Shifts
         private bool collaborationReceiver;
         private float collaborationTimer;
         private float collaborationCooldown;
+        private GameObject handoffProp;
+        private Material handoffMaterial;
+        private bool ownsHandoffProp;
 
         public void Configure(string displayName, string role, Color uniformColor,
             Vector3[] localWaypoints, float moveSpeed, Camera cameraToFace)
@@ -113,10 +116,44 @@ namespace FirstDay.Shifts
             if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
         }
 
+        private void CreateHandoffProp()
+        {
+            if (ownsHandoffProp || collaborator == null) return;
+            bool coffeeOrder = role.Contains("бариста") || role.Contains("Ожидает") ||
+                collaborator.role.Contains("бариста") || collaborator.role.Contains("Ожидает");
+            GameObject item = GameObject.CreatePrimitive(coffeeOrder ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+            item.name = coffeeOrder ? "Визуальная чашка для передачи" : "Визуальная посылка для передачи";
+            Collider itemCollider = item.GetComponent<Collider>();
+            if (itemCollider != null) Destroy(itemCollider);
+            item.transform.localScale = coffeeOrder ? new Vector3(.13f, .09f, .13f) : new Vector3(.24f, .18f, .2f);
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader != null)
+            {
+                handoffMaterial = new Material(shader);
+                Color itemColor = coffeeOrder ? new Color(.78f, .68f, .48f) : new Color(.62f, .39f, .2f);
+                if (handoffMaterial.HasProperty("_BaseColor")) handoffMaterial.SetColor("_BaseColor", itemColor);
+                else handoffMaterial.color = itemColor;
+                item.GetComponent<Renderer>().sharedMaterial = handoffMaterial;
+            }
+            handoffProp = item;
+            collaborator.handoffProp = item;
+            ownsHandoffProp = true;
+        }
+
         private void EndCollaboration()
         {
             collaborating = false;
             collaborationCooldown = 8f;
+            if (ownsHandoffProp && handoffProp != null)
+            {
+                Destroy(handoffProp);
+                if (handoffMaterial != null) Destroy(handoffMaterial);
+                if (collaborator != null) collaborator.handoffProp = null;
+                handoffProp = null;
+                handoffMaterial = null;
+                ownsHandoffProp = false;
+            }
             activityLabel = workActivities != null && workActivities.Length > 0
                 ? workActivities[workActivityIndex] : "На рабочем месте";
             if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
@@ -215,8 +252,7 @@ namespace FirstDay.Shifts
             reactionTimer = completed ? 2.8f : 1.4f;
             if (nameText != null)
             {
-                bool servedCustomer = completed && role.Contains("Ожидает") && !string.IsNullOrEmpty(taskTitle) &&
-                    (taskTitle.ToLowerInvariant().Contains("заказ") || taskTitle.ToLowerInvariant().Contains("выда"));
+                bool servedCustomer = completed && role.Contains("Ожидает");
                 nameText.text = baseLabel + (servedCustomer ? "\nСпасибо за заказ!" :
                     (completed ? "\n✓ Этап выполнен" : "\nНовая задача"));
             }
@@ -239,6 +275,7 @@ namespace FirstDay.Shifts
             {
                 BeginCollaboration();
                 collaborator.BeginCollaboration();
+                CreateHandoffProp();
             }
             if (activityTimer <= 0f && !collaborating && workActivities != null && workActivities.Length > 0)
             {
@@ -248,6 +285,8 @@ namespace FirstDay.Shifts
                 if (!reacting && nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
             }
             workPhase += delta;
+            if (ownsHandoffProp && handoffProp != null && collaborator != null)
+                handoffProp.transform.position = (transform.position + collaborator.transform.position) * .5f + Vector3.up * 1.15f;
 
             if (reacting)
             {
