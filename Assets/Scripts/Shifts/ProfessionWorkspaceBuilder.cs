@@ -24,6 +24,7 @@ namespace FirstDay.Shifts
         private string activeProfessionId;
 
         public event System.Action DragDropMistake;
+        public event System.Action CarryPlacementCompleted;
 
         private void ForwardDragDropMistake()
         {
@@ -315,10 +316,8 @@ namespace FirstDay.Shifts
             if (workspaceCamera == null || interactionTarget == null || player == null ||
                 !interactionTarget.Matches(taskType)) return false;
 
-            Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
             RaycastHit hit;
-            if (!Physics.Raycast(ray, out hit, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                return false;
+            if (!TryGetFocusedHit(player, 30f, out hit)) return false;
 
             WorkplaceInteractionTarget target = hit.collider.GetComponentInParent<WorkplaceInteractionTarget>();
             if (target == null || target != interactionTarget || !target.Matches(taskType))
@@ -356,8 +355,10 @@ namespace FirstDay.Shifts
 
             if (carriedProp != null && carriedProp.IsCarried)
             {
-                carriedProp.TryCarryOrPlace(player, workspaceCamera, carryAnchor, out message);
+                bool placed;
+                carriedProp.TryCarryOrPlace(player, workspaceCamera, carryAnchor, out message, out placed);
                 if (!carriedProp.IsCarried) carriedProp = null;
+                if (placed) CarryPlacementCompleted?.Invoke();
                 return true;
             }
 
@@ -369,8 +370,10 @@ namespace FirstDay.Shifts
             if (prop.IsCarryable)
             {
                 carriedProp = prop;
-                prop.TryCarryOrPlace(player, workspaceCamera, carryAnchor, out message);
+                bool placed;
+                prop.TryCarryOrPlace(player, workspaceCamera, carryAnchor, out message, out placed);
                 if (!prop.IsCarried) carriedProp = null;
+                if (placed) CarryPlacementCompleted?.Invoke();
             }
             else
                 prop.TryInteract(player, out message);
@@ -995,13 +998,14 @@ namespace FirstDay.Shifts
             }
         }
 
-        private void CreateRoomCollider(string objectName, Vector3 position, Vector3 size)
+        private BoxCollider CreateRoomCollider(string objectName, Vector3 position, Vector3 size)
         {
             GameObject colliderObject = new GameObject(objectName);
             colliderObject.transform.SetParent(workspaceRoot, false);
             colliderObject.transform.localPosition = position;
             BoxCollider collider = colliderObject.AddComponent<BoxCollider>();
             collider.size = size;
+            return collider;
         }
 
         private void BuildTrainingCenter()
@@ -1292,16 +1296,22 @@ namespace FirstDay.Shifts
                 Cube("Посылка " + i, new Vector3(x, .48f, -1.4f), new Vector3(.62f, .62f, .62f),
                     i % 2 == 0 ? new Color(.72f, .48f, .27f) : new Color(.83f, .68f, .42f));
             }
+            BoxCollider cartDeckSurface = CreateRoomCollider("Коллайдер платформы тележки",
+                new Vector3(0f, .55f, -2.75f), new Vector3(1.7f, .15f, .9f));
             CreateInteractiveProp("Крупная коробка для перемещения", new Vector3(2.35f, .52f, -1.45f),
                 new Vector3(.82f, .82f, .82f), new Color(.72f, .48f, .27f),
                 WorkplacePropAction.MoveObject, "Коробка на тележку",
-                new Vector3(-2.0f, .515f, -1.25f), Vector3.zero);
+                new Vector3(-2.0f, .515f, -1.25f), Vector3.zero, cartDeckSurface);
             CreateInteractiveProp("Дверца стеллажа склада", new Vector3(3.1f, 1.7f, .92f),
                 new Vector3(1.05f, 1.35f, .08f), new Color(.42f, .5f, .56f),
                 WorkplacePropAction.HingedDoor, "Дверца стеллажа",
                 Vector3.zero, new Vector3(0f, 78f, 0f));
             Cube("Основание тележки", new Vector3(0, .55f, -2.75f), new Vector3(1.7f, .15f, .9f), new Color(.2f, .4f, .55f));
-            CreateRoomCollider("Коллайдер тележки", new Vector3(0f, .55f, -2.75f), new Vector3(1.7f, .75f, .9f));
+            Cube("Левая ограничительная планка тележки", new Vector3(-.78f, .72f, -2.75f), new Vector3(.08f, .22f, .9f), new Color(.28f, .43f, .55f));
+            Cube("Правая ограничительная планка тележки", new Vector3(.78f, .72f, -2.75f), new Vector3(.08f, .22f, .9f), new Color(.28f, .43f, .55f));
+            Cube("Передняя планка тележки", new Vector3(0f, .72f, -3.17f), new Vector3(1.65f, .22f, .07f), new Color(.28f, .43f, .55f));
+            Cube("Задняя планка тележки", new Vector3(0f, .72f, -2.33f), new Vector3(1.65f, .22f, .07f), new Color(.28f, .43f, .55f));
+            Label("ЗОНА ПОГРУЗКИ", new Vector3(0f, 1.1f, -2.75f), 16, new Color(.65f, .9f, 1f));
             for (int i = 0; i < 4; i++)
                 Cylinder("Колесо тележки " + i,
                     new Vector3(i < 2 ? -.65f : .65f, .22f, i % 2 == 0 ? -3.05f : -2.45f),
@@ -1434,7 +1444,8 @@ namespace FirstDay.Shifts
 
         private WorkplacePropInteractable CreateInteractiveProp(string objectName,
             Vector3 position, Vector3 scale, Color color, WorkplacePropAction action,
-            string caption, Vector3 positionOffset, Vector3 rotationOffset)
+            string caption, Vector3 positionOffset, Vector3 rotationOffset,
+            Collider placementSurface = null)
         {
             GameObject propRoot;
             GameObject visualObject;
@@ -1471,7 +1482,7 @@ namespace FirstDay.Shifts
 
             WorkplacePropInteractable interactable = propRoot.AddComponent<WorkplacePropInteractable>();
             interactable.Configure(action, caption, positionOffset, rotationOffset,
-                visualObject.GetComponent<Renderer>());
+                visualObject.GetComponent<Renderer>(), placementSurface);
 
             GameObject labelObject = new GameObject("Подпись интерактивного объекта");
             labelObject.transform.SetParent(visualObject.transform, false);
