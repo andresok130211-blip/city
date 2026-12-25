@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,6 +15,10 @@ namespace FirstDay.Shifts
         private readonly Dictionary<string, WorkplaceInteractionTarget> taskStations = new Dictionary<string, WorkplaceInteractionTarget>();
         private readonly Dictionary<int, Material> materials = new Dictionary<int, Material>();
         private readonly List<WorkplaceNpcController> baristaQueue = new List<WorkplaceNpcController>();
+        private Transform coffeeMachineLever;
+        private Renderer coffeeMachineIndicator;
+        private GameObject preparedDrinkCup;
+        private bool coffeeMachineBusy;
 
         private void Awake()
         {
@@ -22,6 +27,12 @@ namespace FirstDay.Shifts
 
         public void Build(string professionId)
         {
+            StopAllCoroutines();
+            if (preparedDrinkCup != null) Destroy(preparedDrinkCup);
+            preparedDrinkCup = null;
+            coffeeMachineBusy = false;
+            coffeeMachineLever = null;
+            coffeeMachineIndicator = null;
             StopDragDropTask();
             baristaQueue.Clear();
             if (workspaceRoot != null) Destroy(workspaceRoot.gameObject);
@@ -98,6 +109,12 @@ namespace FirstDay.Shifts
         {
             if (baristaQueue.Count == 0 || baristaQueue[0] == null) return false;
             WorkplaceNpcController served = baristaQueue[0];
+            if (preparedDrinkCup != null)
+            {
+                GameObject cupToDeliver = preparedDrinkCup;
+                preparedDrinkCup = null;
+                StartCoroutine(DeliverPreparedCup(cupToDeliver, served.transform));
+            }
             served.MarkOrderServed();
             baristaQueue.RemoveAt(0);
             Vector3[] queueSlots =
@@ -110,6 +127,84 @@ namespace FirstDay.Shifts
                 if (baristaQueue[i] != null)
                     baristaQueue[i].SetQueueSlot(i, queueSlots[Mathf.Min(i, queueSlots.Length - 1)]);
             return true;
+        }
+
+
+        public void PrepareCurrentDrink(string order)
+        {
+            if (coffeeMachineBusy || workspaceRoot == null) return;
+            if (preparedDrinkCup != null) Destroy(preparedDrinkCup);
+            StartCoroutine(AnimateDrinkPreparation(string.IsNullOrEmpty(order) ? "напиток" : order));
+        }
+
+        private IEnumerator AnimateDrinkPreparation(string order)
+        {
+            coffeeMachineBusy = true;
+            SetMachineIndicator(new Color(1f, .68f, .22f));
+            Quaternion leverStart = coffeeMachineLever != null ? coffeeMachineLever.localRotation : Quaternion.identity;
+            if (coffeeMachineLever != null)
+                coffeeMachineLever.localRotation = Quaternion.Euler(-38f, 0f, 0f);
+            yield return new WaitForSeconds(.65f);
+
+            Color drinkColor = order.Contains("чай") ? new Color(.65f, .42f, .16f) :
+                (order.Contains("какао") ? new Color(.3f, .16f, .1f) : new Color(.48f, .27f, .16f));
+            GameObject cup = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cup.name = "Приготовленный напиток — " + order;
+            cup.transform.SetParent(workspaceRoot, false);
+            cup.transform.localPosition = new Vector3(-1.8f, .62f, .1f);
+            cup.transform.localScale = new Vector3(.2f, .24f, .2f);
+            ApplyMaterial(cup, new Color(.94f, .95f, .92f));
+            GameObject drink = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            drink.name = "Напиток в чашке";
+            drink.transform.SetParent(cup.transform, false);
+            drink.transform.localPosition = new Vector3(0f, .78f, 0f);
+            drink.transform.localScale = new Vector3(.78f, .035f, .78f);
+            ApplyMaterial(drink, drinkColor);
+            GameObject saucer = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            saucer.name = "Блюдце приготовленного напитка";
+            saucer.transform.SetParent(cup.transform, false);
+            saucer.transform.localPosition = new Vector3(0f, -.82f, 0f);
+            saucer.transform.localScale = new Vector3(1.45f, .08f, 1.45f);
+            ApplyMaterial(saucer, new Color(.78f, .82f, .84f));
+
+            Vector3 start = cup.transform.localPosition;
+            Vector3 finish = new Vector3(.35f, 1.12f, .5f);
+            float elapsed = 0f;
+            while (elapsed < .9f)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / .9f);
+                cup.transform.localPosition = Vector3.Lerp(start, finish, t * t * (3f - 2f * t));
+                yield return null;
+            }
+            cup.transform.localPosition = finish;
+            preparedDrinkCup = cup;
+            if (coffeeMachineLever != null) coffeeMachineLever.localRotation = leverStart;
+            SetMachineIndicator(new Color(.28f, .82f, .55f));
+            coffeeMachineBusy = false;
+        }
+
+        private IEnumerator DeliverPreparedCup(GameObject cup, Transform customer)
+        {
+            if (cup == null) yield break;
+            Vector3 start = cup.transform.position;
+            Vector3 finish = customer != null ? customer.position + Vector3.up * 1.05f : workspaceRoot.TransformPoint(new Vector3(0f, 1.1f, -1.6f));
+            float elapsed = 0f;
+            while (elapsed < .85f && cup != null)
+            {
+                elapsed += Time.deltaTime;
+                cup.transform.position = Vector3.Lerp(start, finish, Mathf.Clamp01(elapsed / .85f));
+                yield return null;
+            }
+            if (cup != null) Destroy(cup);
+        }
+
+        private void SetMachineIndicator(Color color)
+        {
+            if (coffeeMachineIndicator == null) return;
+            Material material = coffeeMachineIndicator.material;
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+            else material.color = color;
         }
 
         public Camera WorkspaceCamera => workspaceCamera;
@@ -651,6 +746,20 @@ namespace FirstDay.Shifts
             CreateRoomCollider("Коллайдер стойки кофейни", new Vector3(0f, .58f, .65f), new Vector3(5.2f, 1.15f, 1.25f));
             CoffeeMachine(new Vector3(-1.8f, 1.05f, .55f));
             CreateRoomCollider("Коллайдер кофемашины", new Vector3(-1.8f, 1.05f, .55f), new Vector3(1.2f, 1.15f, .75f));
+            GameObject lever = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            lever.name = "Подвижный рычаг кофемашины";
+            lever.transform.SetParent(workspaceRoot, false);
+            lever.transform.localPosition = new Vector3(-1.8f, 1.63f, .08f);
+            lever.transform.localScale = new Vector3(.13f, .38f, .13f);
+            ApplyMaterial(lever, new Color(.72f, .76f, .79f));
+            coffeeMachineLever = lever.transform;
+            GameObject status = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            status.name = "Индикатор кофемашины";
+            status.transform.SetParent(workspaceRoot, false);
+            status.transform.localPosition = new Vector3(-1.35f, 1.43f, .12f);
+            status.transform.localScale = Vector3.one * .14f;
+            ApplyMaterial(status, new Color(.28f, .82f, .55f));
+            coffeeMachineIndicator = status.GetComponent<Renderer>();
             for (int i = 0; i < 3; i++)
             {
                 Cylinder("Чашка " + i, new Vector3(.35f + i * .68f, 1.12f, .5f),
@@ -659,7 +768,9 @@ namespace FirstDay.Shifts
                     new Vector3(.33f, .035f, .33f), new Color(.82f, .87f, .9f));
             }
             Cube("Меню на стене", new Vector3(0, 2.45f, 5.95f), new Vector3(3.4f, 1.55f, .12f), new Color(.14f, .2f, .24f));
-            Label("МЕНЮ • ЗАКАЗЫ • ВЫДАЧА", new Vector3(0, 2.5f, 5.85f), 22, new Color(1f, .85f, .62f));
+            Label("МЕНЮ КОФЕЙНИ", new Vector3(0, 2.78f, 5.85f), 24, new Color(1f, .85f, .62f));
+            Label("КАПУЧИНО • ЧАЙ С ЛИМОНОМ • КАКАО", new Vector3(0, 2.43f, 5.85f), 15, Color.white);
+            Label("УТОЧНЯЙТЕ ДОБАВКИ И ПОЖЕЛАНИЯ ГОСТЯ", new Vector3(0, 2.13f, 5.85f), 12, new Color(.72f, .86f, .82f));
             Cube("Витрина", new Vector3(3.1f, 1.1f, 1.5f), new Vector3(1.3f, 1.25f, .85f), new Color(.55f, .7f, .75f));
             CreateRoomCollider("Коллайдер витрины", new Vector3(3.1f, 1.1f, 1.5f), new Vector3(1.3f, 1.25f, .85f));
             Cube("Стеклянная полка витрины", new Vector3(3.1f, 1.78f, 1.5f), new Vector3(1.35f, .06f, .9f), new Color(.78f, .87f, .9f));
@@ -829,15 +940,15 @@ namespace FirstDay.Shifts
             {
                 WorkplaceNpcController visitor = SpawnNpc("Посетитель 1", "Ожидает заказ", new Color(.38f, .43f, .58f),
                     new[] { new Vector3(0f, 0f, -2.2f) }, .35f);
-                visitor.ConfigureQueueCustomer("капучино", 0, 68f);
+                visitor.ConfigureQueueCustomer("капучино без сахара", 0, 68f);
                 baristaQueue.Add(visitor);
                 WorkplaceNpcController visitorTwo = SpawnNpc("Посетитель 2", "Очередь посетителей", new Color(.48f, .39f, .55f),
                     new[] { new Vector3(-.85f, 0f, -2.85f) }, .32f);
-                visitorTwo.ConfigureQueueCustomer("чай с лимоном", 1, 82f);
+                visitorTwo.ConfigureQueueCustomer("чай с лимоном, без мёда", 1, 82f);
                 baristaQueue.Add(visitorTwo);
                 WorkplaceNpcController visitorThree = SpawnNpc("Посетитель 3", "Очередь посетителей", new Color(.58f, .45f, .32f),
                     new[] { new Vector3(-1.7f, 0f, -3.5f) }, .3f);
-                visitorThree.ConfigureQueueCustomer("какао", 2, 96f);
+                visitorThree.ConfigureQueueCustomer("какао на овсяном напитке", 2, 96f);
                 baristaQueue.Add(visitorThree);
                 WorkplaceNpcController assistant = SpawnNpc("Сотрудник", "Помощник бариста", new Color(.32f, .57f, .43f),
                     new[] { new Vector3(1.5f, 0f, -1.3f), new Vector3(1.5f, 0f, 1.4f) }, .4f);
