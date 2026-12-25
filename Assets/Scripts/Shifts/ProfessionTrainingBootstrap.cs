@@ -246,7 +246,11 @@ namespace FirstDay.Shifts
                     RenderPuzzleStep();
                 });
                 if (!started)
-                    feedbackText.text = "Не удалось запустить 3D-упражнение. Можно повторить осмотр станции.";
+                {
+                    workspace.SetTaskTarget(taskType);
+                    if (interactButton != null) interactButton.interactable = true;
+                    feedbackText.text = "Не удалось запустить 3D-упражнение. Проверь станцию и повтори осмотр.";
+                }
                 return;
             }
 
