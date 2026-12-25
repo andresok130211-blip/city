@@ -58,6 +58,10 @@ namespace FirstDay.Shifts
         }
 
         public Camera WorkspaceCamera => workspaceCamera;
+        public string GetCurrentActionLabel()
+        {
+            return currentActionTarget == null ? "ИСПОЛЬЗОВАТЬ ОБЪЕКТ" : currentActionTarget.ActionLabel;
+        }
 
         public bool BeginDragDropTask(string taskType, System.Action onCompleted)
         {
