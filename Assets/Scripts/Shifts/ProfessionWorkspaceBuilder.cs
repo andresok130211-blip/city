@@ -1252,7 +1252,7 @@ namespace FirstDay.Shifts
             CreateInteractiveProp("Крупная коробка для перемещения", new Vector3(2.35f, .52f, -1.45f),
                 new Vector3(.82f, .82f, .82f), new Color(.72f, .48f, .27f),
                 WorkplacePropAction.MoveObject, "Коробка на тележку",
-                new Vector3(-1.35f, 0f, -1.05f), Vector3.zero);
+                new Vector3(-2.0f, .515f, -1.25f), Vector3.zero);
             CreateInteractiveProp("Дверца стеллажа склада", new Vector3(3.1f, 1.7f, .92f),
                 new Vector3(1.05f, 1.35f, .08f), new Color(.42f, .5f, .56f),
                 WorkplacePropAction.HingedDoor, "Дверца стеллажа",
