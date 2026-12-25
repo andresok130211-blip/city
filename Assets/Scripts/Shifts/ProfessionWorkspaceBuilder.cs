@@ -59,6 +59,25 @@ namespace FirstDay.Shifts
             // Камеру больше не переводим автоматически: игрок сам подходит к станции и наводится на неё.
         }
 
+        public bool TryGetNearbyNpc(Transform player, out WorkplaceNpcController nearestNpc)
+        {
+            nearestNpc = null;
+            if (workspaceRoot == null || player == null) return false;
+            WorkplaceNpcController[] npcs = workspaceRoot.GetComponentsInChildren<WorkplaceNpcController>(true);
+            float bestDistance = 3.2f;
+            for (int i = 0; i < npcs.Length; i++)
+            {
+                if (npcs[i] == null) continue;
+                float distance = Vector3.Distance(player.position, npcs[i].transform.position);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    nearestNpc = npcs[i];
+                }
+            }
+            return nearestNpc != null;
+        }
+
         public Camera WorkspaceCamera => workspaceCamera;
         public string GetCurrentActionLabel()
         {
