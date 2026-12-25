@@ -72,6 +72,7 @@ namespace FirstDay.EditorTools
             CheckPackage(ManifestPath, "com.unity.render-pipelines.universal", "17.0.4", errors);
             CheckPackage(ManifestPath, "com.unity.inputsystem", "1.11.2", errors);
             CheckCareerProgression(errors);
+            CheckShiftQuality(errors);
             CheckTrainingTaskCoverage(errors);
             CheckWorkplaceInteraction(errors);
             CheckExpandedProfessionWorkplaces(errors);
@@ -389,12 +390,32 @@ namespace FirstDay.EditorTools
         {
             if (!File.Exists(CareerPath)) return;
             string source = File.ReadAllText(CareerPath);
-            if (!source.Contains("CurrentSchemaVersion = 2"))
-                errors.Add("CareerProgression должен использовать схему сохранения версии 2.");
+            if (!source.Contains("CurrentSchemaVersion = 3"))
+                errors.Add("CareerProgression должен использовать схему сохранения версии 3.");
             if (!source.Contains("CompleteProfessionShift"))
                 errors.Add("В CareerProgression отсутствует учёт смен по отдельным профессиям.");
             if (!source.Contains("ExperiencePerProfessionLevel = 100"))
                 errors.Add("Не найдено правило начисления уровней профессии по опыту.");
+            if (!source.Contains("bestStars") || !source.Contains("totalStars") || !source.Contains("perfectShifts"))
+                errors.Add("В сохранении карьеры отсутствует рекорд качества смен.");
+        }
+
+        private static void CheckShiftQuality(List<string> errors)
+        {
+            string runner = File.Exists(RunnerPath) ? File.ReadAllText(RunnerPath) : string.Empty;
+            string training = File.Exists(TrainingScriptPath) ? File.ReadAllText(TrainingScriptPath) : string.Empty;
+            string workspace = File.Exists(WorkspaceScriptPath) ? File.ReadAllText(WorkspaceScriptPath) : string.Empty;
+            const string dragPath = "Assets/Scripts/Shifts/WorkplaceDragDropTask.cs";
+            string drag = File.Exists(dragPath) ? File.ReadAllText(dragPath) : string.Empty;
+
+            if (!runner.Contains("RegisterMistake") || !runner.Contains("CalculateShiftQuality") ||
+                !runner.Contains("shiftStars") || !runner.Contains("BonusCoins"))
+                errors.Add("В исполнителе смен отсутствует подсчёт ошибок и оценка качества.");
+            if (!training.Contains("runner.RegisterMistake()") || !training.Contains("ОЦЕНКА СМЕНЫ") ||
+                !training.Contains("runner.BonusCoins") || !training.Contains("MistakesChanged"))
+                errors.Add("Интерфейс смены не показывает ошибки, звёзды и бонусы.");
+            if (!drag.Contains("MistakeRecorded") || !workspace.Contains("DragDropMistake"))
+                errors.Add("Ошибки при 3D-перетаскивании не учитываются в оценке смены.");
         }
 
         private static void CheckSceneStructure(string scenePath, List<string> errors)
