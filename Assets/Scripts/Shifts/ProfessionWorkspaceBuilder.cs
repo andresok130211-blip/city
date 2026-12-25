@@ -1408,8 +1408,14 @@ namespace FirstDay.Shifts
 
             GameObject labelObject = new GameObject("Подпись интерактивного объекта");
             labelObject.transform.SetParent(prop.transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, .72f, -.56f);
+            labelObject.transform.localPosition = new Vector3(
+                0f, .5f + .2f / Mathf.Max(.01f, scale.y),
+                -.5f - .05f / Mathf.Max(.01f, scale.z));
             labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            labelObject.transform.localScale = new Vector3(
+                1f / Mathf.Max(.01f, scale.x),
+                1f / Mathf.Max(.01f, scale.y),
+                1f / Mathf.Max(.01f, scale.z));
             TextMesh label = labelObject.AddComponent<TextMesh>();
             label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             label.text = caption.ToUpperInvariant();
