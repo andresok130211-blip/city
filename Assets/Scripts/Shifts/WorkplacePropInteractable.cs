@@ -27,6 +27,7 @@ namespace FirstDay.Shifts
         private Quaternion desiredRotation;
         private Renderer visual;
         private MaterialPropertyBlock propertyBlock;
+        private Color originalColor = Color.white;
         private bool activated;
         private bool moving;
         private float buttonPulseTimer;
@@ -47,6 +48,13 @@ namespace FirstDay.Shifts
             desiredRotation = homeRotation;
             visual = renderer;
             propertyBlock = new MaterialPropertyBlock();
+            if (visual != null && visual.sharedMaterial != null)
+            {
+                if (visual.sharedMaterial.HasProperty("_BaseColor"))
+                    originalColor = visual.sharedMaterial.GetColor("_BaseColor");
+                else if (visual.sharedMaterial.HasProperty("_Color"))
+                    originalColor = visual.sharedMaterial.color;
+            }
         }
 
         public bool TryInteract(Transform player, out string message)
@@ -118,7 +126,7 @@ namespace FirstDay.Shifts
                 {
                     desiredPosition = homePosition;
                     activated = false;
-                    SetVisualColor(Color.white);
+                    SetVisualColor(originalColor);
                     moving = true;
                 }
             }
