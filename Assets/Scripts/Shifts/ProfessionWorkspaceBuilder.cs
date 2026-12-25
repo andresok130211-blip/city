@@ -50,9 +50,10 @@ namespace FirstDay.Shifts
             WorkplaceInteractionTarget station;
             if (!taskStations.TryGetValue(taskType, out station) || station == null) return;
             interactionTarget = station;
-            if (workspaceCamera != null)
-                workspaceCamera.transform.LookAt(station.transform.position + Vector3.up * .12f);
+            // Камеру больше не переводим автоматически: игрок сам подходит к станции и наводится на неё.
         }
+
+        public Camera WorkspaceCamera => workspaceCamera;
 
         public bool BeginDragDropTask(string taskType, System.Action onCompleted)
         {
@@ -297,9 +298,13 @@ namespace FirstDay.Shifts
         private void BuildRoomShell()
         {
             Cube("Пол", new Vector3(0, -.16f, 0), new Vector3(13, .32f, 13), new Color(.28f, .33f, .37f));
+            CreateRoomCollider("Коллайдер пола", new Vector3(0, -.16f, 0), new Vector3(13, .32f, 13));
             Cube("Стена задняя", new Vector3(0, 2.2f, 6.35f), new Vector3(13, 4.4f, .25f), new Color(.75f, .8f, .83f));
+            CreateRoomCollider("Коллайдер задней стены", new Vector3(0, 2.2f, 6.35f), new Vector3(13, 4.4f, .25f));
             Cube("Стена левая", new Vector3(-6.35f, 2.2f, 0), new Vector3(.25f, 4.4f, 12.5f), new Color(.68f, .74f, .78f));
+            CreateRoomCollider("Коллайдер левой стены", new Vector3(-6.35f, 2.2f, 0), new Vector3(.25f, 4.4f, 12.5f));
             Cube("Стена правая", new Vector3(6.35f, 2.2f, 0), new Vector3(.25f, 4.4f, 12.5f), new Color(.68f, .74f, .78f));
+            CreateRoomCollider("Коллайдер правой стены", new Vector3(6.35f, 2.2f, 0), new Vector3(.25f, 4.4f, 12.5f));
             Cube("Плинтус задний", new Vector3(0, .13f, 6.18f), new Vector3(12.7f, .22f, .06f), new Color(.19f, .3f, .36f));
             Cube("Потолочная балка", new Vector3(0, 4.25f, 0), new Vector3(12.7f, .16f, 12.5f), new Color(.87f, .9f, .91f));
             for (int i = 0; i < 3; i++)
@@ -307,6 +312,15 @@ namespace FirstDay.Shifts
                 float x = -3.8f + i * 3.8f;
                 Cube("Световая панель " + i, new Vector3(x, 4.12f, 0), new Vector3(1.7f, .035f, .65f), new Color(.95f, .98f, 1f));
             }
+        }
+
+        private void CreateRoomCollider(string objectName, Vector3 position, Vector3 size)
+        {
+            GameObject colliderObject = new GameObject(objectName);
+            colliderObject.transform.SetParent(workspaceRoot, false);
+            colliderObject.transform.localPosition = position;
+            BoxCollider collider = colliderObject.AddComponent<BoxCollider>();
+            collider.size = size;
         }
 
         private void BuildTrainingCenter()
