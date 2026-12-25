@@ -72,6 +72,7 @@ namespace FirstDay.EditorTools
             CheckPackage(ManifestPath, "com.unity.render-pipelines.universal", "17.0.4", errors);
             CheckPackage(ManifestPath, "com.unity.inputsystem", "1.11.2", errors);
             CheckCareerProgression(errors);
+            CheckAchievements(errors);
             CheckShiftQuality(errors);
             CheckTrainingTaskCoverage(errors);
             CheckWorkplaceInteraction(errors);
@@ -398,6 +399,18 @@ namespace FirstDay.EditorTools
                 errors.Add("Не найдено правило начисления уровней профессии по опыту.");
             if (!source.Contains("bestStars") || !source.Contains("totalStars") || !source.Contains("perfectShifts"))
                 errors.Add("В сохранении карьеры отсутствует рекорд качества смен.");
+        }
+
+        private static void CheckAchievements(List<string> errors)
+        {
+            string career = File.Exists(CareerPath) ? File.ReadAllText(CareerPath) : string.Empty;
+            string training = File.Exists(TrainingScriptPath) ? File.ReadAllText(TrainingScriptPath) : string.Empty;
+            if (!career.Contains("BuildAchievementsSummary") ||
+                !career.Contains("Первый рабочий день") ||
+                !career.Contains("Мастер профессий"))
+                errors.Add("Не найдена система карьерных достижений.");
+            if (!training.Contains("BuildAchievementsSummary"))
+                errors.Add("Достижения не подключены к интерфейсу тренажёра.");
         }
 
         private static void CheckShiftQuality(List<string> errors)
