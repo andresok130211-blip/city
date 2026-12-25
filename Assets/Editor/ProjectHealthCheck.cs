@@ -219,6 +219,8 @@ namespace FirstDay.EditorTools
                 if (!workspace.Contains("case \"" + ids[i] + "\"") ||
                     !workspace.Contains("taskTypes = new[]"))
                     errors.Add("Не настроены станции заданий профессии: " + ids[i]);
+                if (!workspace.Contains("professionId == \"" + ids[i] + "\""))
+                    errors.Add("Для профессии не найден отдельный NPC на рабочем месте: " + ids[i]);
             }
         }
 
