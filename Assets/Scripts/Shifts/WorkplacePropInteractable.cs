@@ -40,6 +40,7 @@ namespace FirstDay.Shifts
         private Quaternion carryOriginalRotation;
         private Collider[] carryColliders;
         private bool[] carryColliderStates;
+        private Collider requiredPlacementSurface;
 
         private const float MoveSpeed = 2.8f;
         private const float RotateSpeed = 210f;
@@ -50,7 +51,8 @@ namespace FirstDay.Shifts
         public bool IsCarried => isCarried;
 
         public void Configure(WorkplacePropAction propAction, string label,
-            Vector3 positionOffset, Vector3 rotationOffset, Renderer renderer)
+            Vector3 positionOffset, Vector3 rotationOffset, Renderer renderer,
+            Collider placementSurface = null)
         {
             action = propAction;
             displayName = string.IsNullOrEmpty(label) ? "Объект" : label;
@@ -63,6 +65,7 @@ namespace FirstDay.Shifts
             desiredPosition = homePosition;
             desiredRotation = homeRotation;
             visual = renderer;
+            requiredPlacementSurface = placementSurface;
             propertyBlock = new MaterialPropertyBlock();
             if (visual != null && visual.sharedMaterial != null)
             {
@@ -74,8 +77,9 @@ namespace FirstDay.Shifts
         }
 
         public bool TryCarryOrPlace(Transform player, Camera viewCamera,
-            Transform carryAnchor, out string message)
+            Transform carryAnchor, out string message, out bool placedSuccessfully)
         {
+            placedSuccessfully = false;
             message = "Не удалось взаимодействовать с предметом.";
             if (!IsCarryable) return false;
             if (player == null || viewCamera == null || carryAnchor == null)
@@ -85,7 +89,7 @@ namespace FirstDay.Shifts
             }
 
             if (isCarried)
-                return TryPlaceOnFocusedSurface(player, viewCamera, out message);
+                return TryPlaceOnFocusedSurface(player, viewCamera, out message, out placedSuccessfully);
 
             if (Vector3.Distance(player.position, transform.position) > CarryDistance)
             {
@@ -122,9 +126,12 @@ namespace FirstDay.Shifts
             return true;
         }
 
-        private bool TryPlaceOnFocusedSurface(Transform player, Camera viewCamera, out string message)
+        private bool TryPlaceOnFocusedSurface(Transform player, Camera viewCamera, out string message, out bool placedSuccessfully)
         {
-            message = "Наведи центр камеры на верхнюю поверхность и нажми ещё раз.";
+            placedSuccessfully = false;
+            message = requiredPlacementSurface != null
+                ? "Наведи камеру точно на платформу тележки и нажми ещё раз."
+                : "Наведи центр камеры на верхнюю поверхность и нажми ещё раз.";
             RaycastHit[] hits = Physics.RaycastAll(viewCamera.transform.position,
                 viewCamera.transform.forward, PlacementDistance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -136,6 +143,7 @@ namespace FirstDay.Shifts
             {
                 Collider hitCollider = hits[i].collider;
                 if (hitCollider == null || hits[i].distance >= nearest) continue;
+                if (requiredPlacementSurface != null && hitCollider != requiredPlacementSurface) continue;
                 Transform hitTransform = hitCollider.transform;
                 if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
                 if (hitTransform == player || hitTransform.IsChildOf(player)) continue;
@@ -150,28 +158,48 @@ namespace FirstDay.Shifts
 
             if (!found)
             {
-                message = "Не вижу подходящую поверхность. Наведи камеру на пол, стол или платформу тележки.";
+                message = requiredPlacementSurface != null
+                    ? "Это не зона погрузки. Наведи камеру на платформу тележки."
+                    : "Не вижу подходящую поверхность. Наведи камеру на пол, стол или платформу тележки.";
                 return false;
             }
 
-            float verticalExtent = .22f;
-            if (visual != null)
+            Vector3 placedPosition;
+            if (requiredPlacementSurface != null)
             {
-                Bounds bounds = visual.bounds;
-                Vector3 extents = bounds.extents;
-                verticalExtent = Mathf.Abs(bestHit.normal.x) * extents.x +
-                    Mathf.Abs(bestHit.normal.y) * extents.y +
-                    Mathf.Abs(bestHit.normal.z) * extents.z;
+                Bounds platform = requiredPlacementSurface.bounds;
+                Vector3 extents = visual != null ? visual.bounds.extents : new Vector3(.2f, .2f, .2f);
+                float minX = platform.min.x + extents.x;
+                float maxX = platform.max.x - extents.x;
+                float minZ = platform.min.z + extents.z;
+                float maxZ = platform.max.z - extents.z;
+                float placeX = minX <= maxX ? Mathf.Clamp(bestHit.point.x, minX, maxX) : platform.center.x;
+                float placeZ = minZ <= maxZ ? Mathf.Clamp(bestHit.point.z, minZ, maxZ) : platform.center.z;
+                placedPosition = new Vector3(placeX, platform.max.y + extents.y + .012f, placeZ);
             }
-
-            Vector3 placedPosition = bestHit.point + bestHit.normal * (verticalExtent + .025f);
+            else
+            {
+                float verticalExtent = .22f;
+                if (visual != null)
+                {
+                    Bounds bounds = visual.bounds;
+                    Vector3 extents = bounds.extents;
+                    verticalExtent = Mathf.Abs(bestHit.normal.x) * extents.x +
+                        Mathf.Abs(bestHit.normal.y) * extents.y +
+                        Mathf.Abs(bestHit.normal.z) * extents.z;
+                }
+                placedPosition = bestHit.point + bestHit.normal * (verticalExtent + .025f);
+            }
             transform.SetParent(carryOriginalParent, false);
             transform.localScale = carryOriginalScale;
             transform.SetPositionAndRotation(placedPosition, carryOriginalRotation);
             RestoreCarryColliders();
             isCarried = false;
             carryOriginalParent = null;
-            message = displayName + " размещён на поверхности.";
+            placedSuccessfully = true;
+            message = requiredPlacementSurface != null
+                ? displayName + " правильно размещён на платформе тележки."
+                : displayName + " размещён на поверхности.";
             return true;
         }
 
