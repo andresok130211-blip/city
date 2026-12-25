@@ -9,6 +9,8 @@ namespace FirstDay.Shifts
     {
         private Transform workspaceRoot;
         private Camera workspaceCamera;
+        private Transform carryAnchor;
+        private WorkplacePropInteractable carriedProp;
         private WorkplaceInteractionTarget interactionTarget;
         private WorkplaceActionTarget currentActionTarget;
         private WorkplaceDragDropTask dragDropTask;
@@ -38,6 +40,8 @@ namespace FirstDay.Shifts
             StopAllCoroutines();
             activeProfessionId = professionId;
             if (preparedDrinkCup != null) Destroy(preparedDrinkCup);
+            if (carriedProp != null) carriedProp.CancelCarry();
+            carriedProp = null;
             preparedDrinkCup = null;
             coffeeMachineBusy = false;
             coffeeMachineLever = null;
@@ -280,6 +284,7 @@ namespace FirstDay.Shifts
         }
 
         public Camera WorkspaceCamera => workspaceCamera;
+        public bool IsCarryingObject => carriedProp != null && carriedProp.IsCarried;
         public string GetCurrentActionLabel()
         {
             return currentActionTarget == null ? "ИСПОЛЬЗОВАТЬ ОБЪЕКТ" : currentActionTarget.ActionLabel;
@@ -326,13 +331,29 @@ namespace FirstDay.Shifts
         {
             message = "Наведи центр камеры на интерактивный предмет.";
             if (workspaceCamera == null || player == null) return false;
+
+            if (carriedProp != null && carriedProp.IsCarried)
+            {
+                carriedProp.TryCarryOrPlace(player, workspaceCamera, carryAnchor, out message);
+                if (!carriedProp.IsCarried) carriedProp = null;
+                return true;
+            }
+
             Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
             RaycastHit hit;
             if (!Physics.Raycast(ray, out hit, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 return false;
             WorkplacePropInteractable prop = hit.collider.GetComponentInParent<WorkplacePropInteractable>();
             if (prop == null) return false;
-            prop.TryInteract(player, out message);
+
+            if (prop.IsCarryable)
+            {
+                carriedProp = prop;
+                prop.TryCarryOrPlace(player, workspaceCamera, carryAnchor, out message);
+                if (!prop.IsCarried) carriedProp = null;
+            }
+            else
+                prop.TryInteract(player, out message);
             return true;
         }
 
@@ -923,6 +944,10 @@ namespace FirstDay.Shifts
             workspaceCamera.farClipPlane = 100f;
             cameraObject.transform.position = new Vector3(0, 4.7f, -11.5f);
             cameraObject.transform.LookAt(new Vector3(0, 1.15f, 0));
+            carryAnchor = new GameObject("Точка переноса предмета").transform;
+            carryAnchor.SetParent(workspaceCamera.transform, false);
+            carryAnchor.localPosition = new Vector3(.42f, -.32f, 1.25f);
+            carryAnchor.localRotation = Quaternion.identity;
 
             GameObject lightObject = new GameObject("Свет учебного центра");
             Light light = lightObject.AddComponent<Light>();
