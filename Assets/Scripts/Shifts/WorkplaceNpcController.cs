@@ -390,10 +390,12 @@ namespace FirstDay.Shifts
             reactionTimer = completed ? 2.8f : 1.4f;
             if (nameText != null)
             {
-                bool servedCustomer = completed && role.Contains("Ожидает") &&
-                    !string.IsNullOrEmpty(taskTitle) && taskTitle.ToLowerInvariant().Contains("заказ");
+                string normalizedTask = string.IsNullOrEmpty(taskTitle) ? string.Empty : taskTitle.ToLowerInvariant();
+                bool servedCustomer = completed && role.Contains("Ожидает") && normalizedTask.Contains("заказ");
+                bool cargoAccepted = completed && role.Contains("Приём") && normalizedTask.Contains("погружен");
                 nameText.text = baseLabel + (servedCustomer ? "\nСпасибо за заказ!" :
-                    (completed ? "\n✓ Этап выполнен" : "\nНовая задача"));
+                    (cargoAccepted ? "\nГруз принят! Тележка готова к отправке." :
+                    (completed ? "\n✓ Этап выполнен" : "\nНовая задача")));
             }
         }
 
