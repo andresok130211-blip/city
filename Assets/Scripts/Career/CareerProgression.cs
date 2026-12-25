@@ -10,15 +10,20 @@ namespace FirstDay.Career
         public int completedShifts;
         public int experience;
         public int level = 1;
+        public int bestStars;
+        public int totalStars;
+        public int perfectShifts;
     }
 
     [Serializable]
     public sealed class CareerSaveData
     {
-        public int schemaVersion = 2;
+        public int schemaVersion = 3;
         public int coins;
         public int experience;
         public int completedShifts;
+        public int totalStars;
+        public int perfectShifts;
         public int people;
         public int technology;
         public int data;
@@ -33,7 +38,7 @@ namespace FirstDay.Career
     public static class CareerProgression
     {
         private const string SaveKey = "firstday_career_save_v1";
-        private const int CurrentSchemaVersion = 2;
+        private const int CurrentSchemaVersion = 3;
         private const int ExperiencePerProfessionLevel = 100;
         private static CareerSaveData cached;
 
@@ -72,6 +77,8 @@ namespace FirstDay.Career
             cached.coins = Mathf.Max(0, cached.coins);
             cached.experience = Mathf.Max(0, cached.experience);
             cached.completedShifts = Mathf.Max(0, cached.completedShifts);
+            cached.totalStars = Mathf.Max(0, cached.totalStars);
+            cached.perfectShifts = Mathf.Max(0, cached.perfectShifts);
             cached.people = Mathf.Max(0, cached.people);
             cached.technology = Mathf.Max(0, cached.technology);
             cached.data = Mathf.Max(0, cached.data);
@@ -107,6 +114,9 @@ namespace FirstDay.Career
 
                 progress.completedShifts = Mathf.Max(0, progress.completedShifts);
                 progress.experience = Mathf.Max(0, progress.experience);
+                progress.bestStars = Mathf.Clamp(progress.bestStars, 0, 3);
+                progress.totalStars = Mathf.Max(0, progress.totalStars);
+                progress.perfectShifts = Mathf.Max(0, progress.perfectShifts);
                 progress.level = CalculateProfessionLevel(progress.experience);
             }
         }
@@ -175,19 +185,33 @@ namespace FirstDay.Career
 
         public static void CompleteProfessionShift(string professionId, int coins, int experience)
         {
+            CompleteProfessionShift(professionId, coins, experience, 1, 0, 0);
+        }
+
+        public static void CompleteProfessionShift(string professionId, int coins, int experience,
+            int stars, int bonusCoins, int bonusExperience)
+        {
             CareerSaveData save = Data;
             int safeCoins = Mathf.Max(0, coins);
             int safeExperience = Mathf.Max(0, experience);
+            int safeStars = Mathf.Clamp(stars, 1, 3);
+            int safeBonusCoins = Mathf.Max(0, bonusCoins);
+            int safeBonusExperience = Mathf.Max(0, bonusExperience);
             ProfessionCareerProgress progress = FindOrCreateProfessionProgress(professionId, out _);
 
-            save.coins += safeCoins;
-            save.experience += safeExperience;
+            save.coins += safeCoins + safeBonusCoins;
+            save.experience += safeExperience + safeBonusExperience;
             save.completedShifts++;
+            save.totalStars += safeStars;
+            if (safeStars == 3) save.perfectShifts++;
 
             if (progress != null)
             {
                 progress.completedShifts++;
-                progress.experience += safeExperience;
+                progress.experience += safeExperience + safeBonusExperience;
+                progress.bestStars = Mathf.Max(progress.bestStars, safeStars);
+                progress.totalStars += safeStars;
+                if (safeStars == 3) progress.perfectShifts++;
                 progress.level = CalculateProfessionLevel(progress.experience);
             }
 
