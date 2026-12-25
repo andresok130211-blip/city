@@ -631,7 +631,7 @@ namespace FirstDay.Shifts
                 case "route_planning": return "РАССЧИТАТЬ МАРШРУТ";
                 case "load_cart": return "ПРОВЕРИТЬ ЗАГРУЗКУ";
                 case "customer_dialogue": return "ОТКРЫТЬ ЗАКАЗ";
-                case "recipe_sequence": return "ВКЛЮЧИТЬ РЕЖИМ";
+                case "recipe_sequence": return "ОТКРЫТЬ КАРТОЧКУ РЕЦЕПТА";
                 case "order_delivery": return "ПОДТВЕРДИТЬ ВЫДАЧУ";
                 default: return "ИСПОЛЬЗОВАТЬ";
             }
@@ -651,7 +651,7 @@ namespace FirstDay.Shifts
                 case "route_planning": return "Панель построила варианты. Теперь выбери подходящий маршрут.";
                 case "load_cart": return "Тележка готова к проверке. Теперь правильно размести отправления.";
                 case "customer_dialogue": return "Заказ открыт. Теперь выбери подходящий ответ посетителю.";
-                case "recipe_sequence": return "Кофемашина готова. Теперь собери этапы рецепта.";
+                case "recipe_sequence": return "Карточка рецепта открыта. Теперь собери последовательность приготовления.";
                 case "order_delivery": return "Заказ проверен. Теперь выбери правильный порядок выдачи.";
                 default: return "Объект использован. Продолжай задание.";
             }
@@ -671,7 +671,7 @@ namespace FirstDay.Shifts
                 case "route_planning": return "ПАНЕЛЬ МАРШРУТОВ";
                 case "load_cart": return "ТЕЛЕЖКА";
                 case "customer_dialogue": return "СТОЙКА ЗАКАЗОВ";
-                case "recipe_sequence": return "КОФЕМАШИНА";
+                case "recipe_sequence": return "СТАНЦИЯ ПРИГОТОВЛЕНИЯ";
                 case "order_delivery": return "ЗОНА ВЫДАЧИ";
                 default: return "ОБЪЕКТ ЗАДАНИЯ";
             }
