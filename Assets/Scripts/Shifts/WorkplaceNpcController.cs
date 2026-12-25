@@ -45,6 +45,9 @@ namespace FirstDay.Shifts
         private int customerQueuePosition;
         private float customerPatience;
         private bool patienceExpired;
+        private bool servedCustomer;
+        private bool queueMoveActive;
+        private Vector3 queueMoveTarget;
 
 
         public void Configure(string displayName, string role, Color uniformColor,
@@ -123,6 +126,39 @@ namespace FirstDay.Shifts
                 "\nЗаказ: " + customerOrder;
         }
 
+        public void SetQueueSlot(int position, Vector3 localPosition)
+        {
+            if (!isQueueCustomer || servedCustomer) return;
+            customerQueuePosition = Mathf.Max(0, position);
+            queueMoveTarget = localPosition;
+            queueMoveActive = true;
+            activityLabel = customerQueuePosition == 0 ? "Следующий у стойки" : "Стоит в очереди";
+            if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel +
+                "\nЗаказ: " + customerOrder;
+        }
+
+        public void MarkOrderServed()
+        {
+            if (!isQueueCustomer || servedCustomer) return;
+            if (collaborating) EndCollaboration();
+            if (collaborator != null)
+            {
+                WorkplaceNpcController partner = collaborator;
+                collaborator = null;
+                if (partner.collaborator == this) partner.collaborator = null;
+                if (partner.collaborating) partner.EndCollaboration();
+            }
+            isQueueCustomer = false;
+            servedCustomer = true;
+            queueMoveActive = false;
+            patienceExpired = false;
+            activityLabel = "Заказ выдан — спасибо!";
+            reacting = true;
+            reactionTimer = 3.5f;
+            if (nameText != null) nameText.text = baseLabel + "\nСпасибо! Хорошего дня!";
+        }
+
+        public string CurrentCustomerOrder => isQueueCustomer ? customerOrder : string.Empty;
         public string DisplayName => displayName;
         public string Role => role;
 
@@ -304,6 +340,26 @@ namespace FirstDay.Shifts
                         "\\nЗаказ: " + customerOrder;
                 }
             }
+            if (isQueueCustomer && !patienceExpired)
+            {
+                customerPatience -= delta;
+                if (customerPatience <= 0f)
+                {
+                    patienceExpired = true;
+                    activityLabel = "Ожидание затянулось";
+                    if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel +
+                        "\nЗаказ: " + customerOrder;
+                }
+            }
+            if (queueMoveActive)
+            {
+                transform.localPosition = Vector3.MoveTowards(transform.localPosition, queueMoveTarget, delta * 1.05f);
+                if ((transform.localPosition - queueMoveTarget).sqrMagnitude < .0025f)
+                {
+                    transform.localPosition = queueMoveTarget;
+                    queueMoveActive = false;
+                }
+            }
             if (collaborationCooldown > 0f) collaborationCooldown -= delta;
             if (collaborating)
             {
@@ -341,7 +397,7 @@ namespace FirstDay.Shifts
             }
 
             bool walking = false;
-            if (!collaborating && moving && waypoints != null && waypoints.Length > 1)
+            if (!queueMoveActive && !collaborating && moving && waypoints != null && waypoints.Length > 1)
             {
                 if (stopTimer > 0f)
                 {
