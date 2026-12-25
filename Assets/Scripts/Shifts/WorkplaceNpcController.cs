@@ -130,7 +130,7 @@ namespace FirstDay.Shifts
             textObject.transform.SetParent(transform, false);
             textObject.transform.localPosition = new Vector3(0f, 2.35f, 0f);
             TextMesh text = textObject.AddComponent<TextMesh>();
-            text.text = displayName + "\n" + role;
+            text.text = displayName + "\n" + role + "\n" + activityLabel;
             text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             text.fontSize = 34;
             text.characterSize = .025f;
@@ -139,7 +139,7 @@ namespace FirstDay.Shifts
             text.color = Color.white;
             label = textObject.transform;
             nameText = text;
-            baseLabel = displayName + "\\n" + role;
+            baseLabel = displayName + "\n" + role;
             Transform[] parts = GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < parts.Length; i++)
             {
@@ -197,7 +197,7 @@ namespace FirstDay.Shifts
                 workActivityIndex = (workActivityIndex + 1) % workActivities.Length;
                 activityLabel = workActivities[workActivityIndex];
                 activityTimer = 5f + Mathf.Abs(Mathf.Sin(idlePhase * .41f)) * 2f;
-                if (!reacting && nameText != null) nameText.text = baseLabel + "\\n" + activityLabel;
+                if (!reacting && nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
             }
             workPhase += delta;
 
@@ -207,7 +207,7 @@ namespace FirstDay.Shifts
                 if (reactionTimer <= 0f)
                 {
                     reacting = false;
-                    if (nameText != null) nameText.text = baseLabel;
+                    if (nameText != null) nameText.text = baseLabel + "\n" + activityLabel;
                 }
             }
 
