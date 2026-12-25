@@ -74,6 +74,7 @@ namespace FirstDay.EditorTools
             CheckCareerProgression(errors);
             CheckTrainingTaskCoverage(errors);
             CheckWorkplaceInteraction(errors);
+            CheckWorkplaceNpcs(errors);
 
             bool menuInBuild = IsSceneInBuild(MenuScenePath);
             bool clinicInBuild = IsSceneInBuild(ClinicScenePath);
@@ -305,6 +306,27 @@ namespace FirstDay.EditorTools
             if (!workspaceCode.Contains("BeginDragDropTask") ||
                 !trainingCode.Contains("workspace.BeginDragDropTask(taskType"))
                 errors.Add("3D drag-and-drop не подключён к запуску смены.");
+        }
+
+        private static void CheckWorkplaceNpcs(List<string> errors)
+        {
+            const string npcPath = "Assets/Scripts/Shifts/WorkplaceNpcController.cs";
+            if (!File.Exists(npcPath))
+            {
+                errors.Add("Не найден контроллер NPC рабочих мест.");
+                return;
+            }
+            string npcCode = File.ReadAllText(npcPath);
+            string workspaceCode = File.Exists(WorkspaceScriptPath)
+                ? File.ReadAllText(WorkspaceScriptPath) : string.Empty;
+            if (!npcCode.Contains("BuildCharacter") || !npcCode.Contains("Quaternion.Slerp") ||
+                !npcCode.Contains("Vector3.MoveTowards") || !npcCode.Contains("TextMesh"))
+                errors.Add("NPC не содержит модель персонажа, движение по маршруту или подпись роли.");
+            if (!workspaceCode.Contains("SpawnWorkplaceNpcs") ||
+                !workspaceCode.Contains("Помощник бариста") ||
+                !workspaceCode.Contains("Комплектовщик") ||
+                !workspaceCode.Contains("Инструктор"))
+                errors.Add("NPC не подключены к рабочим местам четырёх профессий.");
         }
 
         private static void CheckCareerProgression(List<string> errors)
