@@ -269,7 +269,11 @@ namespace FirstDay.Shifts
             activePlayer = null;
             activeCharacterController = null;
             playerVisualRenderer = null;
-            if (cameraLook != null) cameraLook.Bind(null);
+            if (cameraLook != null)
+            {
+                cameraLook.Bind(null);
+                cameraLook.enabled = true;
+            }
         }
 
         private void CreateProfessionButton(Transform parent, string title, string subtitle,
