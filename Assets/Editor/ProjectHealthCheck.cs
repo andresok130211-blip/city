@@ -74,6 +74,7 @@ namespace FirstDay.EditorTools
             CheckCareerProgression(errors);
             CheckTrainingTaskCoverage(errors);
             CheckWorkplaceInteraction(errors);
+            CheckExpandedProfessionWorkplaces(errors);
             CheckWorkplaceNpcs(errors);
 
             bool menuInBuild = IsSceneInBuild(MenuScenePath);
@@ -192,6 +193,27 @@ namespace FirstDay.EditorTools
             catch (Exception exception)
             {
                 errors.Add("Не удалось проверить игровые типы заданий: " + exception.Message);
+            }
+        }
+
+        private static void CheckExpandedProfessionWorkplaces(List<string> errors)
+        {
+            if (!File.Exists(ScenariosPath) || !File.Exists(WorkspaceScriptPath) ||
+                !File.Exists(TrainingScriptPath)) return;
+            string scenario = File.ReadAllText(ScenariosPath);
+            string workspace = File.ReadAllText(WorkspaceScriptPath);
+            string selection = File.ReadAllText(TrainingScriptPath);
+            string[] ids = { "nurse", "architect", "pharmacist", "chef" };
+            string[] builders = { "BuildNurseWorkplace", "BuildArchitectWorkplace", "BuildPharmacistWorkplace", "BuildChefWorkplace" };
+            string[] names = { "Медсестра", "Архитектор", "Фармацевт", "Повар" };
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (!scenario.Contains("\"id\": \"" + ids[i] + "\""))
+                    errors.Add("Нет сценария новой профессии: " + ids[i]);
+                if (!workspace.Contains("case \"" + ids[i] + "\"") || !workspace.Contains(builders[i]))
+                    errors.Add("Нет отдельного 3D-рабочего места для профессии: " + ids[i]);
+                if (!selection.Contains("\"" + ids[i] + "\""))
+                    errors.Add("Нет карточки выбора профессии: " + names[i]);
             }
         }
 
