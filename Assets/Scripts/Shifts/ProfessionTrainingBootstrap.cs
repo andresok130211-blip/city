@@ -621,10 +621,14 @@ namespace FirstDay.Shifts
             if (runner == null || runner.CurrentTask == null || runner.ActiveProfession == null) return;
             if (runner.ActiveProfession.id != "logistician" || runner.CurrentTask.type != "load_cart") return;
 
-            if (workspace != null)
-                workspace.NotifyNpcShiftProgress(true, "Груз погружен на тележку");
             if (runner.CompleteCurrentTask())
+            {
+                if (workspace != null)
+                    workspace.NotifyNpcShiftProgress(true, "Груз погружен на тележку");
                 feedbackText.text = "Отлично! Коробка закреплена на платформе. Сотрудник склада принял груз.";
+                if (resultSummary != null && resultPanel != null && resultPanel.activeInHierarchy)
+                    resultSummary.text += "\n\nФинальное задание: груз правильно размещён на платформе тележки.";
+            }
         }
 
         private void UseWorkplaceObject()
