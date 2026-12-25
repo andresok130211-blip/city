@@ -334,6 +334,8 @@ namespace FirstDay.EditorTools
                 !trainingCode.Contains("TalkToNearbyNpc") ||
                 !trainingCode.Contains("talkButton.onClick.AddListener"))
                 errors.Add("Не настроены диалоги NPC или кнопка разговора по близости.");
+            if (!npcCode.Contains("BuildWorkActivities") || !npcCode.Contains("activityLabel") || !npcCode.Contains("leftWork = 28f") || !npcCode.Contains("rightWork = -35f"))
+                errors.Add("NPC не имеют ролевых рабочих циклов и подписей текущей активности.");
             if (!npcCode.Contains("NotifyShiftProgress") || !npcCode.Contains("stopTimer") ||
                 !npcCode.Contains("leftArm.localRotation") || !npcCode.Contains("rightArm.localRotation") ||
                 !workspaceCode.Contains("NotifyNpcShiftProgress") ||
