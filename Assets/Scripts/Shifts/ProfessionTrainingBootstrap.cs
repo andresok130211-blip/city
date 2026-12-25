@@ -113,6 +113,7 @@ namespace FirstDay.Shifts
 
             taskPanel = MakePanel(safe.transform, "Экран задания", Vector2.zero, Vector2.one,
                 Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, .58f)).gameObject;
+            taskPanel.GetComponent<Image>().raycastTarget = false;
             taskName = MakeText(taskPanel.transform, "Название задания", "", 35,
                 new Vector2(.5f, .84f), new Vector2(.5f, .84f), new Vector2(1400, 70), Vector2.zero,
                 Color.white, TextAnchor.MiddleCenter);
@@ -230,6 +231,25 @@ namespace FirstDay.Shifts
             }
 
             if (interactButton != null) interactButton.interactable = false;
+
+            string taskType = runner.CurrentTask.type;
+            if (taskType == "parcel_sort" || taskType == "safe_circuit_assembly" ||
+                taskType == "recipe_sequence" || taskType == "flowchart_build" ||
+                taskType == "load_cart")
+            {
+                puzzlePrompt.text = "ПЕРЕТАЩИ ПРЕДМЕТЫ В ПОДХОДЯЩИЕ ЗОНЫ";
+                feedbackText.text = "Зажми предмет и перемести его в соответствующую 3D-зону.";
+                bool started = workspace.BeginDragDropTask(taskType, () =>
+                {
+                    optionRoot.gameObject.SetActive(true);
+                    feedbackText.text = "Все предметы размещены правильно. Заверши проверку задания.";
+                    RenderPuzzleStep();
+                });
+                if (!started)
+                    feedbackText.text = "Не удалось запустить 3D-упражнение. Можно повторить осмотр станции.";
+                return;
+            }
+
             optionRoot.gameObject.SetActive(true);
             feedbackText.text = "3D-станция осмотрена. Теперь выполни проверку задания.";
             RenderPuzzleStep();
@@ -444,6 +464,7 @@ namespace FirstDay.Shifts
 
         private void ReturnToSelection()
         {
+            if (workspace != null) workspace.StopDragDropTask();
             if (runner != null) runner.CancelShift();
             taskPanel.SetActive(false);
             resultPanel.SetActive(false);
