@@ -483,6 +483,9 @@ namespace FirstDay.Shifts
 
         private void OnTaskChanged(ShiftTaskData task, int completed, int total)
         {
+            if (workspace != null)
+                workspace.UpdateNpcShiftProgress(completed, total, task != null ? task.title : "Смена завершена");
+
             if (task == null)
             {
                 if (runner != null && runner.IsComplete)
