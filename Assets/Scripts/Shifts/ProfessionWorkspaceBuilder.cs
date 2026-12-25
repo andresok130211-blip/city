@@ -123,6 +123,14 @@ namespace FirstDay.Shifts
                 if (npcs[i] != null) npcs[i].NotifyShiftProgress(completed, taskTitle);
         }
 
+        public void UpdateNpcShiftProgress(int completedSteps, int totalSteps, string nextTask)
+        {
+            if (workspaceRoot == null) return;
+            WorkplaceNpcController[] npcs = workspaceRoot.GetComponentsInChildren<WorkplaceNpcController>(true);
+            for (int i = 0; i < npcs.Length; i++)
+                if (npcs[i] != null) npcs[i].SetShiftProgress(completedSteps, totalSteps, nextTask);
+        }
+
         public string GetCurrentCustomerOrder()
         {
             return baristaQueue.Count > 0 && baristaQueue[0] != null
