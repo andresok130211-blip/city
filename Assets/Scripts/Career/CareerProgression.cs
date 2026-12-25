@@ -63,6 +63,18 @@ namespace FirstDay.Career
             Save();
         }
 
+        public static void AddTaskProfile(int people, int technology, int data, int creativity, int nature, int precision, int management)
+        {
+            Data.people += Mathf.Max(0, people);
+            Data.technology += Mathf.Max(0, technology);
+            Data.data += Mathf.Max(0, data);
+            Data.creativity += Mathf.Max(0, creativity);
+            Data.nature += Mathf.Max(0, nature);
+            Data.precision += Mathf.Max(0, precision);
+            Data.management += Mathf.Max(0, management);
+            Save();
+        }
+
         public static void CompleteShift(int coins, int experience)
         {
             Data.coins += Mathf.Max(0, coins);
