@@ -1,0 +1,132 @@
+using UnityEngine;
+
+namespace FirstDay.Shifts
+{
+    /// <summary>Лёгкий NPC учебного рабочего места: простая геометрия, патруль и табличка роли.</summary>
+    public sealed class WorkplaceNpcController : MonoBehaviour
+    {
+        private Transform[] waypoints;
+        private Transform label;
+        private Camera viewCamera;
+        private float speed = 0.7f;
+        private float idlePhase;
+        private int waypointIndex;
+        private bool moving;
+        private Vector3 baseScale;
+
+        public void Configure(string displayName, string role, Color uniformColor,
+            Vector3[] localWaypoints, float moveSpeed, Camera cameraToFace)
+        {
+            viewCamera = cameraToFace;
+            speed = Mathf.Clamp(moveSpeed, 0.25f, 1.2f);
+            moving = localWaypoints != null && localWaypoints.Length > 1;
+            baseScale = transform.localScale;
+            BuildCharacter(displayName, role, uniformColor);
+            if (moving)
+            {
+                waypoints = new Transform[localWaypoints.Length];
+                for (int i = 0; i < localWaypoints.Length; i++)
+                {
+                    GameObject marker = new GameObject("Маршрутная точка NPC " + i);
+                    marker.transform.SetParent(transform.parent, false);
+                    marker.transform.localPosition = localWaypoints[i];
+                    waypoints[i] = marker.transform;
+                }
+                transform.localPosition = localWaypoints[0];
+                waypointIndex = 1;
+            }
+        }
+
+        private void BuildCharacter(string displayName, string role, Color uniformColor)
+        {
+            Part("Корпус", PrimitiveType.Capsule, new Vector3(0f, 1.05f, 0f),
+                new Vector3(.48f, .62f, .34f), uniformColor);
+            Part("Голова", PrimitiveType.Sphere, new Vector3(0f, 1.88f, 0f),
+                new Vector3(.34f, .36f, .34f), new Color(.78f, .62f, .49f));
+            Part("Волосы", PrimitiveType.Sphere, new Vector3(0f, 2.04f, .015f),
+                new Vector3(.35f, .2f, .35f), new Color(.19f, .16f, .14f));
+            Part("Левая рука", PrimitiveType.Capsule, new Vector3(-.34f, 1.1f, 0f),
+                new Vector3(.15f, .48f, .15f), uniformColor);
+            Part("Правая рука", PrimitiveType.Capsule, new Vector3(.34f, 1.1f, 0f),
+                new Vector3(.15f, .48f, .15f), uniformColor);
+            Part("Левая нога", PrimitiveType.Capsule, new Vector3(-.14f, .38f, 0f),
+                new Vector3(.16f, .42f, .17f), new Color(.16f, .19f, .22f));
+            Part("Правая нога", PrimitiveType.Capsule, new Vector3(.14f, .38f, 0f),
+                new Vector3(.16f, .42f, .17f), new Color(.16f, .19f, .22f));
+
+            GameObject textObject = new GameObject("Имя и роль NPC");
+            textObject.transform.SetParent(transform, false);
+            textObject.transform.localPosition = new Vector3(0f, 2.35f, 0f);
+            TextMesh text = textObject.AddComponent<TextMesh>();
+            text.text = displayName + "\n" + role;
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = 34;
+            text.characterSize = .025f;
+            text.anchor = TextAnchor.LowerCenter;
+            text.alignment = TextAlignment.Center;
+            text.color = Color.white;
+            label = textObject.transform;
+        }
+
+        private void Part(string partName, PrimitiveType type, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(type);
+            part.name = partName;
+            part.transform.SetParent(transform, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer != null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                Material material = new Material(shader);
+                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+                else material.color = color;
+                material.enableInstancing = true;
+                renderer.sharedMaterial = material;
+            }
+        }
+
+        private void Update()
+        {
+            idlePhase += Time.deltaTime;
+            if (moving && waypoints != null && waypoints.Length > 1)
+            {
+                Vector3 target = waypoints[waypointIndex].position;
+                Vector3 flat = target - transform.position;
+                flat.y = 0f;
+                if (flat.sqrMagnitude < .09f)
+                    waypointIndex = (waypointIndex + 1) % waypoints.Length;
+                else
+                {
+                    Quaternion desired = Quaternion.LookRotation(flat.normalized, Vector3.up);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, desired, Time.deltaTime * 4f);
+                    transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
+                }
+            }
+            float bob = moving ? Mathf.Abs(Mathf.Sin(idlePhase * 5f)) * .025f :
+                Mathf.Sin(idlePhase * 1.7f) * .012f;
+            Vector3 scale = baseScale;
+            scale.y = 1f + bob;
+            transform.localScale = scale;
+
+            if (label != null && viewCamera != null)
+            {
+                Vector3 direction = label.position - viewCamera.transform.position;
+                direction.y = 0f;
+                if (direction.sqrMagnitude > .001f)
+                    label.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+                if (renderers[i].sharedMaterial != null) Destroy(renderers[i].sharedMaterial);
+        }
+    }
+}
