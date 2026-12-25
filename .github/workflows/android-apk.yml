@@ -68,7 +68,17 @@ jobs:
               assert f'case "{task_type}"' in training_code, f"No puzzle case for {task_type}"
               assert f'"{task_type}"' in workspace_code, f"No 3D station route for {task_type}"
           assert "CreateProfessionScroll" in training_code and "GridLayoutGroup" in training_code, "Scrollable profession grid is missing"
-          print("Preflight OK: Unity version, scenes, 50 professions, 15 scenarios, new workspaces and puzzle routes.")
+          drag_code = Path("Assets/Scripts/Shifts/WorkplaceDragDropTask.cs").read_text(encoding="utf-8")
+          drag_task_types = {
+              "parcel_sort", "safe_circuit_assembly", "recipe_sequence", "flowchart_build", "load_cart",
+              "sample_label", "lab_sequence", "quality_control", "species_sort", "habitat_match",
+              "field_log", "clip_order", "audio_sync", "layout_design", "composition", "shot_selection",
+          }
+          for task_type in drag_task_types:
+              assert f'"{task_type}"' in drag_code, f"No 3D drag-drop content for {task_type}"
+              assert f'case "{task_type}"' in training_code, f"No drag-drop interaction route for {task_type}"
+          assert "expectedTargetIndices" in drag_code and "occupiedTargetIndices" in drag_code, "3D target validation is missing"
+          print("Preflight OK: Unity version, 50 professions, 15 scenarios, 3D stations, scroll grid and 16 drag-drop tasks.")
           PY
 
       - name: Cache Unity Library
