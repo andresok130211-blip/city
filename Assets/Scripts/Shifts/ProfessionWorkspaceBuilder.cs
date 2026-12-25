@@ -322,6 +322,20 @@ namespace FirstDay.Shifts
             return Vector3.Distance(player.position, target.transform.position) <= 3.5f;
         }
 
+        public bool TryUseFocusedProp(Transform player, out string message)
+        {
+            message = "Наведи центр камеры на интерактивный предмет.";
+            if (workspaceCamera == null || player == null) return false;
+            Ray ray = workspaceCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
+            RaycastHit hit;
+            if (!Physics.Raycast(ray, out hit, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return false;
+            WorkplacePropInteractable prop = hit.collider.GetComponentInParent<WorkplacePropInteractable>();
+            if (prop == null) return false;
+            prop.TryInteract(player, out message);
+            return true;
+        }
+
         public bool TryUseCurrentTask(string taskType, Transform player, out string message)
         {
             message = "Подойди к нужной станции и наведи на неё центр камеры.";
@@ -1004,6 +1018,14 @@ namespace FirstDay.Shifts
                 Cube("Учебный муляж упаковки "+row+"-"+col,pos+new Vector3(0,.32f,-.12f),new Vector3(.42f,.55f,.3f),new Color(.42f+.08f*row,.68f,.76f));
             }
             Cube("Экран каталога",new Vector3(0,1.65f,.55f),new Vector3(1.4f,.9f,.08f),new Color(.08f,.22f,.28f));
+            CreateInteractiveProp("Кнопка сканера каталога", new Vector3(.78f,1.32f,.48f),
+                new Vector3(.2f,.13f,.16f), new Color(.22f,.66f,.62f),
+                WorkplacePropAction.PressButton, "Кнопка сканера",
+                Vector3.zero, Vector3.zero);
+            CreateInteractiveProp("Ящик аптечной стойки", new Vector3(2.1f,.78f,.02f),
+                new Vector3(.95f,.22f,.4f), new Color(.65f,.7f,.72f),
+                WorkplacePropAction.SlideDrawer, "Ящик стойки",
+                new Vector3(0f,0f,-.38f), Vector3.zero);
             Label("КАТАЛОГ • ЭТИКЕТКИ • СВЕРКА",new Vector3(0,2.8f,2.7f),18,new Color(.42f,.84f,.8f));
             Label("ТОЛЬКО ПУСТЫЕ УЧЕБНЫЕ МУЛЯЖИ",new Vector3(0,2.45f,2.7f),14,new Color(.85f,.82f,.62f));
         }
@@ -1014,6 +1036,14 @@ namespace FirstDay.Shifts
             Counter(Vector3.zero);
             CreateRoomCollider("Коллайдер кухонной стойки",new Vector3(0,.58f,.7f),new Vector3(5.2f,1.15f,1.25f));
             Cube("Холодильный шкаф",new Vector3(-3.5f,1.25f,2.4f),new Vector3(1.1f,2.5f,.85f),new Color(.65f,.75f,.8f));
+            CreateInteractiveProp("Дверца учебного холодильника", new Vector3(-3.5f,1.25f,1.94f),
+                new Vector3(.92f,2.05f,.08f), new Color(.76f,.82f,.85f),
+                WorkplacePropAction.HingedDoor, "Дверца холодильника",
+                Vector3.zero, new Vector3(0f,-82f,0f));
+            CreateInteractiveProp("Кнопка учебной плиты", new Vector3(.82f,1.28f,.12f),
+                new Vector3(.22f,.12f,.16f), new Color(.72f,.42f,.25f),
+                WorkplacePropAction.PressButton, "Кнопка плиты",
+                Vector3.zero, Vector3.zero);
             CreateRoomCollider("Коллайдер холодильного шкафа",new Vector3(-3.5f,1.25f,2.4f),new Vector3(1.1f,2.5f,.85f));
             Cube("Учебная плита — муляж",new Vector3(0,1.12f,.65f),new Vector3(1.35f,.22f,.85f),new Color(.18f,.2f,.22f));
             for(int i=0;i<4;i++) Cylinder("Конфорка — декор "+i,new Vector3(-.42f+(i%2)*.84f,1.25f,.35f+(i/2)*.58f),new Vector3(.27f,.035f,.27f),new Color(.35f,.38f,.4f));
@@ -1032,6 +1062,14 @@ namespace FirstDay.Shifts
             Cylinder("Стойка учебного микроскопа", new Vector3(2.8f, 1.68f, 1.12f), new Vector3(.12f, .58f, .12f), new Color(.58f, .64f, .68f));
             Cylinder("Окуляр учебного микроскопа", new Vector3(2.8f, 2.12f, 1.12f), new Vector3(.22f, .12f, .22f), new Color(.12f, .18f, .22f));
             Cube("Стойка закрытых учебных образцов", new Vector3(-4.35f, 1.2f, 2.55f), new Vector3(1.15f, 2.35f, .72f), new Color(.38f, .47f, .53f));
+            CreateInteractiveProp("Дверца шкафа учебных образцов", new Vector3(-4.35f,1.2f,2.16f),
+                new Vector3(.9f,2.05f,.08f), new Color(.52f,.62f,.66f),
+                WorkplacePropAction.HingedDoor, "Дверца шкафа",
+                Vector3.zero, new Vector3(0f,78f,0f));
+            CreateInteractiveProp("Ящик лабораторного стола", new Vector3(-.7f,.78f,-.05f),
+                new Vector3(1.0f,.2f,.42f), new Color(.38f,.46f,.48f),
+                WorkplacePropAction.SlideDrawer, "Ящик лабораторного стола",
+                new Vector3(0f,0f,-.42f), Vector3.zero);
             for (int i = 0; i < 5; i++)
             {
                 Color sampleColor = i % 2 == 0 ? new Color(.32f, .72f, .68f) : new Color(.72f, .6f, .38f);
@@ -1072,6 +1110,14 @@ namespace FirstDay.Shifts
                 Cube("Кнопка видеоконтроллера " + i,
                     new Vector3(-.78f + i * .22f, 1.14f, -.78f), new Vector3(.13f, .06f, .14f),
                     i % 3 == 0 ? new Color(.25f, .72f, .65f) : new Color(.48f, .54f, .62f));
+            CreateInteractiveProp("Кнопка воспроизведения", new Vector3(1.25f,1.16f,-1.18f),
+                new Vector3(.28f,.12f,.2f), new Color(.22f,.75f,.56f),
+                WorkplacePropAction.PressButton, "Кнопка воспроизведения",
+                Vector3.zero, Vector3.zero);
+            CreateInteractiveProp("Рычаг монтажного контроллера", new Vector3(1.85f,1.22f,-.62f),
+                new Vector3(.1f,.42f,.1f), new Color(.66f,.72f,.78f),
+                WorkplacePropAction.RotateLever, "Рычаг контроллера",
+                Vector3.zero, new Vector3(0f,0f,38f));
             Cube("Экран звуковой панели", new Vector3(0f, 2.35f, 3.95f), new Vector3(4.7f, 1.45f, .14f), new Color(.08f, .13f, .18f));
             Color[] trackColors = { new Color(.25f, .65f, .74f), new Color(.64f, .45f, .75f), new Color(.75f, .61f, .31f) };
             for (int row = 0; row < 3; row++)
@@ -1110,6 +1156,14 @@ namespace FirstDay.Shifts
             Cube("Папка документов B", new Vector3(-2.25f, 1.2f, .45f), new Vector3(.85f, .12f, .65f), new Color(.53f, .39f, .27f));
             Cube("Стопка учебных бланков", new Vector3(2.25f, 1.08f, .5f), new Vector3(.92f, .18f, .72f), new Color(.83f, .84f, .79f));
             Cube("Шкаф архивных папок", new Vector3(4.45f, 1.3f, 2.65f), new Vector3(1.25f, 2.6f, .72f), new Color(.35f, .39f, .43f));
+            CreateInteractiveProp("Дверца архива", new Vector3(4.45f,1.3f,2.24f),
+                new Vector3(.92f,2.15f,.08f), new Color(.48f,.54f,.58f),
+                WorkplacePropAction.HingedDoor, "Дверца архива",
+                Vector3.zero, new Vector3(0f,82f,0f));
+            CreateInteractiveProp("Выдвижной ящик документов", new Vector3(0f,.76f,-.08f),
+                new Vector3(1.05f,.22f,.44f), new Color(.48f,.38f,.29f),
+                WorkplacePropAction.SlideDrawer, "Ящик документов",
+                new Vector3(0f,0f,-.48f), Vector3.zero);
             for (int i = 0; i < 4; i++)
                 Cube("Корешок папки архива " + i, new Vector3(4.05f + i * .25f, .75f + (i % 2) * .9f, 2.24f),
                     new Vector3(.18f, .62f, .07f), i % 2 == 0 ? new Color(.25f, .48f, .58f) : new Color(.68f, .49f, .3f));
@@ -1128,6 +1182,14 @@ namespace FirstDay.Shifts
             Monitor(new Vector3(-1.25f, 1.48f, 1.05f), new Color(.2f, .32f, .56f));
             Monitor(new Vector3(1.15f, 1.48f, 1.05f), new Color(.25f, .45f, .58f));
             Cube("Планшет для эскизов", new Vector3(0f, 1.02f, -.7f), new Vector3(1.65f, .08f, .92f), new Color(.13f, .16f, .2f));
+            CreateInteractiveProp("Выдвижной ящик дизайн-стола", new Vector3(-.4f,.76f,-.02f),
+                new Vector3(1.05f,.2f,.42f), new Color(.28f,.31f,.4f),
+                WorkplacePropAction.SlideDrawer, "Ящик дизайн-стола",
+                new Vector3(0f,0f,-.42f), Vector3.zero);
+            CreateInteractiveProp("Кнопка света студии", new Vector3(2.35f,1.25f,.48f),
+                new Vector3(.18f,.18f,.12f), new Color(.82f,.72f,.38f),
+                WorkplacePropAction.PressButton, "Кнопка освещения",
+                Vector3.zero, Vector3.zero);
             Cube("Доска цветовых образцов", new Vector3(3.65f, 2.15f, 3.9f), new Vector3(3.1f, 2.2f, .16f), new Color(.18f, .22f, .27f));
             Color[] swatches = { new Color(.9f, .35f, .28f), new Color(.22f, .58f, .76f), new Color(.94f, .75f, .32f), new Color(.31f, .68f, .49f), new Color(.68f, .45f, .75f), new Color(.88f, .88f, .83f) };
             for (int i = 0; i < swatches.Length; i++)
@@ -1187,6 +1249,14 @@ namespace FirstDay.Shifts
                 Cube("Посылка " + i, new Vector3(x, .48f, -1.4f), new Vector3(.62f, .62f, .62f),
                     i % 2 == 0 ? new Color(.72f, .48f, .27f) : new Color(.83f, .68f, .42f));
             }
+            CreateInteractiveProp("Крупная коробка для перемещения", new Vector3(2.35f, .52f, -1.45f),
+                new Vector3(.82f, .82f, .82f), new Color(.72f, .48f, .27f),
+                WorkplacePropAction.MoveObject, "Коробка на тележку",
+                new Vector3(-1.35f, 0f, -1.05f), Vector3.zero);
+            CreateInteractiveProp("Дверца стеллажа склада", new Vector3(3.1f, 1.7f, .92f),
+                new Vector3(1.05f, 1.35f, .08f), new Color(.42f, .5f, .56f),
+                WorkplacePropAction.HingedDoor, "Дверца стеллажа",
+                Vector3.zero, new Vector3(0f, 78f, 0f));
             Cube("Основание тележки", new Vector3(0, .55f, -2.75f), new Vector3(1.7f, .15f, .9f), new Color(.2f, .4f, .55f));
             CreateRoomCollider("Коллайдер тележки", new Vector3(0f, .55f, -2.75f), new Vector3(1.7f, .75f, .9f));
             for (int i = 0; i < 4; i++)
@@ -1317,6 +1387,38 @@ namespace FirstDay.Shifts
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
             mesh.color = color;
+        }
+
+        private WorkplacePropInteractable CreateInteractiveProp(string objectName,
+            Vector3 position, Vector3 scale, Color color, WorkplacePropAction action,
+            string caption, Vector3 positionOffset, Vector3 rotationOffset)
+        {
+            GameObject prop = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            prop.name = objectName;
+            prop.transform.SetParent(workspaceRoot, false);
+            prop.transform.localPosition = position;
+            prop.transform.localScale = scale;
+            ApplyMaterial(prop, color);
+            BoxCollider hitCollider = prop.AddComponent<BoxCollider>();
+            hitCollider.size = Vector3.one;
+            hitCollider.isTrigger = false;
+
+            WorkplacePropInteractable interactable = prop.AddComponent<WorkplacePropInteractable>();
+            interactable.Configure(action, caption, positionOffset, rotationOffset, prop.GetComponent<Renderer>());
+
+            GameObject labelObject = new GameObject("Подпись интерактивного объекта");
+            labelObject.transform.SetParent(prop.transform, false);
+            labelObject.transform.localPosition = new Vector3(0f, .72f, -.56f);
+            labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            TextMesh label = labelObject.AddComponent<TextMesh>();
+            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            label.text = caption.ToUpperInvariant();
+            label.fontSize = 20;
+            label.characterSize = .026f;
+            label.anchor = TextAnchor.MiddleCenter;
+            label.alignment = TextAlignment.Center;
+            label.color = Color.white;
+            return interactable;
         }
 
         private void Cube(string name, Vector3 position, Vector3 scale, Color color)
