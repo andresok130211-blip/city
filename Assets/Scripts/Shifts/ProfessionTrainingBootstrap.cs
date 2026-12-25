@@ -184,21 +184,27 @@ namespace FirstDay.Shifts
                 new Color(.75f, .86f, .92f), TextAnchor.MiddleCenter);
 
             CreateProfessionButton(selectionPanel.transform, "Программист",
-                "Логика, алгоритмы и тестирование", "programmer", new Vector2(.28f, .62f));
+                "Логика, алгоритмы и тестирование", "programmer", new Vector2(.17f, .66f));
             CreateProfessionButton(selectionPanel.transform, "Электромонтажник",
-                "Безопасный учебный стенд и диагностика", "electrician", new Vector2(.72f, .62f));
+                "Безопасный учебный стенд", "electrician", new Vector2(.5f, .66f));
             CreateProfessionButton(selectionPanel.transform, "Логист",
-                "Сортировка, маршруты и отправления", "logistician", new Vector2(.28f, .44f));
+                "Сортировка и маршруты", "logistician", new Vector2(.83f, .66f));
             CreateProfessionButton(selectionPanel.transform, "Бариста",
-                "Общение, рецепты и кофемашина", "barista", new Vector2(.72f, .44f));
+                "Общение и кофейня", "barista", new Vector2(.17f, .49f));
             CreateProfessionButton(selectionPanel.transform, "Медсестра",
-                "Учебная палата, показатели и уход", "nurse", new Vector2(.28f, .26f));
+                "Учебная палата", "nurse", new Vector2(.5f, .49f));
             CreateProfessionButton(selectionPanel.transform, "Архитектор",
-                "Чертежи, макет здания и проект", "architect", new Vector2(.72f, .26f));
+                "Чертежи и макет здания", "architect", new Vector2(.83f, .49f));
             CreateProfessionButton(selectionPanel.transform, "Фармацевт",
-                "Каталог и проверка учебных упаковок", "pharmacist", new Vector2(.28f, .08f));
+                "Каталог учебных упаковок", "pharmacist", new Vector2(.17f, .32f));
             CreateProfessionButton(selectionPanel.transform, "Повар",
-                "Учебная кухня, рецепты и подача", "chef", new Vector2(.72f, .08f));
+                "Учебная кухня", "chef", new Vector2(.5f, .32f));
+            CreateProfessionButton(selectionPanel.transform, "Фотограф",
+                "Свет, композиция и кадр", "photographer", new Vector2(.83f, .32f));
+            CreateProfessionButton(selectionPanel.transform, "Бухгалтер",
+                "Документы, расчёты и отчёты", "accountant", new Vector2(.17f, .15f));
+            CreateProfessionButton(selectionPanel.transform, "Графический дизайнер",
+                "Макет, цвет и проверка", "graphic_designer", new Vector2(.5f, .15f));
 
             taskPanel = MakePanel(safe.transform, "Экран задания", Vector2.zero, Vector2.one,
                 Vector2.zero, Vector2.zero, new Color(.035f, .07f, .11f, .58f)).gameObject;
@@ -379,7 +385,7 @@ namespace FirstDay.Shifts
                     : "ещё не установлен");
             string baseText = title.ToUpperInvariant() + "\n" + subtitle;
             Button button = MakeButton(parent, "Профессия " + title,
-                baseText + careerLine, anchor, anchor, new Vector2(690, 145), Vector2.zero);
+                baseText + careerLine, anchor, anchor, new Vector2(520, 125), Vector2.zero);
             Text label = button.GetComponentInChildren<Text>();
             if (label != null)
             {
@@ -745,6 +751,78 @@ namespace FirstDay.Shifts
                             new[] { "Поднос с нужным напитком и салфеткой", "Поднос с другой чашкой" }, 0),
                         new PuzzleStep("Гость получил именно свой заказ. Что сделать дальше?",
                             new[] { "Вежливо передать чашку и подтвердить выдачу", "Заменить заказ без согласования" }, 0)
+                    };
+                case "camera_setup":
+                    return new[]
+                    {
+                        new PuzzleStep("Перед предметной съёмкой что следует проверить в первую очередь?",
+                            new[] { "Фокус, экспозицию и условия освещения", "Сразу включить максимальный цифровой зум" }, 0),
+                        new PuzzleStep("Как уменьшить риск смазанного кадра?",
+                            new[] { "Надёжно зафиксировать камеру и проверить выдержку по условиям сцены", "Двигать камеру во время снимка" }, 0)
+                    };
+                case "composition":
+                    return new[]
+                    {
+                        new PuzzleStep("Как лучше расположить главный объект в учебном кадре?",
+                            new[] { "Использовать направляющие и оставить объекту визуальное пространство", "Прижать объект к самому краю без причины" }, 0),
+                        new PuzzleStep("Что стоит проверить по краям кадра?",
+                            new[] { "Нет ли случайно обрезанных важных деталей", "Только цвет рамки камеры" }, 0)
+                    };
+                case "shot_selection":
+                    return new[]
+                    {
+                        new PuzzleStep("Заказ требует чёткий снимок предмета. Какой кадр выбрать?",
+                            new[] { "Резкий кадр с верной экспозицией и полным объектом", "Размытый кадр с обрезанной частью предмета" }, 0),
+                        new PuzzleStep("Перед передачей серии что нужно сделать?",
+                            new[] { "Проверить соответствие каждого выбранного кадра заданию", "Выбрать снимки только по яркости" }, 0)
+                    };
+                case "record_check":
+                    return new[]
+                    {
+                        new PuzzleStep("В учебном документе номер записи отличается от реестра. Что сделать?",
+                            new[] { "Отметить расхождение и сверить исходные документы", "Изменить номер наугад" }, 0),
+                        new PuzzleStep("Как проверить комплект документов?",
+                            new[] { "Сопоставить даты, номера и обязательные поля", "Проверить только цвет папки" }, 0)
+                    };
+                case "number_compare":
+                    return new[]
+                    {
+                        new PuzzleStep("В учебной таблице две строки: 120 и 80. Какова их сумма?",
+                            new[] { "200", "190", "210" }, 0),
+                        new PuzzleStep("В реестре указано 250 вместо рассчитанных 200. Что правильно?",
+                            new[] { "Зафиксировать расхождение и перепроверить исходные записи", "Сразу заменить значение без проверки" }, 0)
+                    };
+                case "report":
+                    return new[]
+                    {
+                        new PuzzleStep("Что должно быть в итоговом учебном отчёте?",
+                            new[] { "Проверенные данные, найденные расхождения и понятный вывод", "Предположения без источников" }, 0),
+                        new PuzzleStep("Как обозначить непроверенное значение?",
+                            new[] { "Отдельно пометить его как требующее уточнения", "Представить его как подтверждённый факт" }, 0)
+                    };
+                case "layout_design":
+                    return new[]
+                    {
+                        new PuzzleStep("Как помочь зрителю быстро понять главный смысл макета?",
+                            new[] { "Создать ясную иерархию заголовка и основного текста", "Сделать все элементы одинаково заметными" }, 0),
+                        new PuzzleStep("Что важно сохранить при размещении элементов?",
+                            new[] { "Выравнивание, отступы и читаемость", "Случайные размеры и интервалы" }, 0)
+                    };
+                case "color_matching":
+                    return new[]
+                    {
+                        new PuzzleStep("Как выбрать цвета для текста и фона?",
+                            new[] { "Проверить достаточный контраст и читаемость", "Сделать текст и фон почти одного оттенка" }, 0),
+                        new PuzzleStep("Как не полагаться только на цветовую разницу?",
+                            new[] { "Добавить подписи, форму или значки", "Убрать все подписи и обозначения" }, 0)
+                    };
+                case "design_review":
+                    return new[]
+                    {
+                        new PuzzleStep("Что проверить перед сдачей макета?",
+                            new[] { "Текст, отступы, выравнивание и соответствие заданию", "Только название файла" }, 0),
+                        new PuzzleStep("Что сделать после исправлений?",
+                            new[] { "Повторно открыть предпросмотр и проверить итог", "Сразу закрыть редактор без проверки" }, 0)
                     };
                 default:
                     return new[]
