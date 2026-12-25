@@ -397,10 +397,10 @@ namespace FirstDay.Shifts
                 workspace.NotifyNpcShiftProgress(true, task.title);
 
             puzzleIndex = 0;
-            puzzleSteps = BuildPuzzle(task.type);
+            string activeOrder = workspace != null ? workspace.GetCurrentCustomerOrder() : string.Empty;
+            puzzleSteps = BuildPuzzle(task.type, activeOrder);
             ShufflePuzzleOptions();
             taskName.text = runner.ActiveProfession.name + " — " + task.title;
-            string activeOrder = workspace != null ? workspace.GetCurrentCustomerOrder() : string.Empty;
             taskDescription.text = task.description + "\n" + task.interaction +
                 (!string.IsNullOrEmpty(activeOrder) &&
                  (task.type == "customer_dialogue" || task.type == "recipe_sequence" || task.type == "order_delivery")
@@ -563,16 +563,24 @@ namespace FirstDay.Shifts
                 return;
             }
 
-            bool servedCustomer = runner.CurrentTask != null &&
-                runner.CurrentTask.type == "order_delivery" && workspace != null &&
-                workspace.ServeCurrentCustomer();
+            ShiftTaskData finishedTask = runner.CurrentTask;
+            string finishedOrder = workspace != null ? workspace.GetCurrentCustomerOrder() : string.Empty;
             if (!runner.CompleteCurrentTask())
+            {
                 feedbackText.text = "Не удалось засчитать задачу. Проверь состояние смены.";
-            else if (servedCustomer)
-                feedbackText.text = "Заказ передан посетителю. Следующий клиент подошёл к стойке.";
+                return;
+            }
+            if (finishedTask != null && finishedTask.type == "recipe_sequence" && workspace != null)
+            {
+                workspace.PrepareCurrentDrink(finishedOrder);
+                feedbackText.text = "Напиток готовится в кофемашине. Дождись зелёного индикатора и забери чашку.";
+            }
+            else if (finishedTask != null && finishedTask.type == "order_delivery" &&
+                workspace != null && workspace.ServeCurrentCustomer())
+                feedbackText.text = "Чашка передана посетителю. Следующий клиент подходит к стойке.";
         }
 
-        private PuzzleStep[] BuildPuzzle(string type)
+        private PuzzleStep[] BuildPuzzle(string type, string activeOrder)
         {
             switch (type)
             {
@@ -657,28 +665,35 @@ namespace FirstDay.Shifts
                 case "customer_dialogue":
                     return new[]
                     {
-                        new PuzzleStep("Посетитель просит вариант без молочных добавок. Как ответить?",
-                            new[] { "Уточнить заказ и выбрать отмеченный вариант без добавок", "Игнорировать просьбу" }, 0),
+                        new PuzzleStep("Гость заказал: " + (string.IsNullOrEmpty(activeOrder) ? "напиток по меню" : activeOrder) +
+                            ". Что важно сделать перед подтверждением?",
+                            new[] { "Уточнить и повторить все пожелания гостя", "Самостоятельно заменить ингредиенты" }, 0),
                         new PuzzleStep("Как подтвердить заказ?",
-                            new[] { "Повторить выбранные позиции посетителю", "Сразу закрыть диалог" }, 0)
+                            new[] { "Повторить напиток и особые пожелания посетителю", "Сразу закрыть диалог без проверки" }, 0)
                     };
                 case "recipe_sequence":
+                    string recipeAction = activeOrder.Contains("чай") ? "Заварить чай и добавить лимон" :
+                        (activeOrder.Contains("какао") ? "Смешать какао с указанной основой" :
+                            "Приготовить эспрессо и вспенить молоко");
                     return new[]
                     {
-                        new PuzzleStep("Первый этап условного рецепта какао в игре?",
-                            new[] { "Подготовить чашку и основу", "Сразу выдать пустой поднос" }, 0),
-                        new PuzzleStep("Что выполнить после добавления ингредиентов?",
-                            new[] { "Перемешать виртуальный напиток", "Убрать карточку рецепта" }, 0),
-                        new PuzzleStep("Что сделать перед выдачей?",
-                            new[] { "Сверить состав с карточкой заказа", "Выбрать случайный заказ" }, 0)
+                        new PuzzleStep("Готовим заказ: " + (string.IsNullOrEmpty(activeOrder) ? "напиток" : activeOrder) +
+                            ". С чего начать?",
+                            new[] { "Подготовить чистую чашку и нужную основу", "Сразу передать пустой поднос" }, 0),
+                        new PuzzleStep("Какой этап соответствует этому заказу?",
+                            new[] { recipeAction, "Добавить случайные ингредиенты" }, 0),
+                        new PuzzleStep("Что проверить перед выдачей?",
+                            new[] { "Сверить напиток и пожелания с карточкой заказа", "Выбрать случайный состав" }, 0)
                     };
                 case "order_delivery":
                     return new[]
                     {
-                        new PuzzleStep("В карточке заказа указаны один напиток и салфетка. Какой поднос подходит?",
-                            new[] { "Поднос с напитком и салфеткой", "Поднос только с пустой чашкой" }, 0),
-                        new PuzzleStep("Что сделать после сверки?",
-                            new[] { "Подтвердить выдачу заказа", "Изменить состав без согласования" }, 0)
+                        new PuzzleStep("На подносе должен быть заказ: " +
+                            (string.IsNullOrEmpty(activeOrder) ? "напиток по карточке" : activeOrder) +
+                            ". Что выбрать?",
+                            new[] { "Поднос с нужным напитком и салфеткой", "Поднос с другой чашкой" }, 0),
+                        new PuzzleStep("Гость получил именно свой заказ. Что сделать дальше?",
+                            new[] { "Вежливо передать чашку и подтвердить выдачу", "Заменить заказ без согласования" }, 0)
                     };
                 default:
                     return new[]
