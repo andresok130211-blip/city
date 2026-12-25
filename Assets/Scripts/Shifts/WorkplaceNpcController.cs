@@ -40,6 +40,12 @@ namespace FirstDay.Shifts
         private GameObject handoffProp;
         private Material handoffMaterial;
         private bool ownsHandoffProp;
+        private bool isQueueCustomer;
+        private string customerOrder;
+        private int customerQueuePosition;
+        private float customerPatience;
+        private bool patienceExpired;
+
 
         public void Configure(string displayName, string role, Color uniformColor,
             Vector3[] localWaypoints, float moveSpeed, Camera cameraToFace)
@@ -90,11 +96,31 @@ namespace FirstDay.Shifts
 
         public string GetNextDialogue()
         {
+            if (isQueueCustomer)
+            {
+                if (patienceExpired)
+                    return displayName + ": " + customerOrder + ". Подскажите, пожалуйста, скоро ли будет готово?";
+                if (customerQueuePosition == 0)
+                    return displayName + ": Здравствуйте! Я закажу " + customerOrder + ".";
+                return displayName + ": Я в очереди, хочу " + customerOrder + ". Подожду своей очереди.";
+            }
             if (dialogueLines == null || dialogueLines.Length == 0)
                 return displayName + ": Привет! Удачной смены.";
             string line = displayName + ": " + dialogueLines[dialogueIndex];
             dialogueIndex = (dialogueIndex + 1) % dialogueLines.Length;
             return line;
+        }
+
+        public void ConfigureQueueCustomer(string order, int queuePosition, float patienceSeconds)
+        {
+            isQueueCustomer = true;
+            customerOrder = string.IsNullOrEmpty(order) ? "напиток" : order;
+            customerQueuePosition = Mathf.Max(0, queuePosition);
+            customerPatience = Mathf.Max(20f, patienceSeconds);
+            patienceExpired = false;
+            activityLabel = customerQueuePosition == 0 ? "Ожидает заказ" : "Стоит в очереди";
+            if (nameText != null) nameText.text = baseLabel + "\\n" + activityLabel +
+                "\\nЗаказ: " + customerOrder;
         }
 
         public string DisplayName => displayName;
@@ -263,6 +289,17 @@ namespace FirstDay.Shifts
             float delta = Time.deltaTime;
             idlePhase += delta;
             activityTimer -= delta;
+            if (isQueueCustomer && !patienceExpired)
+            {
+                customerPatience -= delta;
+                if (customerPatience <= 0f)
+                {
+                    patienceExpired = true;
+                    activityLabel = "Ожидание затянулось";
+                    if (nameText != null) nameText.text = baseLabel + "\\n" + activityLabel +
+                        "\\nЗаказ: " + customerOrder;
+                }
+            }
             if (collaborationCooldown > 0f) collaborationCooldown -= delta;
             if (collaborating)
             {
