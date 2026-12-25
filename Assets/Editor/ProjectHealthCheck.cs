@@ -77,6 +77,9 @@ namespace FirstDay.EditorTools
             if (scenes.Length == 0 || scenes[0].path != MenuScenePath || !scenes[0].enabled)
                 warnings.Add("MainMenu.unity должна стоять первой включённой сценой в Build Settings.");
 
+            CheckSceneStructure(MenuScenePath, errors);
+            CheckSceneStructure(ClinicScenePath, errors);
+            CheckSceneStructure(TrainingScenePath, errors);
             CheckSceneScriptReference(MenuScenePath, MenuScriptPath, errors);
             CheckSceneScriptReference(ClinicScenePath, ClinicScriptPath, errors);
             CheckSceneScriptReference(TrainingScenePath, TrainingScriptPath, errors);
@@ -191,6 +194,21 @@ namespace FirstDay.EditorTools
                 errors.Add("В CareerProgression отсутствует учёт смен по отдельным профессиям.");
             if (!source.Contains("ExperiencePerProfessionLevel = 100"))
                 errors.Add("Не найдено правило начисления уровней профессии по опыту.");
+        }
+
+        private static void CheckSceneStructure(string scenePath, List<string> errors)
+        {
+            if (!File.Exists(scenePath)) return;
+            string sceneText = File.ReadAllText(scenePath);
+            if (!sceneText.StartsWith("%YAML 1.1") ||
+                !sceneText.Contains("%TAG !u! tag:unity3d.com,2011:") ||
+                !sceneText.Contains("--- !u!header") ||
+                !sceneText.Contains("SerializedFile:"))
+                errors.Add("Сцена " + scenePath + " не содержит обязательную структуру Unity YAML.");
+
+            if (!sceneText.Contains("SceneRoots:") || !sceneText.Contains("GameObject:") ||
+                !sceneText.Contains("Transform:"))
+                errors.Add("В сцене " + scenePath + " не найдены корневые объекты Unity.");
         }
 
         private static void CheckSceneScriptReference(string scenePath, string scriptPath, List<string> errors)
