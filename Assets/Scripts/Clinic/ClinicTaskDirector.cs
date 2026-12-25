@@ -59,6 +59,7 @@ namespace FirstDay.Clinic
                 rewardGranted = true;
                 CareerProgression.CompleteProfessionShift("doctor", 120, 35);
                 var save = CareerProgression.Data;
+                var doctorProgress = CareerProgression.GetProfessionProgress("doctor");
                 string profile = CareerProgression.BuildProfileSummary();
                 if (taskText != null) taskText.text = "Смена завершена!";
                 if (progressText != null) progressText.text = tasks.Length + " / " + tasks.Length + " · СМЕНА ЗАВЕРШЕНА";
@@ -71,8 +72,10 @@ namespace FirstDay.Clinic
                         "Награда за смену: +120 монет и +35 опыта.\n" +
                         "Всего монет: " + save.coins + "\n" +
                         "Всего опыта: " + save.experience + "\n" +
-                        "Завершено смен: " + save.completedShifts + "\n\n" +
-                        profile + "\n\nПрогресс сохранён на устройстве.";
+                        "Завершено смен: " + save.completedShifts + "\n" +
+                        "Уровень врача: " + (doctorProgress == null ? 1 : doctorProgress.level) +
+                        " · Смен врача: " + (doctorProgress == null ? 0 : doctorProgress.completedShifts) +
+                        "\n\n" + profile + "\n\nПрогресс сохранён на устройстве.";
                     dialogue.Show("ИТОГИ ПЕРВОЙ СМЕНЫ", summary,
                         "Вернуться в клинику", "Закрыть итоги", OnSummaryChoice);
                 }
