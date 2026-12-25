@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -21,6 +22,8 @@ namespace FirstDay.Shifts
         private Transform optionRoot;
         private int puzzleIndex;
         private PuzzleStep[] puzzleSteps;
+        private readonly Dictionary<string, Text> professionCardLabels = new Dictionary<string, Text>();
+        private readonly Dictionary<string, string> professionCardBaseText = new Dictionary<string, string>();
 
         private sealed class PuzzleStep
         {
@@ -157,9 +160,15 @@ namespace FirstDay.Shifts
             ProfessionCareerProgress progress = CareerProgression.GetProfessionProgress(professionId);
             string careerLine = progress == null ? "" :
                 "\nУРОВЕНЬ " + progress.level + " · СМЕН: " + progress.completedShifts;
+            string baseText = title.ToUpperInvariant() + "\n" + subtitle;
             Button button = MakeButton(parent, "Профессия " + title,
-                title.ToUpperInvariant() + "\n" + subtitle + careerLine,
-                anchor, anchor, new Vector2(720, 175), Vector2.zero);
+                baseText + careerLine, anchor, anchor, new Vector2(720, 175), Vector2.zero);
+            Text label = button.GetComponentInChildren<Text>();
+            if (label != null)
+            {
+                professionCardLabels[professionId] = label;
+                professionCardBaseText[professionId] = baseText;
+            }
             button.onClick.AddListener(() => StartProfession(professionId));
         }
 
@@ -422,10 +431,23 @@ namespace FirstDay.Shifts
             taskPanel.SetActive(false);
             resultPanel.SetActive(false);
             selectionPanel.SetActive(true);
+            RefreshProfessionCards();
             CareerSaveData save = CareerProgression.Data;
             selectionSummary.text = "Монеты: " + save.coins + "   Опыт: " + save.experience +
                 "   Завершено смен: " + save.completedShifts + "\n" +
                 CareerProgression.BuildProfileSummary();
+        }
+
+        private void RefreshProfessionCards()
+        {
+            foreach (KeyValuePair<string, Text> item in professionCardLabels)
+            {
+                if (item.Value == null) continue;
+                ProfessionCareerProgress progress = CareerProgression.GetProfessionProgress(item.Key);
+                string baseText = professionCardBaseText[item.Key];
+                item.Value.text = baseText + (progress == null ? "" :
+                    "\nУРОВЕНЬ " + progress.level + " · СМЕН: " + progress.completedShifts);
+            }
         }
 
         private GameObject MakePanel(Transform parent, string name, Vector2 anchorMin,
