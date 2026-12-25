@@ -42,7 +42,33 @@ jobs:
           entries = scenarios.get("professions", [])
           assert len(entries) == 15, f"Expected 15 MVP scenarios, got {len(entries)}"
           assert all(len(p.get("tasks", [])) == 3 for p in entries), "Each MVP scenario must contain 3 tasks"
-          print("Preflight OK: Unity version, scenes, 50 professions, 15 scenarios.")
+          scenario_ids = [p.get("id") for p in entries]
+          assert len(set(scenario_ids)) == len(entries), "Duplicate profession scenario IDs found"
+          required_ids = {"lab_technician", "biologist", "video_editor"}
+          missing_ids = required_ids - set(scenario_ids)
+          assert not missing_ids, f"Missing new profession scenarios: {sorted(missing_ids)}"
+          required_tasks = {
+              "sample_label", "lab_sequence", "quality_control",
+              "species_sort", "habitat_match", "field_log",
+              "clip_order", "audio_sync", "export_review",
+          }
+          scenario_tasks = {
+              task.get("type")
+              for profession in entries
+              for task in profession.get("tasks", [])
+          }
+          missing_tasks = required_tasks - scenario_tasks
+          assert not missing_tasks, f"Missing new profession task types: {sorted(missing_tasks)}"
+          workspace_code = Path("Assets/Scripts/Shifts/ProfessionWorkspaceBuilder.cs").read_text(encoding="utf-8")
+          training_code = Path("Assets/Scripts/Shifts/ProfessionTrainingBootstrap.cs").read_text(encoding="utf-8")
+          for profession_id in required_ids:
+              assert f'case "{profession_id}"' in workspace_code, f"No workspace route for {profession_id}"
+              assert f'"{profession_id}"' in training_code, f"No selection card for {profession_id}"
+          for task_type in required_tasks:
+              assert f'case "{task_type}"' in training_code, f"No puzzle case for {task_type}"
+              assert f'"{task_type}"' in workspace_code, f"No 3D station route for {task_type}"
+          assert "CreateProfessionScroll" in training_code and "GridLayoutGroup" in training_code, "Scrollable profession grid is missing"
+          print("Preflight OK: Unity version, scenes, 50 professions, 15 scenarios, new workspaces and puzzle routes.")
           PY
 
       - name: Cache Unity Library
