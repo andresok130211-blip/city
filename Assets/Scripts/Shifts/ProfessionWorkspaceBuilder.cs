@@ -753,11 +753,11 @@ namespace FirstDay.Shifts
 
         private void SpawnWorkplaceNpcs(string professionId)
         {
-            SpawnNpc("Коллега", "Разработчик", new Color(.18f, .48f, .68f),
-                new[] { new Vector3(3.65f, 0f, -1.5f), new Vector3(3.65f, 0f, 1.2f) }, .55f);
             if (professionId == "programmer")
+            {
                 SpawnNpc("Миша", "Коллега по команде", new Color(.24f, .56f, .72f),
                     new[] { new Vector3(3.8f, 0f, -1.2f), new Vector3(3.8f, 0f, 1.5f) }, .48f);
+            }
             else if (professionId == "electrician")
             {
                 SpawnNpc("Инструктор", "Учебный стенд", new Color(.76f, .55f, .22f),
