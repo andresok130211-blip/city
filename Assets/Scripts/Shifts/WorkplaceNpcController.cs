@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace FirstDay.Shifts
@@ -13,6 +14,7 @@ namespace FirstDay.Shifts
         private int waypointIndex;
         private bool moving;
         private Vector3 baseScale;
+        private readonly Dictionary<int, Material> npcMaterials = new Dictionary<int, Material>();
 
         public void Configure(string displayName, string role, Color uniformColor,
             Vector3[] localWaypoints, float moveSpeed, Camera cameraToFace)
@@ -80,12 +82,19 @@ namespace FirstDay.Shifts
             Renderer renderer = part.GetComponent<Renderer>();
             if (renderer != null)
             {
-                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-                if (shader == null) shader = Shader.Find("Standard");
-                Material material = new Material(shader);
-                if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
-                else material.color = color;
-                material.enableInstancing = true;
+                Color32 c = color;
+                int key = (c.r << 24) | (c.g << 16) | (c.b << 8) | c.a;
+                Material material;
+                if (!npcMaterials.TryGetValue(key, out material))
+                {
+                    Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                    if (shader == null) shader = Shader.Find("Standard");
+                    material = new Material(shader);
+                    if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+                    else material.color = color;
+                    material.enableInstancing = true;
+                    npcMaterials[key] = material;
+                }
                 renderer.sharedMaterial = material;
             }
         }
@@ -124,9 +133,8 @@ namespace FirstDay.Shifts
 
         private void OnDestroy()
         {
-            Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
-            for (int i = 0; i < renderers.Length; i++)
-                if (renderers[i].sharedMaterial != null) Destroy(renderers[i].sharedMaterial);
+            foreach (Material material in npcMaterials.Values)
+                if (material != null) Destroy(material);
         }
     }
 }
