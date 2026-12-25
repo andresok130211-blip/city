@@ -11,6 +11,8 @@ namespace FirstDay.Shifts
     /// </summary>
     public sealed class WorkplaceDragDropTask : MonoBehaviour
     {
+        public event Action MistakeRecorded;
+
         private Transform taskRoot;
         private Camera taskCamera;
         private readonly List<Material> ownedMaterials = new List<Material>();
@@ -141,6 +143,7 @@ namespace FirstDay.Shifts
             else
             {
                 draggedItem.position = startPositions[draggedIndex];
+                MistakeRecorded?.Invoke();
             }
 
             draggedItem = null;
