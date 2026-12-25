@@ -44,15 +44,15 @@ namespace FirstDay.Shifts
             for (int i = 0; i < itemLabels.Length; i++)
             {
                 float x = -2.5f + i * 2.5f;
-                Vector3 start = new Vector3(x, .62f, -1.65f);
-                Vector3 target = new Vector3(x, .12f, 1.45f);
+                Vector3 start = new Vector3(x, .62f, -4.2f);
+                Vector3 target = new Vector3(x, .12f, -3.0f);
                 startPositions.Add(start);
                 targetPositions.Add(target);
                 CreateItem(i, itemLabels[i], start);
                 CreateTarget(i, zoneLabels[i], target);
             }
 
-            taskCamera.transform.LookAt(new Vector3(0f, .8f, -.05f));
+            taskCamera.transform.LookAt(new Vector3(0f, .8f, -3.6f));
             running = true;
             return true;
         }
@@ -71,6 +71,9 @@ namespace FirstDay.Shifts
             if (taskRoot != null) Destroy(taskRoot.gameObject);
             taskRoot = null;
             taskCamera = null;
+            for (int i = 0; i < ownedMaterials.Count; i++)
+                if (ownedMaterials[i] != null) Destroy(ownedMaterials[i]);
+            ownedMaterials.Clear();
         }
 
         private void Update()
@@ -246,9 +249,6 @@ namespace FirstDay.Shifts
         private void OnDestroy()
         {
             Stop();
-            for (int i = 0; i < ownedMaterials.Count; i++)
-                if (ownedMaterials[i] != null) Destroy(ownedMaterials[i]);
-            ownedMaterials.Clear();
         }
     }
 }
