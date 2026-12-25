@@ -74,7 +74,8 @@ namespace FirstDay.Clinic
                         "Всего опыта: " + save.experience + "\n" +
                         "Завершено смен: " + save.completedShifts + "\n" +
                         "Уровень врача: " + (doctorProgress == null ? 1 : doctorProgress.level) +
-                        " · Смен врача: " + (doctorProgress == null ? 0 : doctorProgress.completedShifts) +
+                        " · Опыт уровня: " + (doctorProgress == null ? 0 : doctorProgress.experience % 100) + "/100" +
+                        " · Смен врача:  + (doctorProgress == null ? 0 : doctorProgress.completedShifts) +
                         "\n\n" + profile + "\n\nПрогресс сохранён на устройстве.";
                     dialogue.Show("ИТОГИ ПЕРВОЙ СМЕНЫ", summary,
                         "Вернуться в клинику", "Закрыть итоги", OnSummaryChoice);
