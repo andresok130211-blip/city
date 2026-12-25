@@ -58,6 +58,9 @@ namespace FirstDay.Shifts
                 case "architect": BuildArchitectWorkplace(); break;
                 case "pharmacist": BuildPharmacistWorkplace(); break;
                 case "chef": BuildChefWorkplace(); break;
+                case "photographer": BuildPhotographerWorkplace(); break;
+                case "accountant": BuildAccountantWorkplace(); break;
+                case "graphic_designer": BuildGraphicDesignerWorkplace(); break;
                 default: BuildTrainingCenter(); break;
             }
 
@@ -369,6 +372,15 @@ namespace FirstDay.Shifts
                 case "chef":
                     taskTypes = new[] { "customer_dialogue", "recipe_sequence", "order_delivery" };
                     break;
+                case "photographer":
+                    taskTypes = new[] { "camera_setup", "composition", "shot_selection" };
+                    break;
+                case "accountant":
+                    taskTypes = new[] { "record_check", "number_compare", "report" };
+                    break;
+                case "graphic_designer":
+                    taskTypes = new[] { "layout_design", "color_matching", "design_review" };
+                    break;
                 default:
                     return;
             }
@@ -436,6 +448,34 @@ namespace FirstDay.Shifts
                         CreateStationPart(station.transform, "Опорная полка",
                             new Vector3(0f, -.68f, .05f), new Vector3(1.35f, .12f, .5f),
                             new Color(.22f, .31f, .38f));
+                }
+                else if (professionId == "photographer")
+                {
+                    CreateStationPart(station.transform, "Экран настроек камеры",
+                        new Vector3(0f, .12f, -.18f), new Vector3(1.1f, .7f, .045f), new Color(.12f, .25f, .32f));
+                    CreateStationPart(station.transform, "Объектив камеры",
+                        new Vector3(0f, -.48f, -.28f), new Vector3(.48f, .32f, .36f), new Color(.09f, .16f, .22f));
+                    CreateStationPart(station.transform, "Карточка кадра",
+                        new Vector3(.55f, -.2f, -.19f), new Vector3(.45f, .35f, .035f), new Color(.82f, .84f, .78f));
+                }
+                else if (professionId == "accountant")
+                {
+                    CreateStationPart(station.transform, "Учебный документ",
+                        new Vector3(0f, .12f, -.18f), new Vector3(1.1f, .7f, .04f), new Color(.86f, .87f, .82f));
+                    for (int k = 0; k < 3; k++)
+                        CreateStationPart(station.transform, "Строка документа " + k,
+                            new Vector3(-.2f, .28f - k * .18f, -.21f), new Vector3(.62f, .025f, .02f), new Color(.29f, .4f, .47f));
+                    CreateStationPart(station.transform, "Калькулятор",
+                        new Vector3(.55f, -.47f, -.2f), new Vector3(.42f, .25f, .08f), new Color(.16f, .2f, .22f));
+                }
+                else if (professionId == "graphic_designer")
+                {
+                    CreateStationPart(station.transform, "Экран макета",
+                        new Vector3(0f, .12f, -.18f), new Vector3(1.1f, .7f, .045f), new Color(.18f, .28f, .42f));
+                    Color[] designSwatches = { new Color(.9f, .35f, .28f), new Color(.22f, .58f, .76f), new Color(.94f, .75f, .32f) };
+                    for (int k = 0; k < designSwatches.Length; k++)
+                        CreateStationPart(station.transform, "Образец палитры " + k,
+                            new Vector3(-.4f + k * .38f, -.48f, -.2f), new Vector3(.28f, .2f, .04f), designSwatches[k]);
                 }
                 else
                 {
@@ -623,6 +663,12 @@ namespace FirstDay.Shifts
                 return new[] { new Color(.34f, .43f, .47f), new Color(.27f, .39f, .45f), new Color(.24f, .36f, .42f) }[index];
             if (professionId == "logistician")
                 return new[] { new Color(.49f, .34f, .22f), new Color(.28f, .43f, .5f), new Color(.2f, .4f, .53f) }[index];
+            if (professionId == "photographer")
+                return new[] { new Color(.26f, .36f, .48f), new Color(.32f, .4f, .52f), new Color(.22f, .3f, .4f) }[index];
+            if (professionId == "accountant")
+                return new[] { new Color(.34f, .42f, .45f), new Color(.29f, .38f, .35f), new Color(.38f, .34f, .28f) }[index];
+            if (professionId == "graphic_designer")
+                return new[] { new Color(.43f, .32f, .56f), new Color(.28f, .43f, .58f), new Color(.46f, .36f, .5f) }[index];
             return new[] { new Color(.39f, .28f, .22f), new Color(.29f, .34f, .36f), new Color(.45f, .33f, .24f) }[index];
         }
 
@@ -642,6 +688,15 @@ namespace FirstDay.Shifts
                 case "customer_dialogue": return "ОТКРЫТЬ ЗАКАЗ";
                 case "recipe_sequence": return "ОТКРЫТЬ КАРТОЧКУ РЕЦЕПТА";
                 case "order_delivery": return "ПОДТВЕРДИТЬ ВЫДАЧУ";
+                case "camera_setup": return "НАСТРОИТЬ КАМЕРУ";
+                case "composition": return "ПРОВЕРИТЬ КОМПОЗИЦИЮ";
+                case "shot_selection": return "ОТКРЫТЬ КАДРЫ";
+                case "record_check": return "СВЕРИТЬ ДОКУМЕНТЫ";
+                case "number_compare": return "ПРОВЕРИТЬ СУММЫ";
+                case "report": return "СОСТАВИТЬ ОТЧЁТ";
+                case "layout_design": return "ОТКРЫТЬ МАКЕТ";
+                case "color_matching": return "ПРОВЕРИТЬ ПАЛИТРУ";
+                case "design_review": return "ПРОВЕСТИ ПРОВЕРКУ";
                 default: return "ИСПОЛЬЗОВАТЬ";
             }
         }
@@ -662,6 +717,15 @@ namespace FirstDay.Shifts
                 case "customer_dialogue": return "Заказ открыт. Теперь выбери подходящий ответ посетителю.";
                 case "recipe_sequence": return "Карточка рецепта открыта. Теперь собери последовательность приготовления.";
                 case "order_delivery": return "Заказ проверен. Теперь выбери правильный порядок выдачи.";
+                case "camera_setup": return "Камера готова к настройке. Проверь условия сцены и подготовь съёмку.";
+                case "composition": return "Кадр открыт. Проверь расположение главного объекта и свободное пространство.";
+                case "shot_selection": return "Серия кадров загружена. Выбери снимок, который лучше выполняет задание.";
+                case "record_check": return "Документы открыты. Сверь реквизиты и отметь расхождения.";
+                case "number_compare": return "Таблица загружена. Перепроверь вычисления и совпадение итогов.";
+                case "report": return "Отчёт подготовлен к заполнению. Выбери точную и проверяемую формулировку.";
+                case "layout_design": return "Макет открыт. Проверь иерархию заголовка и основного текста.";
+                case "color_matching": return "Палитра открыта. Проверь контраст и читаемость элементов.";
+                case "design_review": return "Предпросмотр готов. Проведи финальную проверку макета.";
                 default: return "Объект использован. Продолжай задание.";
             }
         }
@@ -682,6 +746,15 @@ namespace FirstDay.Shifts
                 case "customer_dialogue": return "СТОЙКА ЗАКАЗОВ";
                 case "recipe_sequence": return "СТАНЦИЯ ПРИГОТОВЛЕНИЯ";
                 case "order_delivery": return "ЗОНА ВЫДАЧИ";
+                case "camera_setup": return "ПУЛЬТ КАМЕРЫ";
+                case "composition": return "СЦЕНА КАДРА";
+                case "shot_selection": return "АРХИВ СНИМКОВ";
+                case "record_check": return "АРХИВ ДОКУМЕНТОВ";
+                case "number_compare": return "ТАБЛИЦА УЧЁТА";
+                case "report": return "ОТЧЁТНЫЙ МОНИТОР";
+                case "layout_design": return "ЭКРАН МАКЕТА";
+                case "color_matching": return "ПАЛИТРА ЦВЕТОВ";
+                case "design_review": return "ПРЕДПРОСМОТР";
                 default: return "ОБЪЕКТ ЗАДАНИЯ";
             }
         }
@@ -840,6 +913,61 @@ namespace FirstDay.Shifts
             for(int i=0;i<4;i++) Sphere("Ингредиент-муляж "+i,new Vector3(3.15f+(i%2)*.55f,.8f+(i/2)*.65f,1.98f),.18f,new Color(.75f,.48f,.32f));
             Label("РЕЦЕПТ • ПОРЯДОК • ПОДАЧА",new Vector3(0,2.8f,2.9f),18,new Color(1f,.82f,.56f));
             Label("ВСЁ ОБОРУДОВАНИЕ — ИГРОВЫЕ МАКЕТЫ",new Vector3(0,2.45f,2.9f),14,new Color(.8f,.84f,.82f));
+        }
+
+        private void BuildPhotographerWorkplace()
+        {
+            Label("ФОТОСТУДИЯ", new Vector3(0, 3.15f, 5.95f), 40, Color.white);
+            BuildDesk(new Vector3(-1.7f, 0f, .8f), new Color(.2f, .25f, .32f));
+            Monitor(new Vector3(-1.7f, 1.48f, 1.05f), new Color(.12f, .38f, .48f));
+            Cube("Фон фотозоны", new Vector3(3.25f, 2.05f, 3.5f), new Vector3(2.9f, 3.9f, .16f), new Color(.48f, .52f, .58f));
+            Cube("Подиум для предметной съёмки", new Vector3(3.05f, .38f, 1.65f), new Vector3(1.9f, .72f, 1.45f), new Color(.34f, .39f, .44f));
+            Cube("Софтбокс слева", new Vector3(1.05f, 2.45f, 2.05f), new Vector3(.16f, 2.1f, .16f), new Color(.22f, .25f, .29f));
+            Cube("Панель мягкого света слева", new Vector3(1.05f, 3.45f, 2.05f), new Vector3(.95f, .85f, .12f), new Color(.9f, .88f, .76f));
+            Cube("Софтбокс справа", new Vector3(5.05f, 2.45f, 2.05f), new Vector3(.16f, 2.1f, .16f), new Color(.22f, .25f, .29f));
+            Cube("Панель мягкого света справа", new Vector3(5.05f, 3.45f, 2.05f), new Vector3(.95f, .85f, .12f), new Color(.9f, .88f, .76f));
+            Cube("Штатив фотокамеры", new Vector3(1.55f, 1.05f, -1.25f), new Vector3(.14f, 1.9f, .14f), new Color(.17f, .2f, .23f));
+            Cube("Корпус фотокамеры", new Vector3(1.55f, 1.9f, -1.25f), new Vector3(.72f, .48f, .42f), new Color(.12f, .15f, .18f));
+            Cylinder("Объектив фотокамеры", new Vector3(1.55f, 1.9f, -1.55f), new Vector3(.2f, .24f, .2f), new Color(.1f, .2f, .29f));
+            Label("СВЕТ • КОМПОЗИЦИЯ • ОТБОР КАДРА", new Vector3(0, 2.8f, 2.9f), 18, new Color(.74f, .85f, 1f));
+        }
+
+        private void BuildAccountantWorkplace()
+        {
+            Label("БУХГАЛТЕРСКИЙ ОФИС", new Vector3(0, 3.15f, 5.95f), 38, Color.white);
+            BuildDesk(new Vector3(0f, 0f, .65f), new Color(.36f, .31f, .25f));
+            Monitor(new Vector3(0f, 1.48f, 1.05f), new Color(.12f, .34f, .42f));
+            Cube("Папка документов A", new Vector3(-2.35f, 1.05f, .45f), new Vector3(.85f, .12f, .65f), new Color(.28f, .43f, .58f));
+            Cube("Папка документов B", new Vector3(-2.25f, 1.2f, .45f), new Vector3(.85f, .12f, .65f), new Color(.53f, .39f, .27f));
+            Cube("Стопка учебных бланков", new Vector3(2.25f, 1.08f, .5f), new Vector3(.92f, .18f, .72f), new Color(.83f, .84f, .79f));
+            Cube("Шкаф архивных папок", new Vector3(4.45f, 1.3f, 2.65f), new Vector3(1.25f, 2.6f, .72f), new Color(.35f, .39f, .43f));
+            for (int i = 0; i < 4; i++)
+                Cube("Корешок папки архива " + i, new Vector3(4.05f + i * .25f, .75f + (i % 2) * .9f, 2.24f),
+                    new Vector3(.18f, .62f, .07f), i % 2 == 0 ? new Color(.25f, .48f, .58f) : new Color(.68f, .49f, .3f));
+            Cube("Учебный калькулятор", new Vector3(.1f, 1.03f, -.45f), new Vector3(.55f, .1f, .7f), new Color(.13f, .17f, .19f));
+            for (int i = 0; i < 6; i++)
+                Cube("Кнопка калькулятора " + i, new Vector3(-.08f + (i % 3) * .18f, 1.09f, -.65f + (i / 3) * .25f),
+                    new Vector3(.11f, .035f, .12f), new Color(.57f, .66f, .67f));
+            Label("ДОКУМЕНТЫ • СВЕРКА • ОТЧЁТ", new Vector3(0, 2.8f, 2.9f), 18, new Color(.75f, .86f, .78f));
+            Label("УЧЕБНЫЕ ДАННЫЕ", new Vector3(0, 2.48f, 2.9f), 15, new Color(.84f, .84f, .72f));
+        }
+
+        private void BuildGraphicDesignerWorkplace()
+        {
+            Label("СТУДИЯ ГРАФИЧЕСКОГО ДИЗАЙНА", new Vector3(0, 3.15f, 5.95f), 33, Color.white);
+            BuildDesk(new Vector3(-.4f, 0f, .65f), new Color(.25f, .28f, .36f));
+            Monitor(new Vector3(-1.25f, 1.48f, 1.05f), new Color(.2f, .32f, .56f));
+            Monitor(new Vector3(1.15f, 1.48f, 1.05f), new Color(.25f, .45f, .58f));
+            Cube("Планшет для эскизов", new Vector3(0f, 1.02f, -.7f), new Vector3(1.65f, .08f, .92f), new Color(.13f, .16f, .2f));
+            Cube("Доска цветовых образцов", new Vector3(3.65f, 2.15f, 3.9f), new Vector3(3.1f, 2.2f, .16f), new Color(.18f, .22f, .27f));
+            Color[] swatches = { new Color(.9f, .35f, .28f), new Color(.22f, .58f, .76f), new Color(.94f, .75f, .32f), new Color(.31f, .68f, .49f), new Color(.68f, .45f, .75f), new Color(.88f, .88f, .83f) };
+            for (int i = 0; i < swatches.Length; i++)
+                Cube("Цветовой образец " + i, new Vector3(2.55f + (i % 3) * .95f, 1.55f + (i / 3) * .95f, 3.78f),
+                    new Vector3(.72f, .62f, .08f), swatches[i]);
+            Cube("Постер композиции", new Vector3(-4.15f, 2.1f, 3.85f), new Vector3(1.55f, 2.35f, .12f), new Color(.82f, .83f, .77f));
+            Cube("Заголовок постера", new Vector3(-4.15f, 2.75f, 3.76f), new Vector3(1.05f, .2f, .04f), new Color(.17f, .28f, .42f));
+            Cube("Иллюстрация постера", new Vector3(-4.15f, 1.95f, 3.76f), new Vector3(1.05f, .95f, .04f), new Color(.31f, .58f, .66f));
+            Label("СЕТКА • ЦВЕТ • ПРОВЕРКА МАКЕТА", new Vector3(0, 2.8f, 2.9f), 18, new Color(.82f, .78f, 1f));
         }
 
         private void BuildProgrammerWorkplace()
@@ -1096,6 +1224,21 @@ namespace FirstDay.Shifts
                     new[] { new Vector3(3.0f, 0f, .8f), new Vector3(3.0f, 0f, -2.6f) }, .58f);
                 receiver.LinkCollaborator(picker, true);
                 picker.LinkCollaborator(receiver, false);
+            }
+            else if (professionId == "photographer")
+            {
+                SpawnNpc("Ассистент", "Помощник фотостудии", new Color(.33f, .52f, .66f),
+                    new[] { new Vector3(4.7f, 0f, -1.8f), new Vector3(4.7f, 0f, 1.8f) }, .42f);
+            }
+            else if (professionId == "accountant")
+            {
+                SpawnNpc("Коллега", "Коллега бухгалтерии", new Color(.43f, .53f, .48f),
+                    new[] { new Vector3(-4.5f, 0f, -1.4f), new Vector3(-4.5f, 0f, 1.6f) }, .36f);
+            }
+            else if (professionId == "graphic_designer")
+            {
+                SpawnNpc("Заказчик", "Заказчик макета", new Color(.53f, .4f, .64f),
+                    new[] { new Vector3(4.4f, 0f, -2f), new Vector3(4.4f, 0f, 1.5f) }, .38f);
             }
             else if (professionId == "barista")
             {
