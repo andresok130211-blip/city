@@ -37,6 +37,10 @@ namespace FirstDay.Shifts
         private GameObject mobileControlsRoot;
         private Renderer playerVisualRenderer;
         private Text viewModeLabel;
+        private bool sideRequestAccepted;
+        private bool sideRequestCompleted;
+        private const int SideRequestCoins = 40;
+        private const int SideRequestExperience = 15;
 
         private sealed class PuzzleStep
         {
@@ -129,6 +133,16 @@ namespace FirstDay.Shifts
                 feedbackText.text = "Подойди к персонажу ближе, чтобы поговорить.";
                 return;
             }
+            if (!sideRequestAccepted)
+            {
+                sideRequestAccepted = true;
+                feedbackText.text = nearbyNpc.DisplayName +
+                    ": Есть небольшое поручение. Проведи смену аккуратно — допусти не больше одной ошибки. За выполнение начислю 40 монет и 15 опыта.";
+                Text talkLabel = talkButton != null ? talkButton.GetComponentInChildren<Text>() : null;
+                if (talkLabel != null) talkLabel.text = "ПОРУЧЕНИЕ ПРИНЯТО";
+                return;
+            }
+
             string taskType = runner != null && runner.CurrentTask != null ? runner.CurrentTask.type : string.Empty;
             feedbackText.text = nearbyNpc.GetNextDialogue(taskType);
         }
@@ -466,6 +480,13 @@ namespace FirstDay.Shifts
                 return;
             }
 
+            sideRequestAccepted = false;
+            sideRequestCompleted = false;
+            if (talkButton != null)
+            {
+                Text talkLabel = talkButton.GetComponentInChildren<Text>();
+                if (talkLabel != null) talkLabel.text = "СПРОСИТЬ СОВЕТ";
+            }
             selectionPanel.SetActive(false);
             if (workspace != null) workspace.Build(professionId);
             if (mobileControlsRoot != null) mobileControlsRoot.SetActive(true);
@@ -1048,6 +1069,9 @@ namespace FirstDay.Shifts
             selectionPanel.SetActive(false);
             taskPanel.SetActive(false);
             resultPanel.SetActive(true);
+            sideRequestCompleted = sideRequestAccepted && runner.MistakeCount <= 1;
+            if (sideRequestCompleted)
+                CareerProgression.GrantBonusReward(SideRequestCoins, SideRequestExperience);
             CareerSaveData save = CareerProgression.Data;
             ProfessionCareerProgress professionProgress =
                 CareerProgression.GetProfessionProgress(runner.ActiveProfession.id);
@@ -1057,6 +1081,7 @@ namespace FirstDay.Shifts
                 "Уровень: " + (professionProgress == null ? 1 : professionProgress.level) +
                 " · Опыт уровня: " + (professionProgress == null ? 0 : professionProgress.experience % 100) + "/100" +
                 " · Смен по профессии: " + (professionProgress == null ? 0 : professionProgress.completedShifts) + "\n" +
+                "Поручение NPC: " + (sideRequestAccepted ? (sideRequestCompleted ? "ВЫПОЛНЕНО · +" + SideRequestCoins + " монет, +" + SideRequestExperience + " опыта" : "НЕ ВЫПОЛНЕНО · нужно не больше 1 ошибки") : "не принято") + "\n" +
                 "Награда: +" + runner.RewardCoins + " монет и +" + runner.RewardExperience + " опыта" +
                 " · Бонус: +" + runner.BonusCoins + " монет, +" + runner.BonusExperience + " опыта\n" +
                 "Всего: " + save.coins + " монет · " + save.experience + " опыта · " +
