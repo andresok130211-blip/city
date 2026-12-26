@@ -228,6 +228,13 @@ namespace FirstDay.Career
             Save();
         }
 
+        public static void GrantBonusReward(int coins, int experience)
+        {
+            Data.coins += Mathf.Max(0, coins);
+            Data.experience += Mathf.Max(0, experience);
+            Save();
+        }
+
         public static void Save()
         {
             if (cached == null) cached = new CareerSaveData();
