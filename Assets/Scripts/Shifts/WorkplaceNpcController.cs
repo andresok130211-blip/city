@@ -235,17 +235,18 @@ namespace FirstDay.Shifts
                 if (partner.collaborator == this) partner.collaborator = null;
                 if (partner.collaborating) partner.EndCollaboration();
             }
+            bool wasLate = patienceExpired;
+            bool waitWasLong = patienceWarned;
             isQueueCustomer = false;
             servedCustomer = true;
             queueMoveActive = false;
-            patienceExpired = false;
-            activityLabel = patienceExpired ? "Заказ выдан с задержкой" :
-                (patienceWarned ? "Заказ выдан — спасибо за ожидание!" : "Заказ выдан быстро — отлично!");
+            activityLabel = wasLate ? "Заказ выдан с задержкой" :
+                (waitWasLong ? "Заказ выдан — спасибо за ожидание!" : "Заказ выдан быстро — отлично!");
             reacting = true;
             reactionTimer = 3.5f;
             if (nameText != null) nameText.text = baseLabel + "\n" +
-                (patienceExpired ? "Спасибо, что всё-таки помогли." :
-                    (patienceWarned ? "Спасибо за заказ и за помощь!" : "Спасибо за быстрое обслуживание!"));
+                (wasLate ? "Спасибо, что всё-таки помогли." :
+                    (waitWasLong ? "Спасибо за заказ и за помощь!" : "Спасибо за быстрое обслуживание!"));
         }
 
         public string CurrentCustomerOrder => isQueueCustomer ? customerOrder : string.Empty;
