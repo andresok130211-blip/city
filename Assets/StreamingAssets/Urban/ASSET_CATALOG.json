@@ -1,0 +1,37 @@
+{
+  "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+  "creator": "Kayque Rotondo",
+  "license": "CC0 1.0 Universal",
+  "files": [
+    "residencial/casa_simples.glb",
+    "residencial/casa_media.glb",
+    "residencial/casa_sobrado.glb",
+    "residencial/predio_apartamentos.glb",
+    "residencial/predio_alto.glb",
+    "comercial/loja_esquina.glb",
+    "comercial/loja_simples.glb",
+    "comercial/mercado.glb",
+    "comercial/posto_combustivel.glb",
+    "comercial/predio_misto.glb",
+    "ruas/asfalto_reta.glb",
+    "ruas/asfalto_curva.glb",
+    "ruas/asfalto_cruzamento.glb",
+    "ruas/asfalto_t.glb",
+    "ruas/asfalto_faixa_pedestre.glb",
+    "ruas/rotatoria.glb",
+    "ruas/avenida_canteiro.glb",
+    "ruas/calcada.glb",
+    "mobiliario/placa_pare.glb",
+    "mobiliario/placa_educativa.glb",
+    "mobiliario/semaforo.glb",
+    "mobiliario/semaforo_pedestre.glb",
+    "mobiliario/poste_luz.glb",
+    "mobiliario/banco_praca.glb",
+    "mobiliario/lixeira.glb"
+  ],
+  "notes": [
+    "Models contain no external texture dependencies.",
+    "Road and sidewalk tile source grid is 2x2 units; demo scale is 3x.",
+    "Stop sign is an unlettered red octagon; this is not a full national traffic-sign set."
+  ]
+}

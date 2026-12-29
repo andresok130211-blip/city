@@ -13,9 +13,11 @@ namespace FirstDay.UI
     {
         private const string ClinicSceneName = "ClinicPrototype";
         private const string TrainingSceneName = "ProfessionTraining";
+        private const string UrbanSceneName = "UrbanDistrict";
         private Font font;
         private Button startButton;
         private Button trainingButton;
+        private Button urbanButton;
         private Text statusText;
         private Text progressText;
         private Image progressFill;
@@ -82,8 +84,12 @@ namespace FirstDay.UI
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(650, 86), new Vector2(0, -285));
             trainingButton.onClick.AddListener(LoadTraining);
 
+            urbanButton = MakeButton(safe.transform, "Городской район", "УЛИЧНЫЙ РАЙОН · 3D ДЕМО",
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(650, 76), new Vector2(0, -390));
+            urbanButton.onClick.AddListener(LoadUrban);
+
             var note = MakeText(safe.transform, "Подсказка", "Клиника — первая смена. Ещё четыре профессии доступны в учебном центре.",
-                20, new Vector2(.5f, .10f), new Vector2(.5f, .10f), new Vector2(1050, 55), Vector2.zero,
+                18, new Vector2(.5f, .055f), new Vector2(.5f, .055f), new Vector2(1050, 45), Vector2.zero,
                 new Color(.63f, .74f, .81f), TextAnchor.MiddleCenter);
 
             loadingOverlay = MakePanel(safe.transform, "Экран загрузки", Vector2.zero, Vector2.one,
@@ -149,7 +155,7 @@ namespace FirstDay.UI
         {
             isLoading = true;
             startButton.interactable = false;
-            if (trainingButton != null) trainingButton.interactable = false;
+            if (trainingButton != null) trainingButton.interactable = false;\n            if (urbanButton != null) urbanButton.interactable = false;
             loadingOverlay.SetActive(true);
             Time.timeScale = 1f;
 
@@ -158,7 +164,7 @@ namespace FirstDay.UI
             {
                 progressText.text = "Не удалось начать загрузку сцены. Проверь Build Settings.";
                 startButton.interactable = true;
-                if (trainingButton != null) trainingButton.interactable = true;
+                if (trainingButton != null) trainingButton.interactable = true;\n                if (urbanButton != null) urbanButton.interactable = true;
                 isLoading = false;
                 yield break;
             }

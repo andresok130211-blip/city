@@ -14,4 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ProfessionTraining.unity
     guid: cd34ef56ab784901c234de56f7890123
+  - enabled: 1
+    path: Assets/Scenes/UrbanDistrict.unity
+    guid: d15a4b7c8e9f4012a3b4c5d6e7f8091a
   m_configObjects: {}

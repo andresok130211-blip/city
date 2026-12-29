@@ -14,6 +14,7 @@ namespace FirstDay.EditorTools
         private const string ClinicPath = "Assets/Scenes/ClinicPrototype.unity";
         private const string MenuPath = "Assets/Scenes/MainMenu.unity";
         private const string TrainingPath = "Assets/Scenes/ProfessionTraining.unity";
+        private const string UrbanPath = "Assets/Scenes/UrbanDistrict.unity";
 
         [MenuItem("Первая смена/Создать сцены проекта")]
         [MenuItem("Первая смена/Создать сцену клиники")]
@@ -44,12 +45,13 @@ namespace FirstDay.EditorTools
             {
                 new EditorBuildSettingsScene(MenuPath, true),
                 new EditorBuildSettingsScene(ClinicPath, true),
-                new EditorBuildSettingsScene(TrainingPath, true)
+                new EditorBuildSettingsScene(TrainingPath, true),
+                new EditorBuildSettingsScene(UrbanPath, true)
             };
 
             EditorSceneManager.OpenScene(MenuPath, OpenSceneMode.Single);
             Selection.activeGameObject = GameObject.Find("Главное меню — запуск");
-            Debug.Log("Созданы MainMenu, ClinicPrototype и ProfessionTraining. Главное меню установлено первой сценой Build Settings.");
+            Debug.Log("Созданы MainMenu, ClinicPrototype и ProfessionTraining; UrbanDistrict включён в Build Settings. Главное меню установлено первой сценой Build Settings.");
         }
     }
 }
