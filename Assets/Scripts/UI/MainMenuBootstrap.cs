@@ -138,6 +138,11 @@ namespace FirstDay.UI
             LoadScene(TrainingSceneName);
         }
 
+        private void LoadUrban()
+        {
+            LoadScene(UrbanSceneName);
+        }
+
         private void LoadScene(string sceneName)
         {
             if (isLoading) return;
@@ -155,7 +160,8 @@ namespace FirstDay.UI
         {
             isLoading = true;
             startButton.interactable = false;
-            if (trainingButton != null) trainingButton.interactable = false;\n            if (urbanButton != null) urbanButton.interactable = false;
+            if (trainingButton != null) trainingButton.interactable = false;
+            if (urbanButton != null) urbanButton.interactable = false;
             loadingOverlay.SetActive(true);
             Time.timeScale = 1f;
 
@@ -164,7 +170,8 @@ namespace FirstDay.UI
             {
                 progressText.text = "Не удалось начать загрузку сцены. Проверь Build Settings.";
                 startButton.interactable = true;
-                if (trainingButton != null) trainingButton.interactable = true;\n                if (urbanButton != null) urbanButton.interactable = true;
+                if (trainingButton != null) trainingButton.interactable = true;
+                if (urbanButton != null) urbanButton.interactable = true;
                 isLoading = false;
                 yield break;
             }
